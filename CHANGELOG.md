@@ -1,0 +1,26 @@
+# Changelog
+
+All notable changes to the Lunarium Roblox script hub are listed here.
+
+## 2026-12-30
+
+### Hub 1.3.0 — GitHub Pages
+- Moved the hub loader and website to GitHub Pages (`mixutin.github.io/lunarium-roblox-luas`).
+- New loadstring: `loadstring(game:HttpGet("https://mixutin.github.io/lunarium-roblox-luas/hub.lua"))()`
+- Added per-game landing pages, sitemap and robots.txt for search engines.
+
+### Gakuran 1.0.0
+- ESP: boxes, fill, names, distance, health bar, combat style, state tags, head dot, snapline, 3D highlight, enemy hitbox view.
+- Auto Parry with windup-timed perfect blocks, Rage Parry, hitbox guard, auto evade (with cooldown fallback), anti-stun.
+- Auto Attack kill aura, Auto M2, Target Rage orbit kill (auto-picks nearest player), lock-on, retreat & return, auto revive, auto equip.
+- Movement: walk speed, jump power, infinite jump, fly, teleport to player.
+- Presets: Legit (safe), Semi-legit, Rage, Max parry setup, Panic.
+
+### Rivals 1.1.0
+- ESP, silent aim (closest / head / body) with wall check, auto shoot, wallbang, Anti-Katana, gun mods, auto respawn, presets.
+
+### Killstreak 1.0.0
+- ESP, aim assist, silent aim, rage tools, presets.
+
+### Saber Simulator 1.0.0
+- Auto swing, auto sell, instant sell.
