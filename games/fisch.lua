@@ -115,6 +115,12 @@ local DEFAULTS = {
 	
 	apolloAutoEnabled = false,
 	apolloAutoBuy = true,
+
+	
+	fangAutoEnabled = false,
+
+	
+	nukeAutoBalance = true,
 }
 
 local cfg = {}
@@ -163,6 +169,9 @@ local startMoneyFarm, stopMoneyFarm
 local moneyStatusPara, moneyStatsPara
 local startApolloAuto, stopApolloAuto, refreshApolloProgress
 local apolloStatusPara
+local startFangAuto, stopFangAuto, refreshFangProgress, openFangCraftBench, fangTeleportToSpot
+local fangStatusPara, fangMatsPara
+local nukeStatusPara
 local hudSetMessage, createHUD, hudDestroy
 local loader
 
@@ -231,6 +240,33 @@ local apollo = {
 	detail = "Apollo automation is off",
 	tone = "normal",
 	progressText = "",
+}
+local fang = {
+	running = false,
+	status = "Idle",
+	detail = "Forgotten Fang automation is off",
+	tone = "normal",
+	phase = "IDLE",
+	sessionStart = 0,
+	catchesStart = 0,
+	coins = nil,
+	counts = { fang = 0, spine = 0, lunar = 0 },
+	owned = false,
+	prevPreset = nil,
+	prevCastDelay = nil,
+	prevAutoEquip = nil,
+	craftTries = 0,
+	lastError = nil,
+}
+local nuke = {
+	active = false,
+	status = "Idle - waiting for a Nuke minigame",
+	startedAt = 0,
+	presses = 0,
+	maxAbs = 0,
+	failed = false,
+	lastRot = 0,
+	lastSeconds = nil,
 }
 local leverState = {
 	running = false,
@@ -1025,7 +1061,7 @@ local okWindow, windowResult = pcall(function()
 		Folder = "lunarium",
 		Icon = "moon",
 		Theme = "Lunarium Blue",
-		Size = UDim2.fromOffset(620, 540),
+		Size = UDim2.fromOffset(760, 580),
 		ToggleKey = Enum.KeyCode.RightShift,
 		Resizable = true,
 		NewElements = true,
@@ -1039,6 +1075,142 @@ end
 Window = windowResult
 if loader then
 	loader:SetStage(0.84, "Loading features...")
+end
+
+
+
+local TAB_BAR_HEIGHT = 42
+local addTab
+
+do
+	local ui = Window.UIElements
+	local side = ui.SideBar
+	local container = ui.SideBarContainer
+	local mainBar = ui.MainBar
+	local mainFrame = ui.Main.Main
+	local topbar = mainFrame:FindFirstChild("Topbar")
+	local topH = 44
+	if topbar and topbar:IsA("GuiObject") then
+		topH = topbar.AbsoluteSize.Y > 0 and topbar.AbsoluteSize.Y or topH
+	end
+
+	container.Visible = false
+	container.Size = UDim2.new(0, 0, 1, -topH)
+	mainBar.Size = UDim2.new(1, 0, 1, -(topH + TAB_BAR_HEIGHT))
+	mainBar.Position = UDim2.new(1, 0, 1, 0)
+
+	side.Parent = mainFrame
+	side.Name = "TopTabs"
+	side.AnchorPoint = Vector2.new(0, 0)
+	side.Position = UDim2.new(0, 0, 0, topH)
+	side.Size = UDim2.new(1, -64, 0, TAB_BAR_HEIGHT)
+	side.BackgroundTransparency = 1
+	side.BorderSizePixel = 0
+	side.ScrollingDirection = Enum.ScrollingDirection.X
+	side.AutomaticCanvasSize = Enum.AutomaticSize.X
+	side.CanvasSize = UDim2.new(0, 0, 0, 0)
+	side.CanvasPosition = Vector2.new(0, 0)
+	side.ScrollBarThickness = 3
+	side.ScrollBarImageColor3 = Color3.fromHex("#2563eb")
+	side.ScrollBarImageTransparency = 0.2
+	side.ElasticBehavior = Enum.ElasticBehavior.Never
+	side.ClipsDescendants = true
+	side.ZIndex = 2
+
+	local pad = side:FindFirstChildOfClass("UIPadding")
+	if pad then
+		pad.PaddingLeft = UDim.new(0, 8)
+		pad.PaddingRight = UDim.new(0, 8)
+		pad.PaddingTop = UDim.new(0, 0)
+		pad.PaddingBottom = UDim.new(0, 0)
+	end
+
+	local frame = side:FindFirstChild("Frame")
+	if frame then
+		frame.AnchorPoint = Vector2.new(0, 0)
+		frame.Position = UDim2.new(0, 0, 0, 0)
+		frame.Size = UDim2.new(0, 0, 1, 0)
+		frame.AutomaticSize = Enum.AutomaticSize.X
+		frame.BackgroundTransparency = 1
+		frame.ClipsDescendants = false
+		local list = frame:FindFirstChildOfClass("UIListLayout")
+		if list then
+			list.FillDirection = Enum.FillDirection.Horizontal
+			list.SortOrder = Enum.SortOrder.LayoutOrder
+			list.HorizontalAlignment = Enum.HorizontalAlignment.Left
+			list.VerticalAlignment = Enum.VerticalAlignment.Center
+			list.Padding = UDim.new(0, 4)
+		end
+	end
+
+	local function scrollTabs(delta)
+		local maxScroll = math.max(0, side.AbsoluteCanvasSize.X - side.AbsoluteWindowSize.X)
+		local nextX = math.clamp(side.CanvasPosition.X + delta, 0, maxScroll)
+		side.CanvasPosition = Vector2.new(nextX, 0)
+	end
+
+	local arrows = Instance.new("Frame")
+	arrows.Name = "TabScrollArrows"
+	arrows.BackgroundTransparency = 1
+	arrows.AnchorPoint = Vector2.new(1, 0)
+	arrows.Position = UDim2.new(1, -8, 0, topH + 5)
+	arrows.Size = UDim2.new(0, 52, 0, 32)
+	arrows.ZIndex = 6
+	arrows.Parent = mainFrame
+
+	local arrowList = Instance.new("UIListLayout")
+	arrowList.FillDirection = Enum.FillDirection.Horizontal
+	arrowList.SortOrder = Enum.SortOrder.LayoutOrder
+	arrowList.HorizontalAlignment = Enum.HorizontalAlignment.Right
+	arrowList.VerticalAlignment = Enum.VerticalAlignment.Center
+	arrowList.Padding = UDim.new(0, 4)
+	arrowList.Parent = arrows
+
+	local function makeArrow(text, order, delta)
+		local btn = Instance.new("TextButton")
+		btn.Name = order == 1 and "ScrollLeft" or "ScrollRight"
+		btn.LayoutOrder = order
+		btn.Size = UDim2.new(0, 24, 0, 32)
+		btn.BackgroundColor3 = Color3.fromHex("#142544")
+		btn.BackgroundTransparency = 0.1
+		btn.BorderSizePixel = 0
+		btn.Text = text
+		btn.TextColor3 = Color3.fromHex("#93c5fd")
+		btn.TextSize = 20
+		btn.Font = Enum.Font.GothamBold
+		btn.AutoButtonColor = true
+		btn.ZIndex = 6
+		btn.Parent = arrows
+		local corner = Instance.new("UICorner")
+		corner.CornerRadius = UDim.new(0, 8)
+		corner.Parent = btn
+		btn.Activated:Connect(function()
+			scrollTabs(delta)
+		end)
+		return btn
+	end
+	makeArrow("<", 1, -190)
+	makeArrow(">", 2, 190)
+
+	addTab = function(spec)
+		local tab = Window:Tab(spec)
+		local btn = tab and tab.UIElements and tab.UIElements.Main
+		if btn then
+			local title = tostring(spec.Title or tab.Title or "")
+			local width = math.clamp(58 + #title * 7.8, 86, 196)
+			btn.Size = UDim2.new(0, width, 0, 0)
+			btn.AutomaticSize = Enum.AutomaticSize.Y
+			btn.LayoutOrder = tab.Index or 0
+			btn.ZIndex = 4
+			local tabFrame = btn:FindFirstChild("Frame")
+			local label = tabFrame and tabFrame:FindFirstChildOfClass("TextLabel")
+			if label then
+				label.TextWrapped = false
+				label.TextTruncate = Enum.TextTruncate.None
+			end
+		end
+		return tab
+	end
 end
 
 local function notify(title, content, icon, duration, robloxToast)
@@ -1202,7 +1374,7 @@ suppress += 1
 
 
 
-local overviewTab = Window:Tab({ Title = "Overview", Icon = "house" })
+local overviewTab = addTab({ Title = "Overview", Icon = "house" })
 local overviewHero = overviewTab:Section({ Title = "lunarium.space" })
 heroPara = overviewHero:Paragraph({
 	Title = "Fisch hub",
@@ -1242,7 +1414,7 @@ overviewDetected = overviewLive:Paragraph({ Title = "Detected", Desc = "Scanning
 
 
 
-local grandpaTab = Window:Tab({ Title = "Grandpa Crab", Icon = "anchor" })
+local grandpaTab = addTab({ Title = "Grandpa Crab", Icon = "anchor" })
 
 
 
@@ -1308,7 +1480,7 @@ addSlider(espFilters, "espMaxDist", "Max ESP distance", "Hide tracked fish farth
 addToggle(espFilters, "espNearestOnly", "Nearest only", "Only draw the closest tracked fish")
 
 
-local harpoonTab = Window:Tab({ Title = "Harpoon", Icon = "fish" })
+local harpoonTab = addTab({ Title = "Harpoon", Icon = "fish" })
 local harpoonLoadout = harpoonTab:Section({ Title = "Harpoon Loadout" })
 harpoonInfoTab = harpoonLoadout:Paragraph({ Title = "Best owned harpoon", Desc = "Scanning owned harpoon guns..." })
 harpoonLoadout:Button({
@@ -1395,7 +1567,7 @@ addSlider(autoCooldowns, "autoBetweenDelay", "Delay between attempts", "Seconds 
 addSlider(autoCooldowns, "autoFailCooldown", "Failed target cooldown", "Seconds before retrying the same failed target", 2, 30, 1)
 
 
-local fishTab = Window:Tab({ Title = "Auto Fish", Icon = "fish" })
+local fishTab = addTab({ Title = "Auto Fish", Icon = "fish" })
 local fishControl = fishTab:Section({
 	Title = "Auto Fish",
 	Desc = "Equips a rod, casts, plays the fishing minigame and reels in, one fish after another.",
@@ -1406,6 +1578,9 @@ local fishControl = fishTab:Section({
 })
 addToggle(fishControl, "fishEnabled", "Enable Auto Fish (start / stop)", "Runs the full fish loop until switched off", function(value)
 	if value then
+		if fang.running and stopFangAuto then
+			stopFangAuto("Auto Fish switched to manual", true)
+		end
 		if moneyFarm.running and stopMoneyFarm then
 			stopMoneyFarm("Auto Fish switched to manual", true)
 		end
@@ -1414,7 +1589,9 @@ addToggle(fishControl, "fishEnabled", "Enable Auto Fish (start / stop)", "Runs t
 		end
 		startAutoFish()
 	else
-		if moneyFarm.running and stopMoneyFarm then
+		if fang.running and stopFangAuto then
+			stopFangAuto("Auto Fish stopped", true)
+		elseif moneyFarm.running and stopMoneyFarm then
 			stopMoneyFarm("Auto Fish stopped")
 		elseif apollo.running and stopApolloAuto then
 			stopApolloAuto("Auto Fish stopped")
@@ -1431,8 +1608,7 @@ end)
 fishStatus = fishControl:Paragraph({ Title = "Status", Desc = "Idle - Auto Fish is off." })
 fishStatsLabel = fishControl:Paragraph({ Title = "Session", Desc = "Caught 0  |  Lost 0  |  Perfect 0  |  Casts 0" })
 
-local fishSetup = fishTab:Section({ Title = "Rod, Casting & Shake", Icon = "anchor" })
-addToggle(fishSetup, "fishAutoEquip", "Auto-equip rod", "Equips a fishing rod from your inventory and re-equips it if it gets unequipped")
+local fishSetup = fishTab:Section({ Title = "Casting & Shake", Icon = "anchor" })
 addSlider(fishSetup, "fishCastPower", "Cast power", "Power sent with each cast", 40, 100, 1)
 addSlider(fishSetup, "fishCastDelay", "Delay between casts", "Seconds to rest after each fish", 0.3, 5.0, 0.1)
 addToggle(fishSetup, "fishAutoShake", "Auto shake (LureShake)", "Clicks the on-screen shake button during LureShake minigames")
@@ -1456,7 +1632,7 @@ hudSection:Paragraph({
 })
 
 
-local moneyTab = Window:Tab({ Title = "Money Farm", Icon = "banknote" })
+local moneyTab = addTab({ Title = "Money Farm", Icon = "banknote" })
 local moneySection = moneyTab:Section({
 	Title = "Auto Money Farm",
 	Desc = "Farms a popular money spot, sells your fish automatically and shows real C$ earned and C$ per hour.",
@@ -1518,7 +1694,7 @@ moneyHelp:Paragraph({
 })
 
 
-local tpTab = Window:Tab({ Title = "Teleport", Icon = "moon-star" })
+local tpTab = addTab({ Title = "Teleport", Icon = "moon-star" })
 tpSection = tpTab:Section({
 	Title = "Teleport to Player",
 	Desc = "Pick a player below to teleport right next to them. Locked zones answer antizone.",
@@ -1544,7 +1720,7 @@ tpHelp:Paragraph({
 })
 
 
-local fsTab = Window:Tab({ Title = "Forsaken Shores", Icon = "zap" })
+local fsTab = addTab({ Title = "Forsaken Shores", Icon = "zap" })
 local leverSection = fsTab:Section({
 	Title = "Forsaken Shores Levers + TNT",
 	Desc = "Pulls the levers you still need, grabs the TNT and adds ESP to the levers.",
@@ -1583,8 +1759,72 @@ leverHelp:Paragraph({
 })
 
 
-local heavenTab = Window:Tab({ Title = "Heaven's Rod", Icon = "coins" })
-local heavenSection = heavenTab:Section({
+local rodsTab = addTab({ Title = "Rods", Icon = "trophy" })
+
+
+local fangSection = rodsTab:Section({
+	Title = "Rod of the Forgotten Fang",
+	Desc = "Automates getting the Rod Of The Forgotten Fang: fishes the Ancient Isle ocean for 2x Meg's Fang and 2x Meg's Spine, then crafts the rod at the Ancient Archives.",
+	Icon = "trophy",
+	Box = true,
+	BoxBorder = true,
+	Opened = true,
+})
+addToggle(fangSection, "fangAutoEnabled", "Auto-get Rod of the Forgotten Fang", "Fishes the Ancient Isle ocean until Meg's Fang x2 and Meg's Spine x2 drop, then crafts the rod (needs 1 Lunar Thread and 500,000 C$).", function(value)
+	if value then
+		if startFangAuto then
+			startFangAuto()
+		end
+	else
+		if stopFangAuto then
+			stopFangAuto("Switched off")
+		end
+	end
+end, true)
+fangStatusPara = fangSection:Paragraph({ Title = "Status", Desc = "Idle - Forgotten Fang automation is off." })
+fangMatsPara = fangSection:Paragraph({ Title = "Progress", Desc = "Meg's Fang 0/2  |  Meg's Spine 0/2  |  Lunar Thread 0/1  |  Coins -" })
+fangSection:Button({
+	Title = "Go to Ancient Isle fishing spot",
+	Desc = "Teleport to the Ancient Isle ocean spot used by the automation",
+	Icon = "map-pin",
+	Callback = function()
+		if fangTeleportToSpot then
+			fangTeleportToSpot()
+		end
+	end,
+})
+fangSection:Button({
+	Title = "Open crafting bench",
+	Desc = "Teleport to the Rod Crafting anvil in Ancient Archives and select Rod Of The Forgotten Fang",
+	Icon = "hammer",
+	Callback = function()
+		task.spawn(function()
+			if openFangCraftBench then
+				openFangCraftBench()
+			end
+		end)
+	end,
+})
+local fangHelp = rodsTab:Section({ Title = "Forgotten Fang - Info", Icon = "info", Opened = false })
+fangHelp:Paragraph({
+	Title = "How auto-get works",
+	Desc = "Teleports to the Ancient Isle ocean, fishes with the Blatant preset until you have Meg's Fang x2, Meg's Spine x2 and a Lunar Thread, then teleports to the Rod Crafting anvil in Ancient Archives, selects Rod Of The Forgotten Fang and presses Craft for you.",
+})
+fangHelp:Paragraph({
+	Title = "Materials",
+	Desc = "Meg's Fang and Meg's Spine are rare Mythical catches from the Ancient Isle ocean (surrounding water). Lunar Thread comes from treasure chests. Materials you already own are counted automatically.",
+})
+fangHelp:Paragraph({
+	Title = "Recipe",
+	Desc = "Costs 500,000 C$, requires Level 450 and can only be crafted once. Auto-get stops as soon as the rod is in your inventory.",
+})
+
+
+local rodEquipSection = rodsTab:Section({ Title = "Rod Equipping", Icon = "anchor" })
+addToggle(rodEquipSection, "fishAutoEquip", "Auto-equip rod", "Equips a fishing rod from your inventory and re-equips it if it gets unequipped")
+
+
+local heavenSection = rodsTab:Section({
 	Title = "Heaven's Rod",
 	Desc = "Automates the Northern Summit crystal puzzle: crystals, the 5 red buttons, shard placement and buying the Heaven's Rod.",
 	Icon = "coins",
@@ -1609,7 +1849,7 @@ heavenSection:Button({
 		refreshHeavenProgress()
 	end,
 })
-local heavenHelp = heavenTab:Section({ Title = "Steps", Icon = "info", Opened = false })
+local heavenHelp = rodsTab:Section({ Title = "Heaven's Rod - Steps", Icon = "info", Opened = false })
 heavenHelp:Paragraph({
 	Title = "What it does",
 	Desc = "Blue: mines the frozen crystal with your Pickaxe (buys one if missing). Green: talks to the NPC in the cavern. Yellow: uses an Avalanche Totem (buys one if needed) and collects the crystal during the Avalanche. Red: presses the 5 buttons across the islands, then pays Hiker #12 at the summit 250,000 C$. Then it places all 4 shards at the peak, climbs the rope and buys the Heaven's Rod for 800,000 C$.",
@@ -1624,8 +1864,7 @@ heavenHelp:Paragraph({
 })
 
 
-local apolloTab = Window:Tab({ Title = "Apollo", Icon = "sun" })
-local apolloSection = apolloTab:Section({
+local apolloSection = rodsTab:Section({
 	Title = "Apollo's Song of Light",
 	Desc = "Auto-completes the second floor of Wrath of Olympus: instruments, mirrors, Solar Chorus tablets, the Helios Sunray and the Apollo boss fight.",
 	Icon = "sun",
@@ -1650,7 +1889,7 @@ apolloSection:Button({
 		refreshApolloProgress()
 	end,
 })
-local apolloHelp = apolloTab:Section({ Title = "Steps", Icon = "info", Opened = false })
+local apolloHelp = rodsTab:Section({ Title = "Apollo - Steps", Icon = "info", Opened = false })
 apolloHelp:Paragraph({
 	Title = "Floor loop",
 	Desc = "Plays the five instruments in order, aligns the five mirrors at the seal, then waits for a Solar Chorus. During the event it fishes next to each Solar Tablet to light all 8, fishes for the Helios Sunray hunt, catches the Helios Sunray and wins the Apollo boss fight automatically.",
@@ -1660,8 +1899,36 @@ apolloHelp:Paragraph({
 	Desc = "With auto-buy on, Apollo's Sunshot is bought for 17,500,000 C$ when it spawns and the Apollo bestiary is 100%.",
 })
 
+local plannedRods = rodsTab:Section({ Title = "Planned rods", Icon = "list", Opened = false })
+plannedRods:Paragraph({
+	Title = "On the list",
+	Desc = "Verdant Oath and Ruinous Oath automation are on the list for later.",
+})
 
-local settingsTab = Window:Tab({ Title = "Settings", Icon = "settings" })
+
+local nukeTab = addTab({ Title = "Nuke", Icon = "bomb" })
+local nukeSection = nukeTab:Section({
+	Title = "Nuke Minigame",
+	Desc = "Auto-balances the 'Balance The Nuke!' minigame for every Nuke type.",
+	Icon = "bomb",
+	Box = true,
+	BoxBorder = true,
+	Opened = true,
+})
+addToggle(nukeSection, "nukeAutoBalance", "Auto-balance Nuke minigame", "On by default. Keeps the pointer near the centre with Q / E until the 10 second timer finishes.", nil)
+nukeStatusPara = nukeSection:Paragraph({ Title = "Status", Desc = "Idle - waiting for a Nuke minigame." })
+local nukeHelp = nukeTab:Section({ Title = "How it works", Icon = "info", Opened = false })
+nukeHelp:Paragraph({
+	Title = "Balance",
+	Desc = "When a Nuke minigame starts, the pointer drifts away from the centre faster over 10 seconds. The automation taps Q / E (left / right) to push it back whenever it gets too far from the middle. Survive the 10 seconds and the Nuke is stored in your inventory.",
+})
+nukeHelp:Paragraph({
+	Title = "Types",
+	Desc = "Works for Nuke, Atomic Nuke, Cursed Nuke, Love Nuke, Shady Nuke and Northstar Nuke.",
+})
+
+
+local settingsTab = addTab({ Title = "Settings", Icon = "settings" })
 local settingsMenu = settingsTab:Section({ Title = "Menu" })
 addKeybind(settingsMenu, "menuKey", "Menu toggle key", "Default: RightShift. Click, then press the new key. Applies immediately.")
 controlsPara = settingsMenu:Paragraph({
@@ -2659,6 +2926,10 @@ do
 				return
 			end
 			local stopped = false
+			if fang.running and stopFangAuto then
+				stopFangAuto("Stopped from the on-screen STOP button")
+				stopped = true
+			end
 			if apollo.running and stopApolloAuto then
 				stopApolloAuto("Stopped from the on-screen STOP button")
 				stopped = true
@@ -4032,6 +4303,9 @@ do
 		if apollo.running and stopApolloAuto then
 			stopApolloAuto("Stopped for Money Farm", true)
 		end
+		if fang.running and stopFangAuto then
+			stopFangAuto("Stopped for Money Farm", true)
+		end
 		if heaven.running and stopHeavenAuto then
 			pcall(stopHeavenAuto, true)
 		end
@@ -4225,6 +4499,802 @@ do
 				
 			end
 			task.wait(0.4)
+		end
+	end)
+end
+
+
+
+
+
+do
+	local function flog(...)
+		local parts = {}
+		for i = 1, select("#", ...) do
+			parts[#parts + 1] = tostring(select(i, ...))
+		end
+		log("[fang]", table.concat(parts, " "))
+	end
+
+	local ROD_NAME = "Rod Of The Forgotten Fang"
+	local NEED_FANG = 2
+	local NEED_SPINE = 2
+	local NEED_LUNAR = 1
+	local DEFAULT_COST = 500000
+	local FISH_SPOT = Vector3.new(5565, 128.5, -195)
+	local FISH_FOCUS = Vector3.new(5927, 128.5, 311)
+	local ANVIL_POS = Vector3.new(-3158, -741, 1682)
+	local ANVIL_LOOK = Vector3.new(-3160, -744, 1679)
+	local outward = Vector3.new(FISH_SPOT.X - FISH_FOCUS.X, 0, FISH_SPOT.Z - FISH_FOCUS.Z).Unit
+
+	local function resetFishingRod()
+		local packages = ReplicatedStorage:FindFirstChild("packages")
+		local net = packages and packages:FindFirstChild("Net")
+		local resetRE = net and net:FindFirstChild("RE/FishingRod/Reset")
+		if resetRE then
+			pcall(function()
+				resetRE:FireServer()
+			end)
+		end
+	end
+
+	local function getInventoryTable()
+		local ok, dc = pcall(function()
+			return require(ReplicatedStorage.client.legacyControllers.DataController)
+		end)
+		if ok and type(dc) == "table" and dc.InventoryReplicator and dc.InventoryReplicator.Data then
+			return dc.InventoryReplicator.Data.Inventory
+		end
+		return nil
+	end
+
+	local function readCoins()
+		local ok, mod = pcall(function()
+			return require(ReplicatedStorage.client.modules.legacyLocalPlayerData)
+		end)
+		if ok and type(mod) == "table" and type(mod.fetch) == "function" then
+			local okF, folder = pcall(function()
+				return mod.fetch()
+			end)
+			if okF and folder then
+				local stats = folder:FindFirstChild("Stats")
+				local c = stats and stats:FindFirstChild("coins")
+				if c and c:IsA("ValueBase") then
+					return tonumber(c.Value)
+				end
+			end
+		end
+		return nil
+	end
+
+	local function ownsRod()
+		local ok, sdh = pcall(function()
+			return require(ReplicatedStorage.shared.modules.SharedDataHelper)
+		end)
+		if ok and type(sdh) == "table" and type(sdh.indexNewFormat) == "function" then
+			local ok2, res = pcall(function()
+				return sdh.indexNewFormat(LocalPlayer, { "Rods", ROD_NAME })
+			end)
+			if ok2 and res then
+				return true
+			end
+		end
+		return false
+	end
+
+	local function getRecipeInfo()
+		local cost = DEFAULT_COST
+		local level = 450
+		local ok, recipes = pcall(function()
+			return require(ReplicatedStorage.shared.modules.library.recipes)
+		end)
+		local rec = ok and type(recipes) == "table" and recipes[ROD_NAME] or nil
+		if type(rec) == "table" then
+			cost = tonumber(rec.Cost) or cost
+			level = tonumber(rec.Level) or level
+		end
+		return cost, level
+	end
+
+	local function refreshCounts()
+		local counts = { fang = 0, spine = 0, lunar = 0 }
+		local inv = getInventoryTable()
+		if inv then
+			for _, v in pairs(inv) do
+				if type(v) == "table" and type(v.name) == "string" then
+					local name = v.name
+					if name == "Meg's Fang" or name == "Meg's Spine" or name == "Lunar Thread" then
+						local n = tonumber(type(v.sub) == "table" and v.sub.Stack or 1) or 1
+						if name == "Meg's Fang" then
+							counts.fang += n
+						elseif name == "Meg's Spine" then
+							counts.spine += n
+						else
+							counts.lunar += n
+						end
+					end
+				end
+			end
+		end
+		fang.counts = counts
+		fang.owned = ownsRod()
+		fang.coins = readCoins()
+		return counts
+	end
+
+	refreshFangProgress = function()
+		if not running then
+			return
+		end
+		refreshCounts()
+	end
+
+	local function materialsReady(counts)
+		return counts.fang >= NEED_FANG and counts.spine >= NEED_SPINE and counts.lunar >= NEED_LUNAR
+	end
+
+	local function placeAtFishingSpot()
+		local function place()
+			local char = LocalPlayer.Character
+			local hrp = char and char:FindFirstChild("HumanoidRootPart")
+			if not char or not hrp then
+				return false
+			end
+			local look = Vector3.new(FISH_SPOT.X + outward.X, FISH_SPOT.Y, FISH_SPOT.Z + outward.Z)
+			pcall(function()
+				char:PivotTo(CFrame.lookAt(FISH_SPOT, look))
+			end)
+			local cam = Workspace.CurrentCamera
+			if cam then
+				pcall(function()
+					cam.CFrame = CFrame.lookAt(FISH_SPOT + Vector3.new(0, 4, 0), look + Vector3.new(0, 1, 0))
+				end)
+			end
+			return true
+		end
+		if not place() then
+			return false
+		end
+		task.wait(0.5)
+		return place()
+	end
+
+	local function getCraftGui()
+		local pg = LocalPlayer:FindFirstChild("PlayerGui")
+		local hud = pg and pg:FindFirstChild("hud")
+		local safe = hud and hud:FindFirstChild("safezone")
+		return safe and safe:FindFirstChild("crafting") or nil
+	end
+
+	local function openCraftingAtAnvil()
+		local rc = Workspace:FindFirstChild("RodCrafting")
+		local prompt = nil
+		if rc then
+			local ip = rc:FindFirstChild("InteractPart")
+			prompt = ip and ip:FindFirstChild("prompt") or nil
+			if not prompt then
+				for _, d in ipairs(rc:GetDescendants()) do
+					if d:IsA("ProximityPrompt") then
+						prompt = d
+						break
+					end
+				end
+			end
+		end
+		if not prompt then
+			return nil, "Rod Crafting bench not found"
+		end
+		local craft = getCraftGui()
+		local deadline = os.clock() + 4.5
+		while running and os.clock() < deadline do
+			craft = getCraftGui()
+			if craft and craft.Visible then
+				return craft
+			end
+			if type(fireproximityprompt) == "function" then
+				pcall(fireproximityprompt, prompt)
+			end
+			task.wait(0.5)
+		end
+		craft = getCraftGui()
+		if craft and craft.Visible then
+			return craft
+		end
+		return nil, "Crafting window did not open"
+	end
+
+	local function fireUiButton(btn, includePointer)
+		if type(firesignal) ~= "function" then
+			return
+		end
+		pcall(firesignal, btn.Activated)
+		if includePointer then
+			pcall(firesignal, btn.MouseButton1Down)
+			pcall(firesignal, btn.MouseButton1Up)
+			pcall(firesignal, btn.MouseButton1Click)
+		end
+	end
+
+	local function selectRecipe(craft)
+		local items = craft:FindFirstChild("items")
+		local rods = items and items:FindFirstChild("Rods")
+		if not rods then
+			return false, "Rod recipe list not found"
+		end
+		local target = nil
+		for _, c in ipairs(rods:GetChildren()) do
+			if c:IsA("ImageButton") and c.Name == ROD_NAME then
+				target = c
+				break
+			end
+		end
+		if not target then
+			return false, "Recipe not listed"
+		end
+		if type(firesignal) ~= "function" then
+			return false, "firesignal unavailable"
+		end
+		local prev = craft:FindFirstChild("preview")
+		local ip = prev and prev:FindFirstChild("itempreview")
+		local title = ip and ip:FindFirstChild("rodtitle")
+		local deadline = os.clock() + 2.5
+		local tries = 0
+		while os.clock() < deadline do
+			tries += 1
+			fireUiButton(target, tries > 2)
+			task.wait(0.28)
+			prev = craft:FindFirstChild("preview")
+			ip = prev and prev:FindFirstChild("itempreview")
+			title = ip and ip:FindFirstChild("rodtitle")
+			if title and tostring(title.Text):find(ROD_NAME, 1, true) then
+				return true, prev
+			end
+		end
+		return false, "Recipe did not select"
+	end
+
+	local function readPreviewMaterials(prev)
+		local mats = {}
+		local list = prev and prev:FindFirstChild("list")
+		if not list then
+			return mats
+		end
+		for _, c in ipairs(list:GetChildren()) do
+			if c:IsA("GuiObject") and c.Name ~= "ItemTemplate" then
+				local amount = c:FindFirstChild("amount")
+				if amount and amount:IsA("TextLabel") then
+					local have, need = tostring(amount.Text):match("(%d+)%s*/%s*(%d+)")
+					if have and need then
+						mats[#mats + 1] = { name = c.Name, have = tonumber(have), need = tonumber(need) }
+					end
+				end
+			end
+		end
+		return mats
+	end
+
+	local function performCraft()
+		fang.status = "Crafting at Ancient Archives"
+		fang.detail = "Opening Rod Crafting"
+		resetFishingRod()
+		local char = LocalPlayer.Character
+		if not char then
+			fang.lastError = "No character"
+			return false
+		end
+		pcall(function()
+			char:PivotTo(CFrame.lookAt(ANVIL_POS, Vector3.new(ANVIL_LOOK.X, ANVIL_POS.Y, ANVIL_LOOK.Z)))
+		end)
+		task.wait(0.7)
+		local cam = Workspace.CurrentCamera
+		if cam then
+			pcall(function()
+				cam.CFrame = CFrame.lookAt(ANVIL_POS + Vector3.new(0, 4, 0), ANVIL_LOOK)
+			end)
+		end
+		local craft, why = openCraftingAtAnvil()
+		if not craft then
+			fang.lastError = why or "Crafting window did not open"
+			return false
+		end
+		fang.detail = "Selecting Rod Of The Forgotten Fang"
+		local okSel, prevOrWhy = selectRecipe(craft)
+		if not okSel then
+			fang.lastError = tostring(prevOrWhy)
+			return false
+		end
+		local prev = prevOrWhy
+		local mats = readPreviewMaterials(prev)
+		local missing = {}
+		for _, m in ipairs(mats) do
+			if m.have < m.need then
+				missing[#missing + 1] = string.format("%s %d/%d", m.name, m.have, m.need)
+			end
+		end
+		if #missing > 0 then
+			fang.lastError = "Missing materials: " .. table.concat(missing, ", ")
+			return false
+		end
+		local craftBtn = prev:FindFirstChild("Craft")
+		if not craftBtn then
+			fang.lastError = "Craft button missing"
+			return false
+		end
+		fang.detail = "Pressing Craft"
+		for attempt = 1, 3 do
+			if not (running and fang.running) then
+				return false
+			end
+			fireUiButton(craftBtn, attempt > 1)
+			local deadline = os.clock() + 2.2
+			while os.clock() < deadline do
+				task.wait(0.2)
+				if ownsRod() then
+					return true
+				end
+			end
+			if ownsRod() then
+				return true
+			end
+		end
+		fang.lastError = "Craft click did not complete"
+		return false
+	end
+
+	local function restoreFishingSettings()
+		if fang.prevPreset ~= nil then
+			setDropdownProgrammatic("fishPreset", fang.prevPreset)
+			fang.prevPreset = nil
+		end
+		if fang.prevCastDelay ~= nil then
+			setSliderProgrammatic("fishCastDelay", fang.prevCastDelay)
+			fang.prevCastDelay = nil
+		end
+		if fang.prevAutoEquip ~= nil then
+			setToggleProgrammatic("fishAutoEquip", fang.prevAutoEquip == true)
+			fang.prevAutoEquip = nil
+		end
+	end
+
+	local function finishFangSuccess()
+		fang.running = false
+		cfg.fangAutoEnabled = false
+		setToggleProgrammatic("fangAutoEnabled", false)
+		if fish.running then
+			stopAutoFish("Forgotten Fang complete")
+		end
+		resetFishingRod()
+		restoreFishingSettings()
+		fang.owned = true
+		fang.status = "Completed"
+		fang.detail = "Rod of the Forgotten Fang is in your inventory"
+		fang.phase = "DONE"
+		flog("complete - rod in inventory")
+		notify("Rod of the Forgotten Fang", "Automation complete - the rod is in your inventory.", "trophy", 6, true)
+	end
+
+	local function fangLoop()
+		local announced = { fang = 0, spine = 0 }
+		local function setPhase(phase, status, detail)
+			fang.phase = phase
+			fang.status = status
+			fang.detail = detail or ""
+		end
+		while running and fang.running do
+			local okLoop, errLoop = pcall(function()
+				local counts = refreshCounts()
+				local cost = getRecipeInfo()
+				for _, key in ipairs({ "fang", "spine" }) do
+					local prev = announced[key] or 0
+					if counts[key] > prev then
+						announced[key] = counts[key]
+						local label = key == "fang" and "Meg's Fang" or "Meg's Spine"
+						flog("found", label, counts[key] .. "/" .. (key == "fang" and NEED_FANG or NEED_SPINE))
+						notify("Forgotten Fang material", string.format("%s %d/%d", label, counts[key], key == "fang" and NEED_FANG or NEED_SPINE), "fish", 3, false)
+					end
+				end
+				if fang.owned then
+					finishFangSuccess()
+					return
+				end
+				local ready = materialsReady(counts)
+				if ready then
+					if (fang.coins or 0) < cost then
+						if fish.running then
+							stopAutoFish("Forgotten Fang: waiting for coins")
+						end
+						setPhase("waiting", "Need " .. tostring(cost) .. " C$ to craft", "Coins: " .. tostring(fang.coins or 0))
+						task.wait(1.5)
+						return
+					end
+					if fish.running then
+						stopAutoFish("Forgotten Fang: crafting")
+					end
+					setPhase("crafting", "Crafting at Ancient Archives", "Preparing the anvil")
+					local attempts = 0
+					while running and fang.running and not fang.owned and attempts < 3 do
+						attempts += 1
+						local okCraft = performCraft()
+						refreshCounts()
+						if okCraft or fang.owned then
+							break
+						end
+						flog("craft attempt failed:", tostring(fang.lastError))
+						setPhase("crafting", "Crafting at Ancient Archives", "Retrying - " .. tostring(fang.lastError or "unknown"))
+						task.wait(0.7)
+					end
+					if fang.running and not fang.owned then
+						fang.craftTries += 1
+						setPhase("waiting", "Craft did not complete - will retry", tostring(fang.lastError or ""))
+						task.wait(2.0)
+					end
+					return
+				end
+				if counts.lunar < NEED_LUNAR and counts.fang >= NEED_FANG and counts.spine >= NEED_SPINE then
+					if fish.running then
+						stopAutoFish("Forgotten Fang: missing Lunar Thread")
+					end
+					setPhase("waiting", "Missing 1 Lunar Thread", "Lunar Thread comes from treasure chests")
+					task.wait(1.5)
+					return
+				end
+				if not fish.running then
+					setPhase("travel", "Going to Ancient Isle ocean", "Teleporting to the fishing spot")
+					resetFishingRod()
+					task.wait(0.3)
+					if not (running and fang.running) then
+						return
+					end
+					if placeAtFishingSpot() then
+						if not (running and fang.running) then
+							return
+						end
+						resetFishingRod()
+						setDropdownProgrammatic("fishPreset", "Blatant (risky)")
+						setSliderProgrammatic("fishCastDelay", 0.3)
+						if not cfg.fishAutoEquip then
+							setToggleProgrammatic("fishAutoEquip", true)
+						end
+						startAutoFish()
+						setPhase("fishing", "Fishing at Ancient Isle ocean", string.format("Meg's Fang %d/%d  |  Meg's Spine %d/%d", counts.fang, NEED_FANG, counts.spine, NEED_SPINE))
+					else
+						setPhase("waiting", "No character - waiting to respawn", "")
+					end
+				else
+					local caught = math.max(0, fishStats.caught - fang.catchesStart)
+					setPhase("fishing", "Fishing at Ancient Isle ocean", string.format("Meg's Fang %d/%d  |  Meg's Spine %d/%d  |  %d catches", counts.fang, NEED_FANG, counts.spine, NEED_SPINE, caught))
+				end
+			end)
+			if not okLoop then
+				fang.lastError = tostring(errLoop)
+				flog("loop error:", errLoop)
+			end
+			if fang.running then
+				task.wait(0.75)
+			end
+		end
+		flog("loop exit")
+	end
+
+	fangTeleportToSpot = function()
+		if not running then
+			return
+		end
+		if fish.running then
+			stopAutoFish("Moving to Ancient Isle fishing spot")
+		end
+		resetFishingRod()
+		if placeAtFishingSpot() then
+			resetFishingRod()
+			if not fang.running then
+				fang.status = "At Ancient Isle fishing spot"
+				fang.detail = "Use Auto-get or Auto Fish to start fishing"
+			end
+			notify("Ancient Isle", "Teleported to the Ancient Isle ocean fishing spot.", "map-pin", 3, false)
+		else
+			notify("Teleport failed", "No character to teleport.", "triangle-alert", 3, false)
+		end
+	end
+
+	openFangCraftBench = function()
+		if not running then
+			return
+		end
+		if fang.running and stopFangAuto then
+			stopFangAuto("Opening crafting bench", true)
+		end
+		if fish.running then
+			stopAutoFish("Opening crafting bench")
+		end
+		resetFishingRod()
+		local char = LocalPlayer.Character
+		if not char then
+			fang.status = "No character"
+			fang.detail = "Wait to respawn, then try again"
+			return
+		end
+		pcall(function()
+			char:PivotTo(CFrame.lookAt(ANVIL_POS, Vector3.new(ANVIL_LOOK.X, ANVIL_POS.Y, ANVIL_LOOK.Z)))
+		end)
+		task.wait(0.8)
+		local cam = Workspace.CurrentCamera
+		if cam then
+			pcall(function()
+				cam.CFrame = CFrame.lookAt(ANVIL_POS + Vector3.new(0, 4, 0), ANVIL_LOOK)
+			end)
+		end
+		local craft, why = openCraftingAtAnvil()
+		if not craft then
+			fang.status = "Crafting bench unavailable"
+			fang.detail = tostring(why or "Open it manually at Ancient Archives")
+			notify("Crafting bench", tostring(why or "Could not open the crafting window."), "triangle-alert", 4, false)
+			return
+		end
+		local okSel, prevOrWhy = selectRecipe(craft)
+		if not okSel then
+			fang.status = "Recipe not selectable"
+			fang.detail = tostring(prevOrWhy)
+			notify("Crafting bench", "Could not select Rod Of The Forgotten Fang.", "triangle-alert", 4, false)
+			return
+		end
+		fang.status = "Crafting bench open"
+		fang.detail = "Rod Of The Forgotten Fang selected"
+	end
+
+	startFangAuto = function()
+		if not running or fang.running then
+			return
+		end
+		refreshCounts()
+		if fang.owned then
+			fang.status = "Already owned"
+			fang.detail = "You already have Rod Of The Forgotten Fang"
+			cfg.fangAutoEnabled = false
+			setToggleProgrammatic("fangAutoEnabled", false)
+			notify("Rod of the Forgotten Fang", "You already own this rod.", "info", 4, false)
+			return
+		end
+		if moneyFarm.running and stopMoneyFarm then
+			stopMoneyFarm("Stopped for Forgotten Fang", true)
+		end
+		if apollo.running and stopApolloAuto then
+			stopApolloAuto("Stopped for Forgotten Fang", true)
+		end
+		if heaven.running and stopHeavenAuto then
+			pcall(stopHeavenAuto, true)
+		end
+		if fish.running then
+			stopAutoFish("Restarting for Forgotten Fang")
+		end
+		fang.running = true
+		cfg.fangAutoEnabled = true
+		setToggleProgrammatic("fangAutoEnabled", true)
+		fang.sessionStart = os.clock()
+		fang.catchesStart = fishStats.caught
+		fang.craftTries = 0
+		fang.lastError = nil
+		fang.prevPreset = cfg.fishPreset
+		fang.prevCastDelay = cfg.fishCastDelay
+		fang.prevAutoEquip = cfg.fishAutoEquip
+		fang.status = "Starting..."
+		fang.detail = "Checking materials"
+		fang.phase = "START"
+		flog("started")
+		notify("Forgotten Fang", "Auto-get started - fishing Ancient Isle ocean for Meg's Fang x2 and Meg's Spine x2.", "trophy", 5, false)
+		task.spawn(fangLoop)
+	end
+
+	stopFangAuto = function(reason, silent)
+		local was = fang.running
+		fang.running = false
+		cfg.fangAutoEnabled = false
+		setToggleProgrammatic("fangAutoEnabled", false)
+		if not was then
+			return
+		end
+		if fish.running then
+			stopAutoFish(silent and "Forgotten Fang stopped" or (reason or "Forgotten Fang stopped"))
+		end
+		resetFishingRod()
+		restoreFishingSettings()
+		fang.status = "Stopped"
+		fang.detail = reason or "Forgotten Fang automation is off"
+		fang.phase = "IDLE"
+		flog("stopped", reason or "")
+		if not silent then
+			notify("Forgotten Fang", "Automation stopped.", "circle-pause", 3, false)
+		end
+	end
+
+	task.spawn(function()
+		while running do
+			local ok, err = pcall(function()
+				if fangStatusPara then
+					local line = tostring(fang.status or "Idle")
+					if fang.detail and fang.detail ~= "" then
+						line ..= "  -  " .. fang.detail
+					end
+					fangStatusPara:SetDesc(line)
+				end
+				if fangMatsPara then
+					local c = fang.counts or {}
+					local cost = getRecipeInfo()
+					local caught = math.max(0, fishStats.caught - (fang.catchesStart or fishStats.caught))
+					local elapsed = fang.running and (os.clock() - (fang.sessionStart or os.clock())) or 0
+					local matsLine = string.format(
+						"Meg's Fang %d/%d  |  Meg's Spine %d/%d  |  Lunar Thread %d/%d  |  Coins %s / %s C$  |  Catches %d  |  Session %s",
+						c.fang or 0,
+						NEED_FANG,
+						c.spine or 0,
+						NEED_SPINE,
+						c.lunar or 0,
+						NEED_LUNAR,
+						fang.coins and tostring(fang.coins) or "-",
+						tostring(cost),
+						caught,
+						formatDuration(elapsed)
+					)
+					fangMatsPara:SetDesc(matsLine)
+				end
+			end)
+			if not ok then
+				
+			end
+			task.wait(0.3)
+		end
+	end)
+end
+
+
+
+
+
+do
+	local function nlog(...)
+		local parts = {}
+		for i = 1, select("#", ...) do
+			parts[#parts + 1] = tostring(select(i, ...))
+		end
+		log("[nuke]", table.concat(parts, " "))
+	end
+
+	local fakeInput = { UserInputType = Enum.UserInputType.MouseButton1 }
+
+	local function pressButton(btn)
+		if not btn then
+			return false
+		end
+		if type(getconnections) == "function" then
+			local okC, conns = pcall(getconnections, btn.Activated)
+			if okC and type(conns) == "table" then
+				for _, c in ipairs(conns) do
+					local fn = c.Function or c.func
+					if type(fn) == "function" then
+						local okF = pcall(fn, fakeInput)
+						if okF then
+							return true
+						end
+					end
+				end
+			end
+		end
+		if type(firesignal) == "function" then
+			local okF = pcall(firesignal, btn.Activated, fakeInput)
+			return okF
+		end
+		return false
+	end
+
+	local function getParts()
+		local pg = LocalPlayer:FindFirstChild("PlayerGui")
+		local ng = pg and pg:FindFirstChild("NukeMinigame")
+		if not ng then
+			return nil
+		end
+		local center = ng:FindFirstChild("Center")
+		local marker = center and center:FindFirstChild("Marker")
+		local pointer = marker and marker:FindFirstChild("Pointer")
+		local left = center and center:FindFirstChild("Left")
+		local right = center and center:FindFirstChild("Right")
+		local second = center and center:FindFirstChild("SecondTimer")
+		if pointer and left and right then
+			return ng, pointer, left, right, second
+		end
+		return nil
+	end
+
+	task.spawn(function()
+		while running do
+			local okLoop, errLoop = pcall(function()
+				local ng, pointer, left, right, second = getParts()
+				if not ng then
+					if nuke.active then
+						nuke.active = false
+					end
+					task.wait(0.25)
+					return
+				end
+				if ng.Enabled then
+					if not nuke.active then
+						nuke.active = true
+						nuke.startedAt = os.clock()
+						nuke.presses = 0
+						nuke.maxAbs = 0
+						nuke.failed = false
+						nuke.status = "Balancing..."
+						nlog("minigame started")
+					end
+					local rot = tonumber(pointer.Rotation) or 0
+					local absRot = math.abs(rot)
+					if absRot > nuke.maxAbs then
+						nuke.maxAbs = absRot
+					end
+					if rot >= 89 or rot <= -89 then
+						nuke.failed = true
+					end
+					nuke.lastRot = rot
+					nuke.lastSeconds = second and tonumber(second.Text) or nil
+					if cfg.nukeAutoBalance then
+						if rot > 12 then
+							if pressButton(left) then
+								nuke.presses += 1
+							end
+						elseif rot < -12 then
+							if pressButton(right) then
+								nuke.presses += 1
+							end
+						end
+					end
+					task.wait(0)
+				else
+					if nuke.active then
+						nuke.active = false
+						local secs = os.clock() - (nuke.startedAt or os.clock())
+						if nuke.failed then
+							nuke.status = "Failed - pointer hit the edge"
+							nlog("minigame ended: failed", string.format("after %.1fs", secs), "maxRot=" .. string.format("%.1f", nuke.maxAbs))
+						else
+							nuke.status = string.format("Balanced! Completed in %.1fs with %d presses", secs, nuke.presses)
+							nlog("minigame ended: balanced", string.format("after %.1fs", secs), "presses=" .. nuke.presses, "maxRot=" .. string.format("%.1f", nuke.maxAbs))
+						end
+					end
+					task.wait(0.12)
+				end
+			end)
+			if not okLoop then
+				nlog("loop error:", errLoop)
+				task.wait(0.3)
+			end
+		end
+	end)
+
+	task.spawn(function()
+		while running do
+			local ok, err = pcall(function()
+				if not nukeStatusPara then
+					return
+				end
+				local line
+				if nuke.active then
+					if cfg.nukeAutoBalance then
+						line = string.format(
+							"Balancing - pointer %+d deg  |  %s s left  |  %d presses",
+							math.floor((nuke.lastRot or 0) + 0.5),
+							tostring(nuke.lastSeconds or "-"),
+							nuke.presses
+						)
+					else
+						line = "Minigame active - auto-balance is off"
+					end
+				else
+					line = tostring(nuke.status or "Idle - waiting for a Nuke minigame")
+				end
+				nukeStatusPara:SetDesc(line)
+			end)
+			if not ok then
+				
+			end
+			task.wait(0.2)
 		end
 	end)
 end
@@ -4897,6 +5967,9 @@ do
 		end
 		if moneyFarm.running and stopMoneyFarm then
 			stopMoneyFarm("Stopped for Apollo automation", true)
+		end
+		if fang.running and stopFangAuto then
+			stopFangAuto("Stopped for Apollo automation", true)
 		end
 		if heaven.running and stopHeavenAuto then
 			stopHeavenAuto(true)
@@ -7399,6 +8472,9 @@ do
 		if apollo.running and stopApolloAuto then
 			stopApolloAuto("Stopped for Heaven's Rod automation", true)
 		end
+		if fang.running and stopFangAuto then
+			stopFangAuto("Stopped for Heaven's Rod automation", true)
+		end
 		if fish.running then
 			stopAutoFish("Auto Fish stopped for Heaven's Rod automation")
 		end
@@ -8730,6 +9806,10 @@ do
 			cfg.apolloAutoEnabled = false
 			setToggleProgrammatic("apolloAutoEnabled", false)
 		end
+		if not fang.running and cfg.fangAutoEnabled then
+			cfg.fangAutoEnabled = false
+			setToggleProgrammatic("fangAutoEnabled", false)
+		end
 		if refreshESP then
 			refreshESP()
 		end
@@ -8819,6 +9899,9 @@ do
 		if apollo.running and stopApolloAuto then
 			stopApolloAuto("Defaults restored", true)
 		end
+		if fang.running and stopFangAuto then
+			stopFangAuto("Defaults restored", true)
+		end
 		suppress += 1
 		for flag, info in pairs(elements) do
 			local default = DEFAULTS[flag]
@@ -8884,6 +9967,9 @@ do
 			end)
 		end
 		
+		if fang.running and stopFangAuto then
+			pcall(stopFangAuto, "Unloaded", true)
+		end
 		if apollo.running and stopApolloAuto then
 			pcall(stopApolloAuto, "Unloaded", true)
 		end
@@ -8970,6 +10056,9 @@ do
 		end
 	end
 	api.StartFish = function()
+		if fang.running and stopFangAuto then
+			stopFangAuto("Auto Fish started manually", true)
+		end
 		if moneyFarm.running and stopMoneyFarm then
 			stopMoneyFarm("Auto Fish started manually", true)
 		end
@@ -8979,7 +10068,9 @@ do
 		startAutoFish()
 	end
 	api.StopFish = function()
-		if moneyFarm.running and stopMoneyFarm then
+		if fang.running and stopFangAuto then
+			stopFangAuto("Auto Fish stopped")
+		elseif moneyFarm.running and stopMoneyFarm then
 			stopMoneyFarm("Auto Fish stopped")
 		elseif apollo.running and stopApolloAuto then
 			stopApolloAuto("Auto Fish stopped")
@@ -8988,7 +10079,9 @@ do
 		end
 	end
 	api.ToggleFish = function()
-		if moneyFarm.running and stopMoneyFarm then
+		if fang.running and stopFangAuto then
+			stopFangAuto("Auto Fish stopped")
+		elseif moneyFarm.running and stopMoneyFarm then
 			stopMoneyFarm("Auto Fish stopped")
 		elseif apollo.running and stopApolloAuto then
 			stopApolloAuto("Auto Fish stopped")
@@ -9031,6 +10124,15 @@ do
 	api.RefreshApollo = function()
 		refreshApolloProgress()
 	end
+	api.StartForgottenFang = function()
+		startFangAuto()
+	end
+	api.StopForgottenFang = function()
+		stopFangAuto()
+	end
+	api.RefreshForgottenFang = function()
+		refreshFangProgress()
+	end
 	api.LeverTargets = function()
 		return leverEspState.list
 	end
@@ -9047,9 +10149,11 @@ do
 	api.Heaven = heaven
 	api.MoneyFarm = moneyFarm
 	api.Apollo = apollo
+	api.Fang = fang
+	api.Nuke = nuke
 	api.Elements = elements
 	api.Window = Window
-	api.Version = "1.5.0"
+	api.Version = "1.6.0"
 	genv[SCRIPT_KEY] = api
 
 	
