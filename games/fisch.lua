@@ -4669,37 +4669,40 @@ do
 		return safe and safe:FindFirstChild("crafting") or nil
 	end
 
-	local function openCraftingAtAnvil()
+	local function findCraftingPrompt()
 		local rc = Workspace:FindFirstChild("RodCrafting")
-		local prompt = nil
-		if rc then
-			local ip = rc:FindFirstChild("InteractPart")
-			prompt = ip and ip:FindFirstChild("prompt") or nil
-			if not prompt then
-				for _, d in ipairs(rc:GetDescendants()) do
-					if d:IsA("ProximityPrompt") then
-						prompt = d
-						break
-					end
+		if not rc then
+			return nil
+		end
+		local ip = rc:FindFirstChild("InteractPart")
+		local prompt = ip and ip:FindFirstChild("prompt") or nil
+		if not prompt then
+			for _, d in ipairs(rc:GetDescendants()) do
+				if d:IsA("ProximityPrompt") then
+					prompt = d
+					break
 				end
 			end
 		end
-		if not prompt then
-			return nil, "Rod Crafting bench not found"
-		end
-		local craft = getCraftGui()
-		local deadline = os.clock() + 4.5
+		return prompt
+	end
+
+	local function openCraftingAtAnvil()
+		local deadline = os.clock() + 7.0
 		while running and os.clock() < deadline do
-			craft = getCraftGui()
+			local craft = getCraftGui()
 			if craft and craft.Visible then
 				return craft
 			end
-			if type(fireproximityprompt) == "function" then
+			local prompt = findCraftingPrompt()
+			if prompt and type(fireproximityprompt) == "function" then
 				pcall(fireproximityprompt, prompt)
+				task.wait(0.6)
+			else
+				task.wait(0.25)
 			end
-			task.wait(0.5)
 		end
-		craft = getCraftGui()
+		local craft = getCraftGui()
 		if craft and craft.Visible then
 			return craft
 		end
