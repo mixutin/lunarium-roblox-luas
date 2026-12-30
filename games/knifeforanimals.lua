@@ -142,7 +142,7 @@ local farm = {
 	waiting = false,
 	waitDeadline = 0,
 	nextThrowAt = 0,
-	gap = 2.55,
+	gap = 3.25,
 	targetId = nil,
 	targetSpecies = nil,
 	lastProgAt = 0,
@@ -1128,10 +1128,10 @@ local function handleCatchResult(payload)
 			end)
 		end
 
-		if (farm.gap or 0) < 2.6 then
-			farm.gap += 0.05
+		if (farm.gap or 3.25) < 3.25 then
+			farm.gap = 3.25
 		end
-		farm.nextThrowAt = now + math.max(2.45, farm.gap)
+		farm.nextThrowAt = now + (farm.gap or 3.25)
 		if cfg.autoEquipBest and not sold then
 			prog.nextEquipAt = math.min(prog.nextEquipAt or 0, now + 0.25)
 		end
@@ -1141,8 +1141,8 @@ local function handleCatchResult(payload)
 	else
 		local reason = tostring(payload.reason or "missed")
 		if reason == "TooSoon" then
-			farm.gap = math.min(3.4, (farm.gap or 2.55) + 0.18)
-			farm.nextThrowAt = now + 0.45
+			farm.gap = math.min(4.5, math.max(3.25, farm.gap or 3.25) + 0.2)
+			farm.nextThrowAt = now + 0.5
 		elseif reason == "BackpackFull" then
 			farm.nextThrowAt = now + 1.0
 			prog.nextSellCheckAt = 0
@@ -1936,7 +1936,7 @@ startFarm = function()
 	farmStats.sessionStart = os.clock()
 	farm.waiting = false
 	farm.nextThrowAt = 0
-	farm.gap = 2.55
+	farm.gap = 3.25
 	farm.status = "Starting Auto Farm"
 	farm.detail = "Teleporting to the throwing deck"
 	log("[farm] started")
@@ -2053,6 +2053,7 @@ startAFK = function()
 	sessionStats.coinsStart = getCoins()
 	farm.waiting = false
 	farm.nextThrowAt = 0
+	farm.gap = 3.25
 	log("[afk] started")
 	notify("AFK Loop", "Full AFK progression loop started.", "repeat", 4, false)
 end
