@@ -38,7 +38,7 @@ What it teaches the agent:
 
 *Reliable Roblox automation and AFK progression loops.*
 
-Files: `dev/skills/roblox-automation-patterns/SKILL.md`, `references/knife-for-animals.md`, `references/fisch.md`, `references/gakuran.md`, `scripts/automation-snippets.luau`
+Files: `dev/skills/roblox-automation-patterns/SKILL.md`, `references/knife-for-animals.md`, `references/fisch.md`, `references/gakuran.md`, `references/steal-an-egg.md`, `scripts/automation-snippets.luau`
 
 What it teaches the agent:
 

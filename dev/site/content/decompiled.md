@@ -7,5 +7,6 @@ Technical notes from our decompilation and live research, published for **educat
 | [Knife For Animals](/dev/decompiled/knifeforanimals/) | `103535523451445` | Knife throw protocol, catch results, FieldController, treadmill tap tokens, upgrades, pet equipment, bait shop, data snapshot, config tables |
 | [Fisch](/dev/decompiled/fisch/) | `16732694052` | Fishing rod state machine, inventory/sell All, Nuke minigame math, Rod of the Forgotten Fang recipe and drop pool, Ruinous Oath notes, WindUI layout internals |
 | [Gakuran](/dev/decompiled/gakuran/) | `128736949265057` | Combat model, block/parry timing, attack lockout, evade i-frames, automation design |
+| [Steal An Egg](/dev/decompiled/stealanegg/) | `107778070777162` | Remote map, egg lifecycle, guard escape math, Speed Power treadmill formulas, anti-cheat movement tests (ground glide vs flying), WindUI duplicate-menu fix |
 
 > Want to know how we produced these notes? See the [Decompilation guide](/dev/decompiling/) and the [Tools](/dev/tools/) page.

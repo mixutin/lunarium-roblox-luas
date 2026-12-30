@@ -16,7 +16,7 @@ const SECTIONS = [
   {
     name: "Getting started",
     pages: [
-      { slug: "", file: "home.md", title: "Home", nav: "Introduction", desc: "Free, open-source Roblox scripts hub with docs: Knife For Animals, Fisch, Gakuran, Rivals, Killstreak and Saber Simulator. 0BSD — free to copy." },
+      { slug: "", file: "home.md", title: "Home", nav: "Introduction", desc: "Free, open-source Roblox scripts hub with docs: Knife For Animals, Fisch, Steal An Egg, Gakuran, Rivals, Killstreak and Saber Simulator. 0BSD — free to copy." },
     ],
   },
   {
@@ -28,6 +28,7 @@ const SECTIONS = [
       { slug: "rivals", file: "rivals.md", title: "Rivals", nav: "Rivals", desc: "Free Rivals script: ESP, silent aim, auto shoot, wallbang, Anti-Katana, gun mods, auto respawn, presets.", script: "games/rivals.lua" },
       { slug: "killstreak", file: "killstreak.md", title: "Killstreak", nav: "Killstreak", desc: "Free Killstreak script: ESP, aim assist, silent aim, rage tools and presets.", script: "games/killstreak.lua" },
       { slug: "sabersim", file: "sabersim.md", title: "Saber Simulator", nav: "Saber Simulator", desc: "Free Saber Simulator script: auto swing, auto sell, instant sell.", script: "games/sabersim.lua" },
+      { slug: "stealanegg", file: "stealanegg.md", title: "Steal An Egg", nav: "Steal An Egg", desc: "Free Steal An Egg script: Auto Steal best egg, Ground Glide + Speed Boost, Auto Treadmill Speed Power, Auto Place & Hatch, Auto Equip Best, trails, upgrades and full AFK loop.", script: "games/stealanegg.lua" },
     ],
   },
   {
@@ -35,10 +36,11 @@ const SECTIONS = [
     pages: [
       { slug: "dev", file: "dev.md", title: "How we make the scripts", nav: "How we make the scripts", desc: "How Lunarium scripts are researched, built, styled with top scrollable WindUI tabs, published comment-free to GitHub raw and tested on Project Frost and Volt." },
       { slug: "dev/decompiling", file: "decompiling.md", title: "Decompilation guide", nav: "Decompiling games", desc: "How we dump client scripts with getscriptbytecode, batch decompile Luau bytecode and verify remotes live for documentation and learning." },
-      { slug: "dev/decompiled", file: "decompiled.md", title: "Decompiled game docs", nav: "Decompiled game docs", desc: "Technical documentation from decompilation and live research: Knife For Animals, Fisch and Gakuran mechanics, remote payloads and timings." },
+      { slug: "dev/decompiled", file: "decompiled.md", title: "Decompiled game docs", nav: "Decompiled game docs", desc: "Technical documentation from decompilation and live research: Knife For Animals, Fisch, Steal An Egg and Gakuran mechanics, remote payloads, anti-cheat notes and timings." },
       { slug: "dev/decompiled/knifeforanimals", file: "decompiled-knifeforanimals.md", title: "Knife For Animals — technical notes", nav: "Knife For Animals internals", desc: "Knife For Animals remote interfaces, CatchResult payload, throw protocol, treadmill offers, upgrades, pet equipment and data snapshot documented." },
       { slug: "dev/decompiled/fisch", file: "decompiled-fisch.md", title: "Fisch — technical notes", nav: "Fisch internals", desc: "Fisch technical notes: fishing rod states, inventory and SellAll, Nuke minigame math, Rod of the Forgotten Fang recipe and drop pool, WindUI layout internals." },
       { slug: "dev/decompiled/gakuran", file: "decompiled-gakuran.md", title: "Gakuran — technical notes", nav: "Gakuran internals", desc: "Gakuran combat model notes: victim-confirmed hits, BlockAck, CombatActionToken lockout, parry window, evade i-frames and automation design." },
+      { slug: "dev/decompiled/stealanegg", file: "decompiled-stealanegg.md", title: "Steal An Egg — technical notes", nav: "Steal An Egg internals", desc: "Steal An Egg remote map, egg lifecycle, guard escape math, Speed Power treadmill formulas, anti-cheat movement tests (ground glide vs flying) and the WindUI duplicate-menu fix." },
       { slug: "dev/tools", file: "tools.md", title: "Tools & probes", nav: "Tools & probes", desc: "Open-source Lunarium development tools: publish_github.mjs, dumper.lua, volt_dump_scripts.luau, batch_decompile.py and research probes." },
       { slug: "dev/skills", file: "skills.md", title: "OpenCode skills", nav: "OpenCode skills", desc: "Our OpenCode AI agent skills for Volt and Roblox script development, published under 0BSD so you can make AI scripts too." },
       { slug: "blog", file: "blog.md", title: "Blog — how we made everything", nav: "Blog", desc: "How we built the Lunarium Roblox script hub: WindUI top tabs, Fisch nuke math, Knife For Animals research, decompilation pipeline, open-source tools and skills." },
@@ -53,7 +55,7 @@ const SECTIONS = [
   {
     name: "Project",
     pages: [
-      { slug: "changelog", file: "changelog.md", title: "Changelog", nav: "Changelog", desc: "Lunarium changelog: Knife For Animals 1.0.0, Fisch 1.6.0, 0BSD license, docs & tools." },
+      { slug: "changelog", file: "changelog.md", title: "Changelog", nav: "Changelog", desc: "Lunarium changelog: Steal An Egg 1.0.0, Knife For Animals 1.0.0, Fisch 1.6.0, 0BSD license, docs & tools." },
       { slug: "contributing", file: "contributing.md", title: "Contributing", nav: "Contributing", desc: "Contribute to Lunarium: pull requests welcome for scripts, docs, tools and skills. 0BSD license." },
       { slug: "disclaimer", file: "disclaimer.md", title: "Disclaimer & License", nav: "Disclaimer & License", desc: "Use at your own risk, not responsible for bans, educational purposes and learning only. Tested on Project Frost and Volt. 0BSD license." },
     ],

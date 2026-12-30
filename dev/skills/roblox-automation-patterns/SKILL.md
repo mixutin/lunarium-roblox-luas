@@ -143,4 +143,5 @@ repeat (increment cycle counter)
 - [references/knife-for-animals.md](references/knife-for-animals.md) — complete KFA remotes, payloads, AFK loop, upgrade/treadmill/knife details.
 - [references/fisch.md](references/fisch.md) — fishing state machine, money farm inventory diffing, Nuke minigame balancing math, rod auto-crafting.
 - [references/gakuran.md](references/gakuran.md) — combat timings (token lockout, parry window, evade i-frames) and script architecture.
+- [references/steal-an-egg.md](references/steal-an-egg.md) — guard escape math, Speed Power treadmill formulas, anti-cheat movement tests (ground glide safe up to 1.40×, flying kills, 1.50× rollback, 2.0× kill), remote map and WindUI duplicate-menu fix.
 - [scripts/automation-snippets.luau](scripts/automation-snippets.luau) — copy-paste patterns: adaptive cooldown, result notifications, tool equip, treadmill tick, AFK phase skeleton.

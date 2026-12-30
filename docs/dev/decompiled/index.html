@@ -4,14 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Decompiled game docs | Lunarium Docs</title>
-<meta name="description" content="Technical documentation from decompilation and live research: Knife For Animals, Fisch and Gakuran mechanics, remote payloads and timings.">
+<meta name="description" content="Technical documentation from decompilation and live research: Knife For Animals, Fisch, Steal An Egg and Gakuran mechanics, remote payloads, anti-cheat notes and timings.">
 <meta name="robots" content="index, follow">
 <meta name="author" content="lunarium">
 <link rel="canonical" href="https://mixutin.github.io/lunarium-roblox-luas/dev/decompiled/">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="Lunarium Docs">
 <meta property="og:title" content="Decompiled game docs | Lunarium Docs">
-<meta property="og:description" content="Technical documentation from decompilation and live research: Knife For Animals, Fisch and Gakuran mechanics, remote payloads and timings.">
+<meta property="og:description" content="Technical documentation from decompilation and live research: Knife For Animals, Fisch, Steal An Egg and Gakuran mechanics, remote payloads, anti-cheat notes and timings.">
 <meta property="og:url" content="https://mixutin.github.io/lunarium-roblox-luas/dev/decompiled/">
 <meta property="og:image" content="https://mixutin.github.io/lunarium-roblox-luas/assets/social-preview.png">
 <meta property="og:image:width" content="1280">
@@ -23,7 +23,7 @@
 <link rel="apple-touch-icon" href="../../assets/logo-512.png">
 <link rel="stylesheet" href="../../assets/style.css?v=aeb2bfdc00">
 <script>(function(){try{var t=localStorage.getItem('lunarium-theme');if(t)document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Decompiled game docs","description":"Technical documentation from decompilation and live research: Knife For Animals, Fisch and Gakuran mechanics, remote payloads and timings.","url":"https://mixutin.github.io/lunarium-roblox-luas/dev/decompiled/","isPartOf":{"@type":"WebSite","name":"Lunarium Docs","url":"https://mixutin.github.io/lunarium-roblox-luas/"},"license":"https://opensource.org/license/0bsd"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Decompiled game docs","description":"Technical documentation from decompilation and live research: Knife For Animals, Fisch, Steal An Egg and Gakuran mechanics, remote payloads, anti-cheat notes and timings.","url":"https://mixutin.github.io/lunarium-roblox-luas/dev/decompiled/","isPartOf":{"@type":"WebSite","name":"Lunarium Docs","url":"https://mixutin.github.io/lunarium-roblox-luas/"},"license":"https://opensource.org/license/0bsd"}</script>
 </head>
 <body>
 <header class="topbar">
@@ -45,13 +45,15 @@
 <a class="nav-link" href="../../gakuran/" data-nav>Gakuran</a>
 <a class="nav-link" href="../../rivals/" data-nav>Rivals</a>
 <a class="nav-link" href="../../killstreak/" data-nav>Killstreak</a>
-<a class="nav-link" href="../../sabersim/" data-nav>Saber Simulator</a></div>
+<a class="nav-link" href="../../sabersim/" data-nav>Saber Simulator</a>
+<a class="nav-link" href="../../stealanegg/" data-nav>Steal An Egg</a></div>
 <div class="nav-section"><div class="nav-title">Development</div><a class="nav-link" href="../../dev/" data-nav>How we make the scripts</a>
 <a class="nav-link" href="../../dev/decompiling/" data-nav>Decompiling games</a>
 <a class="nav-link active" href="../../dev/decompiled/" data-nav>Decompiled game docs</a>
 <a class="nav-link" href="../../dev/decompiled/knifeforanimals/" data-nav>Knife For Animals internals</a>
 <a class="nav-link" href="../../dev/decompiled/fisch/" data-nav>Fisch internals</a>
 <a class="nav-link" href="../../dev/decompiled/gakuran/" data-nav>Gakuran internals</a>
+<a class="nav-link" href="../../dev/decompiled/stealanegg/" data-nav>Steal An Egg internals</a>
 <a class="nav-link" href="../../dev/tools/" data-nav>Tools &amp; probes</a>
 <a class="nav-link" href="../../dev/skills/" data-nav>OpenCode skills</a>
 <a class="nav-link" href="../../blog/" data-nav>Blog</a></div>
@@ -69,7 +71,7 @@
       <article class="markdown">
 <h1 id="decompiled-game-docs">Decompiled game docs<a class="anchor" href="#decompiled-game-docs" aria-hidden="true">#</a></h1>
 <p>Technical notes from our decompilation and live research, published for <strong>educational purposes and learning only</strong>. These pages describe game mechanics, remote interfaces, payloads and timings — we do not redistribute game source code. Only inspect games you are authorised to analyse, and never copy third-party game code into your own projects.</p>
-<div class="table-wrap"><table><thead><tr><th>Game</th><th>PlaceId</th><th>What is documented</th></tr></thead><tbody><tr><td><a href="../../dev/decompiled/knifeforanimals/">Knife For Animals</a></td><td><code>103535523451445</code></td><td>Knife throw protocol, catch results, FieldController, treadmill tap tokens, upgrades, pet equipment, bait shop, data snapshot, config tables</td></tr><tr><td><a href="../../dev/decompiled/fisch/">Fisch</a></td><td><code>16732694052</code></td><td>Fishing rod state machine, inventory/sell All, Nuke minigame math, Rod of the Forgotten Fang recipe and drop pool, Ruinous Oath notes, WindUI layout internals</td></tr><tr><td><a href="../../dev/decompiled/gakuran/">Gakuran</a></td><td><code>128736949265057</code></td><td>Combat model, block/parry timing, attack lockout, evade i-frames, automation design</td></tr></tbody></table></div>
+<div class="table-wrap"><table><thead><tr><th>Game</th><th>PlaceId</th><th>What is documented</th></tr></thead><tbody><tr><td><a href="../../dev/decompiled/knifeforanimals/">Knife For Animals</a></td><td><code>103535523451445</code></td><td>Knife throw protocol, catch results, FieldController, treadmill tap tokens, upgrades, pet equipment, bait shop, data snapshot, config tables</td></tr><tr><td><a href="../../dev/decompiled/fisch/">Fisch</a></td><td><code>16732694052</code></td><td>Fishing rod state machine, inventory/sell All, Nuke minigame math, Rod of the Forgotten Fang recipe and drop pool, Ruinous Oath notes, WindUI layout internals</td></tr><tr><td><a href="../../dev/decompiled/gakuran/">Gakuran</a></td><td><code>128736949265057</code></td><td>Combat model, block/parry timing, attack lockout, evade i-frames, automation design</td></tr><tr><td><a href="../../dev/decompiled/stealanegg/">Steal An Egg</a></td><td><code>107778070777162</code></td><td>Remote map, egg lifecycle, guard escape math, Speed Power treadmill formulas, anti-cheat movement tests (ground glide vs flying), WindUI duplicate-menu fix</td></tr></tbody></table></div>
 <blockquote><p>Want to know how we produced these notes? See the <a href="../../dev/decompiling/">Decompilation guide</a> and the <a href="../../dev/tools/">Tools</a> page.</p></blockquote>
       </article>
       <nav class="pager">

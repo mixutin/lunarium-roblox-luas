@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Steal An Egg | Lunarium Docs</title>
+<meta name="description" content="Free Steal An Egg script: Auto Steal best egg, Ground Glide + Speed Boost, Auto Treadmill Speed Power, Auto Place &amp; Hatch, Auto Equip Best, trails, upgrades and full AFK loop.">
+<meta name="robots" content="index, follow">
+<meta name="author" content="lunarium">
+<link rel="canonical" href="https://mixutin.github.io/lunarium-roblox-luas/stealanegg/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Lunarium Docs">
+<meta property="og:title" content="Steal An Egg | Lunarium Docs">
+<meta property="og:description" content="Free Steal An Egg script: Auto Steal best egg, Ground Glide + Speed Boost, Auto Treadmill Speed Power, Auto Place &amp; Hatch, Auto Equip Best, trails, upgrades and full AFK loop.">
+<meta property="og:url" content="https://mixutin.github.io/lunarium-roblox-luas/stealanegg/">
+<meta property="og:image" content="https://mixutin.github.io/lunarium-roblox-luas/assets/social-preview.png">
+<meta property="og:image:width" content="1280">
+<meta property="og:image:height" content="640">
+<meta property="og:image:alt" content="lunarium.space — Roblox Script Hub banner">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://mixutin.github.io/lunarium-roblox-luas/assets/social-preview.png">
+<link rel="icon" type="image/png" href="../assets/logo.png">
+<link rel="apple-touch-icon" href="../assets/logo-512.png">
+<link rel="stylesheet" href="../assets/style.css?v=aeb2bfdc00">
+<script>(function(){try{var t=localStorage.getItem('lunarium-theme');if(t)document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Lunarium Steal An Egg Script","operatingSystem":"Roblox","applicationCategory":"GameApplication","url":"https://mixutin.github.io/lunarium-roblox-luas/stealanegg/","downloadUrl":"https://raw.githubusercontent.com/mixutin/lunarium-roblox-luas/main/games/stealanegg.lua","description":"Free Steal An Egg script: Auto Steal best egg, Ground Glide + Speed Boost, Auto Treadmill Speed Power, Auto Place & Hatch, Auto Equip Best, trails, upgrades and full AFK loop.","isAccessibleForFree":true,"license":"https://opensource.org/license/0bsd","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}</script>
+</head>
+<body>
+<header class="topbar">
+  <button class="icon-btn menu-btn" id="menuBtn" aria-label="Open navigation"><span></span><span></span><span></span></button>
+  <a class="brand" href="../"><img class="brand-logo" src="../assets/logo.png" alt="lunarium logo" width="30" height="30" style="width:30px;height:30px;object-fit:contain;display:block"><span class="brand-name">lunarium</span><span class="brand-badge">docs</span></a>
+  <div class="search-wrap"><input id="navSearch" type="search" placeholder="Search documentation..." autocomplete="off" aria-label="Search documentation"><kbd>/</kbd></div>
+  <div class="topbar-actions">
+    <a class="top-link" href="https://github.com/mixutin/lunarium-roblox-luas" target="_blank" rel="noopener">GitHub</a>
+    <button class="icon-btn" id="themeBtn" aria-label="Toggle dark mode" title="Toggle light / dark">◐</button>
+  </div>
+</header>
+<div class="layout">
+  <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+  <aside class="sidebar" id="sidebar">
+    <nav class="nav" aria-label="Documentation">
+      <div class="nav-section"><div class="nav-title">Getting started</div><a class="nav-link" href="../" data-nav>Introduction</a></div>
+<div class="nav-section"><div class="nav-title">Scripts</div><a class="nav-link" href="../knifeforanimals/" data-nav>Knife For Animals</a>
+<a class="nav-link" href="../fisch/" data-nav>Fisch</a>
+<a class="nav-link" href="../gakuran/" data-nav>Gakuran</a>
+<a class="nav-link" href="../rivals/" data-nav>Rivals</a>
+<a class="nav-link" href="../killstreak/" data-nav>Killstreak</a>
+<a class="nav-link" href="../sabersim/" data-nav>Saber Simulator</a>
+<a class="nav-link active" href="../stealanegg/" data-nav>Steal An Egg</a></div>
+<div class="nav-section"><div class="nav-title">Development</div><a class="nav-link" href="../dev/" data-nav>How we make the scripts</a>
+<a class="nav-link" href="../dev/decompiling/" data-nav>Decompiling games</a>
+<a class="nav-link" href="../dev/decompiled/" data-nav>Decompiled game docs</a>
+<a class="nav-link" href="../dev/decompiled/knifeforanimals/" data-nav>Knife For Animals internals</a>
+<a class="nav-link" href="../dev/decompiled/fisch/" data-nav>Fisch internals</a>
+<a class="nav-link" href="../dev/decompiled/gakuran/" data-nav>Gakuran internals</a>
+<a class="nav-link" href="../dev/decompiled/stealanegg/" data-nav>Steal An Egg internals</a>
+<a class="nav-link" href="../dev/tools/" data-nav>Tools &amp; probes</a>
+<a class="nav-link" href="../dev/skills/" data-nav>OpenCode skills</a>
+<a class="nav-link" href="../blog/" data-nav>Blog</a></div>
+<div class="nav-section"><div class="nav-title">Community</div><a class="nav-link" href="../board/" data-nav>Requests &amp; suggestions</a></div>
+<div class="nav-section"><div class="nav-title">Project</div><a class="nav-link" href="../changelog/" data-nav>Changelog</a>
+<a class="nav-link" href="../contributing/" data-nav>Contributing</a>
+<a class="nav-link" href="../disclaimer/" data-nav>Disclaimer &amp; License</a></div>
+      <div class="no-results" id="noResults" hidden>No matching pages</div>
+    </nav>
+    <div class="sidebar-foot">Free software under <strong>0BSD</strong> · copy anything</div>
+  </aside>
+  <main class="main">
+    <div class="content-wrap">
+      
+      <article class="markdown">
+<h1 id="steal-an-egg-script">Steal An Egg Script<a class="anchor" href="#steal-an-egg-script" aria-hidden="true">#</a></h1>
+<p><strong>Free Lunarium hub script for Steal An Egg</strong> — auto steal the best egg you can survive, Ground Glide travel, Speed Power treadmill training, auto place &amp; hatch, auto equip best pets, trails, upgrades and a full AFK loop.</p>
+<p><strong>PlaceId:</strong> <code>107778070777162</code> · <strong>Version:</strong> 1.0.0 · <strong>Menu key:</strong> <code>RightShift</code></p>
+<h2 id="load">Load<a class="anchor" href="#load" aria-hidden="true">#</a></h2>
+<pre><code class="language-lua">loadstring(game:HttpGet(&quot;https://raw.githubusercontent.com/mixutin/lunarium-roblox-luas/main/hub.lua&quot;))()</code></pre>
+<p>The hub detects Steal An Egg and loads the script automatically. You can also run <code>games/stealanegg.lua</code> directly.</p>
+<h2 id="what-it-does">What it does<a class="anchor" href="#what-it-does" aria-hidden="true">#</a></h2>
+<ul><li><strong>Auto Steal (best egg you can):</strong> picks the highest-value egg from every guard area your Speed Power can actually escape from, walks to the nest on the ground, carries the egg back across the safe line and repeats.</li><li><strong>Real guard escape check:</strong> it does not blindly trust the area sign. It compares your carry walk speed against the guard's chase speed (<code>WalkSpeed</code>, <code>FlatRadius</code>, <code>HitDistance</code>) so it never sends you to an area where the guard will catch you.</li><li><strong>Ground Glide travel:</strong> slides your character along the floor in a straight line (normal Running state, stays grounded) instead of walking. Flying in the air gets you killed by the game, so travel is ground-level only.</li><li><strong>Speed Boost (risky):</strong> optional multiplier on the ground glide / walk speed. Tested safe up to <strong>1.40×</strong>; 1.50× gets rubber-banded back and 2.0× gets you killed. Slider is capped at 1.40× and defaults to 1.35×.</li><li><strong>Auto Train (Treadmill):</strong> stands on your plot treadmill and farms Speed Power every step. Speed Power raises your allowed WalkSpeed and unlocks more areas.</li><li><strong>Auto Place &amp; Hatch:</strong> places owned eggs on your plot's pet area at free spots, waits for growth, walks next to grown eggs and hatches them with the game's hatch + finish hatch sequence.</li><li><strong>Auto Equip Best:</strong> uses the game's Equip Best to keep your pen filled with your highest-income pets.</li><li><strong>Auto Sell:</strong> turns on the game's own auto-sell for Common / Uncommon / Rare / Epic (your choice) and can sell weak unequipped pets up to a rarity rank. Equipped and favourited pets are never sold.</li><li><strong>Auto Upgrades &amp; Trails:</strong> upgrades your base (more pet slots), treadmill tier (faster Speed Power gain), buys &amp; equips the best trail you can afford, and redeems codex rewards.</li><li><strong>Full AFK Loop:</strong> one toggle that cycles progression sweep → place &amp; hatch → steal best eggs → place &amp; hatch → treadmill training forever.</li></ul>
+<h2 id="menu-tabs">Menu tabs<a class="anchor" href="#menu-tabs" aria-hidden="true">#</a></h2>
+<div class="table-wrap"><table><thead><tr><th>Tab</th><th>What is inside</th></tr></thead><tbody><tr><td><strong>Overview</strong></td><td>Start/Stop Full AFK Loop, Steal best egg once, Place &amp; hatch now, live status and session stats</td></tr><tr><td><strong>Auto Steal</strong></td><td>Enable Auto Steal, status, session stats, Steal one egg now, stolen egg notifications, place &amp; hatch between steals, Ground Glide and Speed Boost section</td></tr><tr><td><strong>Treadmill</strong></td><td>Enable Auto Train, status, Speed Power / WalkSpeed / treadmill tier stats, Go to treadmill &amp; train, Exit treadmill, stop at Speed Power slider</td></tr><tr><td><strong>Hatch &amp; Pets</strong></td><td>Enable Auto Place &amp; Hatch, Place &amp; hatch now, Equip best now, pet options (Auto Equip Best, auto-sell rarities, sell weak unequipped pets up to rank)</td></tr><tr><td><strong>Upgrades</strong></td><td>Auto-upgrade base, Auto-upgrade treadmill, Auto-buy &amp; equip best trail, Auto-redeem codex, Run progression check now, next upgrade info</td></tr><tr><td><strong>AFK Loop</strong></td><td>Enable Full AFK Loop, status, current phase, steal phase length (20–600 s), training phase length (0–600 s)</td></tr><tr><td><strong>Settings</strong></td><td>Menu keybind, config save/load/reset, About, Unload</td></tr></tbody></table></div>
+<h2 id="how-auto-steal-works">How Auto Steal works<a class="anchor" href="#how-auto-steal-works" aria-hidden="true">#</a></h2>
+<ol><li><strong>Pick the best eligible egg.</strong> The hub reads every field egg (<code>EggState.ReadFieldEggs</code>) and keeps eggs in <code>Slot</code> state whose area passes two checks:</li></ol>
+<ul><li>the game's published <code>GuardEscapeSpeeds</code> requirement (Speed Power and walk speed), and</li><li>a real chase check: your carry walk speed must beat the guard's base <code>WalkSpeed</code> with enough equilibrium distance (<code>FlatRadius</code> and <code>HitDistance</code> from <code>Data.Guards</code>).</li></ul>
+<p>Among eligible areas it ranks eggs by expected pet income: base <code>EarningRate</code> × size payout factor × mutation multiplier.</p>
+<ol><li><strong>Walk / ground glide to the nest.</strong> If you are inside your plot it leaves through the gate first and routes around the treadmill pad. Long legs use Ground Glide; short or indoor moves walk with obstacle jumping and side steps.</li><li><strong>Carry the egg.</strong> Requests the egg with <code>EggWorld.AskFieldEggCarry</code> (<code>Uid</code>, <code>FirstAreaSlotKey = AreaID:NestID</code>). If the server says to get closer, it steps onto the egg and retries. If you are knocked down it waits for recovery first.</li><li><strong>Escape to the safe line.</strong> Runs west past the separation line (<code>x &lt; 552.2</code>) while listening for <code>EggState.FieldClaimed</code>. When the claim arrives the egg is yours.</li><li><strong>Hatch loop.</strong> With &quot;Place &amp; hatch between steals&quot; on (and in the AFK loop) it returns to your plot, places the egg on a free raycast spot on your pet area, hatches any grown eggs and repeats.</li></ol>
+<p>If a guard ever catches you the egg drops back to <code>Dropped</code>, the failure is logged, and the hub retries or trains more Speed Power.</p>
+<h2 id="ground-glide-speed-boost-test-results">Ground Glide &amp; Speed Boost test results<a class="anchor" href="#ground-glide-speed-boost-test-results" aria-hidden="true">#</a></h2>
+<p>Tested live on a flat corridor (~175 studs per run) with Speed Power 42,594 (allowed walk speed 74.8):</p>
+<div class="table-wrap"><table><thead><tr><th>Method</th><th>Multiplier</th><th>Result</th></tr></thead><tbody><tr><td>In-air PlatformStand glide (high)</td><td>1.8×</td><td>Rubber-banded after ~0.7 s, later killed in the air</td></tr><tr><td>Ground Glide (floor velocity, normal Running state)</td><td>1.25×</td><td>Stable, health 100, <code>Running</code> / <code>Plastic</code>, no rollback</td></tr><tr><td>Ground Glide</td><td>1.30×</td><td>Stable</td></tr><tr><td>Ground Glide</td><td>1.35×</td><td>Stable</td></tr><tr><td>Ground Glide</td><td>1.40×</td><td>Stable, no rollback after stopping</td></tr><tr><td>WalkSpeed trick on foot</td><td>1.50×</td><td>Rubber-banded back to the start</td></tr><tr><td>WalkSpeed trick on foot</td><td>2.00×</td><td>Rolled back and the character was killed</td></tr><tr><td>PlatformStand at ground level</td><td>1.20×</td><td>Survived a short run but <code>FloorMaterial = Air</code> / <code>PlatformStanding</code>; not used because the grounded slide is safer</td></tr></tbody></table></div>
+<h2 id="treadmill-speed-power">Treadmill &amp; Speed Power<a class="anchor" href="#treadmill-speed-power" aria-hidden="true">#</a></h2>
+<p>Speed Power converts into allowed WalkSpeed and is the intended way to unlock areas.</p>
+<div class="table-wrap"><table><thead><tr><th>Treadmill tier</th><th>Price</th><th>Speed multiplier</th></tr></thead><tbody><tr><td>Treadmill</td><td>Free</td><td>2×</td></tr><tr><td>Sci-Fi</td><td>$15,000</td><td>5×</td></tr><tr><td>Flame</td><td>$250,000</td><td>12×</td></tr><tr><td>Celebrity</td><td>$5,000,000</td><td>30×</td></tr><tr><td>Golden</td><td>$120,000,000</td><td>80×</td></tr><tr><td>The Freeze</td><td>$3,000,000,000</td><td>100×</td></tr><tr><td>Lucky Block</td><td>$75,000,000,000</td><td>200×</td></tr><tr><td>Hacker</td><td>$2,000,000,000,000</td><td>500×</td></tr></tbody></table></div>
+<div class="table-wrap"><table><thead><tr><th>Trail</th><th>Price</th><th>Speed gain multiplier</th></tr></thead><tbody><tr><td>Grey</td><td>$100</td><td>1.5×</td></tr><tr><td>Green</td><td>$5,000</td><td>2×</td></tr><tr><td>Purple</td><td>$1,500,000</td><td>3×</td></tr><tr><td>Golden</td><td>$30,000,000</td><td>3.5×</td></tr><tr><td>Red</td><td>$750,000,000</td><td>4×</td></tr><tr><td>Galaxy</td><td>$20,000,000,000</td><td>5×</td></tr><tr><td>Secret</td><td>$500,000,000,000</td><td>7×</td></tr><tr><td>Eternal</td><td>$12,500,000,000,000</td><td>10×</td></tr></tbody></table></div>
+<p>Area guard requirements (Speed Power): Forest 11, Lake 900, Desert 10,000, Jungle 40,000, Snow 170,000, Volcano 700,000, Abyss Ocean 2.5M, Prehistoric 18M, Stormlands 150M, Cosmic 700M, Cherry Blossom 2.5B, Titan Temple 7B, Light Dark 20B, Enchanted Forest 50B, Alien 150B, Tundra 300B. Winter biome: Nutcracker Kingdom 2.5M, Candycane Forest 250M, Christmas Village 2B, Krampus Castle 150B.</p>
+<p>The hub's own guard chase check is stricter than those signs for long escape runs: for example the Desert guard walks at 62.3, so with carry slowdown you want a base walk speed comfortably above that before stealing there.</p>
+<h2 id="how-auto-place-hatch-works">How Auto Place &amp; Hatch works<a class="anchor" href="#how-auto-place-hatch-works" aria-hidden="true">#</a></h2>
+<ul><li>Unplaced eggs are planted with <code>EggState.PlantEgg(uid, localCFrame, rejectedCount)</code> where <code>localCFrame</code> is found by raycasting down onto your plot's <code>PetArea</code> from a grid of free spots (avoiding already placed eggs), converted with <code>CenterPoint.CFrame:ToObjectSpace</code>.</li><li>Grown eggs are detected with <code>EggState.IsReadyToHatch(uid)</code>.</li><li>The hub walks next to the egg, calls <code>EggWorld.AskHatch</code>, waits briefly, then calls <code>EggWorld.AskFinishHatch</code> (with retries) until the new pet asset is granted.</li><li>After hatching, Equip Best runs and the new pet joins your inventory or is auto-sold if its rarity is enabled.</li></ul>
+<h2 id="full-afk-loop">Full AFK Loop<a class="anchor" href="#full-afk-loop" aria-hidden="true">#</a></h2>
+<p>The Full AFK Loop toggle turns on every progression helper and repeats:</p>
+<ol><li><strong>Progression sweep</strong> — redeem codex rewards, upgrade base, upgrade treadmill, buy &amp; equip the best affordable trail, Equip Best, sell weak unequipped pets.</li><li><strong>Place &amp; hatch</strong> — place owned eggs and hatch every grown egg.</li><li><strong>Steal phase</strong> — repeatedly steal the best eligible egg (default 120 s, adjustable 20–600 s) until nothing safe is left or the time runs out.</li><li><strong>Place &amp; hatch</strong> — place the freshly stolen eggs and hatch grown ones.</li><li><strong>Train phase</strong> — walk onto your plot treadmill and train Speed Power (default 90 s, adjustable 0–600 s).</li></ol>
+<p>Stopping the loop leaves the treadmill, stops your character and turns the AFK toggle off.</p>
+<h2 id="api">API<a class="anchor" href="#api" aria-hidden="true">#</a></h2>
+<pre><code class="language-lua">local api = getgenv().LunariumSpace
+api.StartSteal()   api.StopSteal()   api.ToggleSteal()   api.StealOnce()
+api.StartTrain()   api.StopTrain()   api.ToggleTrain()
+api.StartHatch()   api.StopHatch()   api.ToggleHatch()   api.HatchNow()
+api.StartAFK()     api.StopAFK()     api.ToggleAFK()
+api.EquipBest()    api.UpgradeBase() api.UpgradeTreadmill() api.BuyBestTrail()
+api.RedeemCodex()  api.SellWeakPets()
+api.ChooseBestEgg()   -- returns the egg record, value, rank, distance and area
+api.EligibleAreas()   -- returns the list of areas you can currently escape from
+api.SaveConfig()  api.LoadConfig()  api.ResetConfig()  api.Unload()
+-- State: api.Config, api.Steal, api.Train, api.Hatch, api.AFK, api.Treadmill, api.Session</code></pre>
+<h2 id="config">Config<a class="anchor" href="#config" aria-hidden="true">#</a></h2>
+<p>The script saves to <code>WindUI/lunarium/config/stealanegg.json</code>. Active automation toggles (Auto Steal, Auto Train, Auto Place &amp; Hatch, Full AFK Loop, Speed Boost) are <strong>never saved and never auto-start</strong> — you turn them on yourself each session. Passive preferences (sliders, helper options, menu key) are saved.</p>
+<h2 id="faq">FAQ<a class="anchor" href="#faq" aria-hidden="true">#</a></h2>
+<h3 id="why-did-auto-steal-pick-a-worse-egg-than-the-area-i-expected">Why did Auto Steal pick a worse egg than the area I expected?<a class="anchor" href="#why-did-auto-steal-pick-a-worse-egg-than-the-area-i-expected" aria-hidden="true">#</a></h3>
+<p>The hub checks whether you can actually outrun that area's guard while carrying. If your carry walk speed is not comfortably above the guard's chase speed, that area is skipped until you train more Speed Power.</p>
+<h3 id="why-does-flying-get-me-killed">Why does flying get me killed?<a class="anchor" href="#why-does-flying-get-me-killed" aria-hidden="true">#</a></h3>
+<p>The game validates movement on the server. Flight in the air is detected and kills the character; ground-level sliding at the same speed stays in the normal <code>Running</code> state on <code>Plastic</code> floor and tested safe up to 1.40×. Keep Speed Boost at or below 1.35× for safety.</p>
+<h3 id="why-do-i-have-two-menus">Why do I have two menus?<a class="anchor" href="#why-do-i-have-two-menus" aria-hidden="true">#</a></h3>
+<p>Fixed. The WindUI library is now loaded into <code>PlayerGui</code> (normal instances) and the previous window is destroyed on every reload, so only one menu exists. If an older build left extra windows, reload the script once or rejoin.</p>
+<h3 id="is-it-safe-to-leave-afk">Is it safe to leave AFK?<a class="anchor" href="#is-it-safe-to-leave-afk" aria-hidden="true">#</a></h3>
+<p>The hub walks on foot, uses normal in-game remotes and stays well inside the movement tolerance. Use it at your own risk — see the <a href="../disclaimer/">disclaimer</a>. Tested on Project Frost (free) and Volt (paid).</p>
+      </article>
+      <nav class="pager">
+    <a class="pager-prev" href="../sabersim/"><span>Previous</span><strong>Saber Simulator</strong></a>
+    <a class="pager-next" href="../dev/"><span>Next</span><strong>How we make the scripts</strong></a>
+  </nav>
+      <footer class="site-footer">
+        <span>lunarium · free &amp; open source under 0BSD · tested on <a href="https://projectfrost.live/" target="_blank" rel="noopener">Project Frost</a> (free) and <a href="https://volt.rs/" target="_blank" rel="noopener">Volt</a> (paid)</span>
+        <span>Use at your own risk — not responsible for bans. Educational purposes and learning only.</span>
+      </footer>
+    </div>
+    <aside class="toc"><div class="toc-title">On this page</div><a href="#load">Load</a><a href="#what-it-does">What it does</a><a href="#menu-tabs">Menu tabs</a><a href="#how-auto-steal-works">How Auto Steal works</a><a href="#ground-glide-speed-boost-test-results">Ground Glide &amp; Speed Boost test results</a><a href="#treadmill-speed-power">Treadmill &amp; Speed Power</a><a href="#how-auto-place-hatch-works">How Auto Place &amp; Hatch works</a><a href="#full-afk-loop">Full AFK Loop</a><a href="#api">API</a><a href="#config">Config</a><a href="#faq">FAQ</a></aside>
+  </main>
+</div>
+<script src="../assets/app.js?v=aeb2bfdc00"></script>
+
+</body>
+</html>

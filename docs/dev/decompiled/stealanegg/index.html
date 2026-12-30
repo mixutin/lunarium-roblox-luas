@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Steal An Egg — technical notes | Lunarium Docs</title>
+<meta name="description" content="Steal An Egg remote map, egg lifecycle, guard escape math, Speed Power treadmill formulas, anti-cheat movement tests (ground glide vs flying) and the WindUI duplicate-menu fix.">
+<meta name="robots" content="index, follow">
+<meta name="author" content="lunarium">
+<link rel="canonical" href="https://mixutin.github.io/lunarium-roblox-luas/dev/decompiled/stealanegg/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Lunarium Docs">
+<meta property="og:title" content="Steal An Egg — technical notes | Lunarium Docs">
+<meta property="og:description" content="Steal An Egg remote map, egg lifecycle, guard escape math, Speed Power treadmill formulas, anti-cheat movement tests (ground glide vs flying) and the WindUI duplicate-menu fix.">
+<meta property="og:url" content="https://mixutin.github.io/lunarium-roblox-luas/dev/decompiled/stealanegg/">
+<meta property="og:image" content="https://mixutin.github.io/lunarium-roblox-luas/assets/social-preview.png">
+<meta property="og:image:width" content="1280">
+<meta property="og:image:height" content="640">
+<meta property="og:image:alt" content="lunarium.space — Roblox Script Hub banner">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://mixutin.github.io/lunarium-roblox-luas/assets/social-preview.png">
+<link rel="icon" type="image/png" href="../../../assets/logo.png">
+<link rel="apple-touch-icon" href="../../../assets/logo-512.png">
+<link rel="stylesheet" href="../../../assets/style.css?v=aeb2bfdc00">
+<script>(function(){try{var t=localStorage.getItem('lunarium-theme');if(t)document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Steal An Egg — technical notes","description":"Steal An Egg remote map, egg lifecycle, guard escape math, Speed Power treadmill formulas, anti-cheat movement tests (ground glide vs flying) and the WindUI duplicate-menu fix.","url":"https://mixutin.github.io/lunarium-roblox-luas/dev/decompiled/stealanegg/","isPartOf":{"@type":"WebSite","name":"Lunarium Docs","url":"https://mixutin.github.io/lunarium-roblox-luas/"},"license":"https://opensource.org/license/0bsd"}</script>
+</head>
+<body>
+<header class="topbar">
+  <button class="icon-btn menu-btn" id="menuBtn" aria-label="Open navigation"><span></span><span></span><span></span></button>
+  <a class="brand" href="../../../"><img class="brand-logo" src="../../../assets/logo.png" alt="lunarium logo" width="30" height="30" style="width:30px;height:30px;object-fit:contain;display:block"><span class="brand-name">lunarium</span><span class="brand-badge">docs</span></a>
+  <div class="search-wrap"><input id="navSearch" type="search" placeholder="Search documentation..." autocomplete="off" aria-label="Search documentation"><kbd>/</kbd></div>
+  <div class="topbar-actions">
+    <a class="top-link" href="https://github.com/mixutin/lunarium-roblox-luas" target="_blank" rel="noopener">GitHub</a>
+    <button class="icon-btn" id="themeBtn" aria-label="Toggle dark mode" title="Toggle light / dark">◐</button>
+  </div>
+</header>
+<div class="layout">
+  <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+  <aside class="sidebar" id="sidebar">
+    <nav class="nav" aria-label="Documentation">
+      <div class="nav-section"><div class="nav-title">Getting started</div><a class="nav-link" href="../../../" data-nav>Introduction</a></div>
+<div class="nav-section"><div class="nav-title">Scripts</div><a class="nav-link" href="../../../knifeforanimals/" data-nav>Knife For Animals</a>
+<a class="nav-link" href="../../../fisch/" data-nav>Fisch</a>
+<a class="nav-link" href="../../../gakuran/" data-nav>Gakuran</a>
+<a class="nav-link" href="../../../rivals/" data-nav>Rivals</a>
+<a class="nav-link" href="../../../killstreak/" data-nav>Killstreak</a>
+<a class="nav-link" href="../../../sabersim/" data-nav>Saber Simulator</a>
+<a class="nav-link" href="../../../stealanegg/" data-nav>Steal An Egg</a></div>
+<div class="nav-section"><div class="nav-title">Development</div><a class="nav-link" href="../../../dev/" data-nav>How we make the scripts</a>
+<a class="nav-link" href="../../../dev/decompiling/" data-nav>Decompiling games</a>
+<a class="nav-link" href="../../../dev/decompiled/" data-nav>Decompiled game docs</a>
+<a class="nav-link" href="../../../dev/decompiled/knifeforanimals/" data-nav>Knife For Animals internals</a>
+<a class="nav-link" href="../../../dev/decompiled/fisch/" data-nav>Fisch internals</a>
+<a class="nav-link" href="../../../dev/decompiled/gakuran/" data-nav>Gakuran internals</a>
+<a class="nav-link active" href="../../../dev/decompiled/stealanegg/" data-nav>Steal An Egg internals</a>
+<a class="nav-link" href="../../../dev/tools/" data-nav>Tools &amp; probes</a>
+<a class="nav-link" href="../../../dev/skills/" data-nav>OpenCode skills</a>
+<a class="nav-link" href="../../../blog/" data-nav>Blog</a></div>
+<div class="nav-section"><div class="nav-title">Community</div><a class="nav-link" href="../../../board/" data-nav>Requests &amp; suggestions</a></div>
+<div class="nav-section"><div class="nav-title">Project</div><a class="nav-link" href="../../../changelog/" data-nav>Changelog</a>
+<a class="nav-link" href="../../../contributing/" data-nav>Contributing</a>
+<a class="nav-link" href="../../../disclaimer/" data-nav>Disclaimer &amp; License</a></div>
+      <div class="no-results" id="noResults" hidden>No matching pages</div>
+    </nav>
+    <div class="sidebar-foot">Free software under <strong>0BSD</strong> · copy anything</div>
+  </aside>
+  <main class="main">
+    <div class="content-wrap">
+      
+      <article class="markdown">
+<h1 id="steal-an-egg-technical-notes">Steal An Egg — technical notes<a class="anchor" href="#steal-an-egg-technical-notes" aria-hidden="true">#</a></h1>
+<p>Technical notes from decompiling and live-probing <strong>Steal An Egg</strong> (PlaceId <code>107778070777162</code>) for the Lunarium hub script, published for <strong>educational purposes and learning only</strong>. We describe mechanics and remote interfaces; we do not redistribute game source code.</p>
+<h2 id="remote-map-selected">Remote map (selected)<a class="anchor" href="#remote-map-selected" aria-hidden="true">#</a></h2>
+<div class="table-wrap"><table><thead><tr><th>Remote</th><th>Kind</th><th>Use</th></tr></thead><tbody><tr><td><code>EggWorld.AskFieldEggCarry</code></td><td>RemoteFunction</td><td><code>{Uid, FirstAreaSlotKey}</code> — pick up a field egg</td></tr><tr><td><code>EggWorld.AskFieldEggDrop</code></td><td>RemoteFunction</td><td><code>{Reason}</code> — drop a carried egg</td></tr><tr><td><code>EggWorld.AskFieldEggSnapshot</code> / <code>AskLiveSnapshot</code> / <code>AskEggRecord</code></td><td>RemoteFunction</td><td>field / owned egg snapshots</td></tr><tr><td><code>EggWorld.AskPlaceEgg</code></td><td>RemoteFunction</td><td><code>{Uid, LocalCFrame, RejectedPlacements}</code> — plant an owned egg</td></tr><tr><td><code>EggWorld.AskHatch</code> / <code>AskFinishHatch</code></td><td>RemoteFunction</td><td>start / finish hatching a grown egg (returns granted asset UID)</td></tr><tr><td><code>EggWorld.AskWearTool</code> / <code>AskDoffTool</code> / <code>AskLockEgg</code></td><td>RemoteFunction</td><td>egg tool and lock actions</td></tr><tr><td><code>EggWorld.*</code> events</td><td>RemoteEvent</td><td><code>FieldEggShifted</code>, <code>FieldEggGone</code>, <code>FieldEggBatchShifted</code>, <code>FieldEggCarry</code>, <code>FieldEggRedeemVerdict</code>, <code>OwnerShifted</code>, <code>OwnerDropped</code></td></tr><tr><td><code>PenRoster.AskWear</code> / <code>AskDoff</code></td><td>RemoteFunction</td><td>equip / unequip a pet asset in your pen</td></tr><tr><td><code>PenRoster.AskWearLimit</code></td><td>RemoteFunction</td><td>current pen slot limit (7 at base 0/1, 9 at base 2, 10 at base 3 ...)</td></tr><tr><td><code>Haul.WearBest</code></td><td>RemoteFunction</td><td>Equip Best (server has a debounce; returns <code>DEBOUNCE</code> / <code>LOCKED</code>)</td></tr><tr><td><code>Haul.WriteAutoSell</code> / <code>FetchAutoSell</code></td><td>RemoteFunction</td><td>auto-sell rarity map <code>{Common = true, ...}</code></td></tr><tr><td><code>PetSatchel.SellSelection</code></td><td>RemoteEvent</td><td><code>{Assets = {uid...}, Eggs = {uid...}}</code> — sell selected pets/eggs</td></tr><tr><td><code>Homestead.AskBaseTierRaise</code></td><td>RemoteEvent</td><td>raise base tier; works anywhere (no proximity check)</td></tr><tr><td><code>Treadmill.AskTierRaise</code></td><td>RemoteFunction</td><td>buy next treadmill tier by id</td></tr><tr><td><code>Treadmill.AskWearStill</code> / <code>AskDoff</code></td><td>RemoteFunction</td><td>enter / leave treadmill</td></tr><tr><td><code>Treadmill.AssignedBeltShifted</code></td><td>RemoteEvent</td><td><code>(treadmillId, speedMultiplier, nextAwardAt, feedState)</code> — nil when leaving</td></tr><tr><td><code>Treadmill.AskRenderSnapshot</code></td><td>RemoteFunction</td><td>map of active treadmill sessions (values are userIds)</td></tr><tr><td><code>Trailwear.AskPurchase</code> / <code>AskChoose</code> / <code>AskDoff</code></td><td>RemoteFunction</td><td>buy / equip / unequip trails</td></tr><tr><td><code>Codex.AskRedeemAll</code></td><td>RemoteFunction</td><td>redeem all codex / index rewards</td></tr><tr><td><code>GuardPatrol.AskEnabled</code>, <code>Roster</code>, <code>Rouse</code>, <code>ForestStrike</code>, <code>ForestHandoff</code>, <code>SpeedTollOffer</code></td><td>mixed</td><td>guard area runtime</td></tr></tbody></table></div>
+<h2 id="egg-lifecycle">Egg lifecycle<a class="anchor" href="#egg-lifecycle" aria-hidden="true">#</a></h2>
+<ul><li>Field egg records (<code>EggState.ReadFieldEggs().Records</code>): <code>Uid, AreaId, NestId, AssetCategory, AssetScale, Mutations, BaseMutation, NestScale, BottomCFrame, BoundsCFrame, BoundsSize, State, CarrierUserId, Version</code>.</li><li>States: <code>Slot → Carried → Claimed</code> (stolen) or <code>Carried → Dropped → GuardCarried → Slot</code> when a guard catches you.</li><li>The first five Forest eggs for a player are <code>FirstAreaEgg_&lt;userId&gt;_&lt;server&gt;_Forest:Slot_00X</code> and are owned records used by the tutorial.</li><li><code>EggState.FieldClaimed</code> fires when the carried egg crosses the safe line (<code>Workspace.World.Areas.SeparationLine</code>, x ≈ 552.2, look vector +X). It carries <code>AssetCategory, DisplayName, Rarity, Color, Position</code>.</li><li>Owned egg records add <code>Placement = {LocalCFrame, PlacedAt, GrowthDuration, GrowthCreditSeconds, NightGrowthCreditSeconds}</code>. <code>EggRecords.GrowthDuration</code> is the catalog <code>Egg.GrowthTime</code> scaled by a growth curve over <code>AssetScale</code> (Chicken 10 s, Dog 15 s, rarer pets longer; night cycles grant extra growth credit).</li></ul>
+<h2 id="guard-escape-mechanics">Guard &amp; escape mechanics<a class="anchor" href="#guard-escape-mechanics" aria-hidden="true">#</a></h2>
+<ul><li>Guard models live under <code>Workspace.World.Areas.GuardAreas.&lt;Area&gt;</code>. Each area has <code>GuardEscapeSpeeds</code> (Vector2): <code>X</code> = required Speed Power, <code>Y</code> = required walk speed (rounded via <code>TreadmillUtil.WalkSpeedToSpeedPower</code> × 1.05).</li><li><code>Data.Guards.Directory[area]</code> gives <code>WalkSpeed</code>, <code>FlatRadius</code> (usually 20), <code>HitDistance</code> (2.5–7), and for some areas <code>EggPickupDistance</code>.</li><li>Guards wake on the client when you carry an egg registered to them (<code>GuardComponent:RegisterStolenEgg</code>). Waking lasts <code>WAKING_DURATION = 0.63 s</code>. Chase speed (<code>GuardChasePolicy.ResolveWalkSpeed</code>):</li><li><code>speed = base</code> while distance ≤ <code>FlatRadius</code></li><li><code>speed = base × (1 + (distance/FlatRadius − 1) × 0.5)</code> out to <code>4 × base</code></li><li>Attack fires inside <code>HitDistance</code> (distance is horizontal XZ only). <code>ForestStrike</code> is sent to the server and the egg drops to <code>Dropped</code>; the guard then walks to it, attaches it and deposits it back at the nest using <code>GuardHandoff</code> events.</li><li><strong>Escape math used by the hub:</strong> for carry speed <code>v</code> and guard base speed <code>g</code>, the guard can only be held at an equilibrium distance <code>d* = FlatRadius × (2v/g − 1)</code> when <code>v &gt; g</code>. The hub requires <code>d* ≥ HitDistance + 4.5</code> (with <code>v = 0.9 × baseWalk</code>, a conservative carry slowdown) in addition to the sign's requirements, so it doesn't try long escapes where a guard will eventually catch up.</li></ul>
+<p>Measured guard base walk speeds: Forest 16, Lake 35.1, Desert 62.3, Jungle 82.4, Snow 98.5, Volcano 113.6, Abyss Ocean 130.7, Prehistoric 152.8, Stormlands 180.2, Cosmic 201, Cherry Blossom 223, Titan Temple 230.7, Light Dark variants 246.1, Enchanted Forest 251, Krampus 266, Alien 271.8, Tundra 275.1.</p>
+<h2 id="treadmill-speed-power">Treadmill &amp; Speed Power<a class="anchor" href="#treadmill-speed-power" aria-hidden="true">#</a></h2>
+<ul><li>Speed Power maps to WalkSpeed through <code>TreadmillUtil.SpeedPowerToWalkSpeed</code> (base 10 → 16 walk; progression curve 100 base XP, 1.15 growth, 2 speed per level, remapped to 16–400 walk).</li><li>Gain per treadmill tick = <code>1 × treadmillSpeedMultiplier × (additive multipliers: speed boost tier, temporary boost, trail)</code>. Treadmill tiers: 2, 5, 12, 30, 80, 100, 200, 500, 1000, 2000, 3000, 8500, 12750, 19125. Trails: 1.5, 2, 2.5, 3, 3.5, 4, 5, 7, 10, 14, 20, 25, 30.</li><li>Award interval starts at 0.25 s and drops to 0.10 s as progression walk speed rises towards 100 (<code>ResolveWalkSpeedPowerAwardInterval</code>), so the early game gains ~2–8 Speed Power/s and later tiers gain hundreds per second.</li><li>The client controller <code>TreadmillStaticController.tryEnterStaticTreadmill</code> checks if your HRP is inside the <code>Bottom</code> part region and then invokes <code>Treadmill.AskWearStill</code> after ~1.25 s. The pad is north of the plot gate around <code>(528.6, 67.7, -446.0)</code> and can be entered accidentally when walking near the gate.</li></ul>
+<h2 id="anti-cheat-findings">Anti-cheat findings<a class="anchor" href="#anti-cheat-findings" aria-hidden="true">#</a></h2>
+<ul><li><strong>Server <code>AntiCheatService</code></strong>: required server-side in <code>ReplicatedStorage.Shared.Modules.BatController.Server</code> from <code>ServerScriptService.Controllers.AntiCheatService</code>. It exposes <code>GetHistoricalPosition(player, sampleTime)</code> used for lag-compensated bat hit validation (ping + padding clamped by config). The module is not replicated to clients.</li><li><strong>Teleport correction</strong>: a 52-stud CFrame jump from inside the plot was snapped back to the original position within ~2 s while a ~15-stud hop was tolerated. Use <code>Humanoid:MoveTo</code> or velocity movement, not big teleports.</li><li><strong>Speed validation</strong>: movement displacement is validated against your Speed Power walk speed (and carry multiplier while carrying).</li><li>Sustained ground speed 1.25×–1.40× was stable over 175–400 stud runs with no rollback.</li><li>1.50× was rubber-banded back to the origin after ~1–2 s.</li><li>2.00× produced repeated flag spikes, a rollback and the character was killed (health 0).</li><li>Walking speed is re-applied by the game every frame, so a speed boost must be re-applied in a Heartbeat loop while moving.</li><li><strong>In-air flight</strong>: <code>PlatformStand = true</code> plus horizontal velocity at ~1.8× was rolled back after ~0.7 s; sustained flight at ~9 studs above ground killed the character repeatedly (<code>Retrying: dead</code> × 7) around <code>(650, 78.9, -416)</code>. Flying is not viable.</li><li><strong>Ground-level slide</strong>: setting only horizontal <code>AssemblyLinearVelocity</code> (preserving Y velocity so gravity keeps floor contact) keeps <code>Humanoid:GetState() == Running</code> and <code>FloorMaterial == Plastic</code>. Tested stable at 1.25×, 1.30×, 1.35× and 1.40×. This is the method the hub uses for &quot;Ground Glide&quot;.</li><li><strong><code>PlatformStand</code> at ground level</strong>: a 1.20× ground-hug run survived ~1.7 s and stopped with no drift, but <code>FloorMaterial</code> became <code>Air</code> and state <code>PlatformStanding</code>; the ground slide is safer and was chosen instead.</li><li><strong>Obby anti-teleport</strong> (<code>Controllers.Game.ObbyAntiTPClientController</code>): client-side only inside the MonsterEvent map; horizontal movement thresholds 100/150/300 studs, six flags in 5 s or 300 studs/150 up kills; uses <code>Workspace:GetAttribute(&quot;AnticheatSuspendedRegion&quot;)</code> / <code>ClientObbyAntiTp</code> toggles.</li><li><strong>Anti-AFK</strong> (<code>Controllers.Game.AntiAFKController</code>): reports idle state after 60 s, requests an idle rescue hop at 1020 s (variant) and teleports the player via <code>TeleportService</code> at 1080–1110 s. Movement done with <code>Humanoid:MoveTo</code> does not count as user input; input simulation (key press / mouse) is needed for very long sessions.</li><li><strong>Rate limiters</strong>: <code>RateLimiter</code>, <code>ActionThrottle</code> and <code>TokenBucket</code> modules exist; throttling remote calls (≥0.3–1 s between egg actions, 5+ s between WearBest calls) avoids <code>DEBOUNCE</code>/<code>TooSoon</code> style rejections.</li></ul>
+<h2 id="live-verification-log">Live verification log<a class="anchor" href="#live-verification-log" aria-hidden="true">#</a></h2>
+<ul><li>Stole Forest Dog with 17.7 carry walk speed while the Forest guard (16) chased; claim fired at x≈552.</li><li>First automatic Desert attempt (before the real guard check) was caught by the Desert guard at x≈603 and the egg dropped: the sign said 10,000 Speed Power was enough, but the actual chase over ~400 studs was not.</li><li>With Speed Power 42,594 + trail x3 + treadmill Celebrity x30, Ground Glide + 1.35× stole Mythic Sand Spiders and Deathstalker Scorpions from Desert and Lake eggs repeatedly, hatched pets, auto-sold Commons/Uncommons, upgraded treadmill to level 4 and hatched pets while staying at health 100.</li><li><code>Haul.WearBest</code> debounces for 5 s; automatic equip loop waits 6 s. <code>PenRoster.AskDoff</code> must be called before <code>PetSatchel.SellSelection</code> will sell an equipped pet (the hub only sells unequipped pets).</li></ul>
+<h2 id="windui-duplicate-menu-fix">WindUI duplicate-menu fix<a class="anchor" href="#windui-duplicate-menu-fix" aria-hidden="true">#</a></h2>
+<p>WindUI normally parents its ScreenGuis into <code>gethui()</code> (protected hidden UI). Instances inside hidden UI refused <code>Destroy()</code> from the game thread with <code>lacking capability Plugin</code>, so each reload left another window behind. The hub executes the WindUI library in a small sandbox whose <code>game:GetService(&quot;CoreGui&quot;)</code> returns nil, <code>gethui</code>/<code>protectgui</code>/<code>syn</code> are disabled, so WindUI parents its screens into <code>PlayerGui</code> as normal instances that can be destroyed on reload. <code>ResetOnSpawn = false</code> is set on every WindUI screen.</p>
+      </article>
+      <nav class="pager">
+    <a class="pager-prev" href="../../../dev/decompiled/gakuran/"><span>Previous</span><strong>Gakuran — technical notes</strong></a>
+    <a class="pager-next" href="../../../dev/tools/"><span>Next</span><strong>Tools &amp; probes</strong></a>
+  </nav>
+      <footer class="site-footer">
+        <span>lunarium · free &amp; open source under 0BSD · tested on <a href="https://projectfrost.live/" target="_blank" rel="noopener">Project Frost</a> (free) and <a href="https://volt.rs/" target="_blank" rel="noopener">Volt</a> (paid)</span>
+        <span>Use at your own risk — not responsible for bans. Educational purposes and learning only.</span>
+      </footer>
+    </div>
+    <aside class="toc"><div class="toc-title">On this page</div><a href="#remote-map-selected">Remote map (selected)</a><a href="#egg-lifecycle">Egg lifecycle</a><a href="#guard-escape-mechanics">Guard &amp; escape mechanics</a><a href="#treadmill-speed-power">Treadmill &amp; Speed Power</a><a href="#anti-cheat-findings">Anti-cheat findings</a><a href="#live-verification-log">Live verification log</a><a href="#windui-duplicate-menu-fix">WindUI duplicate-menu fix</a></aside>
+  </main>
+</div>
+<script src="../../../assets/app.js?v=aeb2bfdc00"></script>
+
+</body>
+</html>

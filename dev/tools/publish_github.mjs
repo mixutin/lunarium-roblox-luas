@@ -20,6 +20,7 @@ const files = {
   "games/sabersim.lua": "lunarium.sabersim.luau",
   "games/fisch.lua": "lunarium.space.luau",
   "games/knifeforanimals.lua": "lunarium.knifeanimals.luau",
+  "games/stealanegg.lua": "lunarium.stealanegg.luau",
   "games/grandpa_horseshoe_esp.lua": "fisch-grandpa-crab-esp/grandpa_horseshoe_esp.luau",
 };
 

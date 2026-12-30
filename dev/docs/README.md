@@ -12,5 +12,6 @@ These are markdown copies of the development documentation rendered on the docs 
 - `decompiled/knifeforanimals.md` — Knife For Animals technical notes
 - `decompiled/fisch.md` — Fisch technical notes
 - `decompiled/gakuran.md` — Gakuran technical notes
+- `decompiled/stealanegg.md` — Steal An Egg technical notes (remotes, guard escape math, anti-cheat movement tests)
 
 All free under **0BSD**. Educational purposes and learning only; do not redistribute third-party game source code.

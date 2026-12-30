@@ -4,14 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Changelog | Lunarium Docs</title>
-<meta name="description" content="Lunarium changelog: Knife For Animals 1.0.0, Fisch 1.6.0, 0BSD license, docs &amp; tools.">
+<meta name="description" content="Lunarium changelog: Steal An Egg 1.0.0, Knife For Animals 1.0.0, Fisch 1.6.0, 0BSD license, docs &amp; tools.">
 <meta name="robots" content="index, follow">
 <meta name="author" content="lunarium">
 <link rel="canonical" href="https://mixutin.github.io/lunarium-roblox-luas/changelog/">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="Lunarium Docs">
 <meta property="og:title" content="Changelog | Lunarium Docs">
-<meta property="og:description" content="Lunarium changelog: Knife For Animals 1.0.0, Fisch 1.6.0, 0BSD license, docs &amp; tools.">
+<meta property="og:description" content="Lunarium changelog: Steal An Egg 1.0.0, Knife For Animals 1.0.0, Fisch 1.6.0, 0BSD license, docs &amp; tools.">
 <meta property="og:url" content="https://mixutin.github.io/lunarium-roblox-luas/changelog/">
 <meta property="og:image" content="https://mixutin.github.io/lunarium-roblox-luas/assets/social-preview.png">
 <meta property="og:image:width" content="1280">
@@ -23,7 +23,7 @@
 <link rel="apple-touch-icon" href="../assets/logo-512.png">
 <link rel="stylesheet" href="../assets/style.css?v=aeb2bfdc00">
 <script>(function(){try{var t=localStorage.getItem('lunarium-theme');if(t)document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Changelog","description":"Lunarium changelog: Knife For Animals 1.0.0, Fisch 1.6.0, 0BSD license, docs & tools.","url":"https://mixutin.github.io/lunarium-roblox-luas/changelog/","isPartOf":{"@type":"WebSite","name":"Lunarium Docs","url":"https://mixutin.github.io/lunarium-roblox-luas/"},"license":"https://opensource.org/license/0bsd"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Changelog","description":"Lunarium changelog: Steal An Egg 1.0.0, Knife For Animals 1.0.0, Fisch 1.6.0, 0BSD license, docs & tools.","url":"https://mixutin.github.io/lunarium-roblox-luas/changelog/","isPartOf":{"@type":"WebSite","name":"Lunarium Docs","url":"https://mixutin.github.io/lunarium-roblox-luas/"},"license":"https://opensource.org/license/0bsd"}</script>
 </head>
 <body>
 <header class="topbar">
@@ -45,13 +45,15 @@
 <a class="nav-link" href="../gakuran/" data-nav>Gakuran</a>
 <a class="nav-link" href="../rivals/" data-nav>Rivals</a>
 <a class="nav-link" href="../killstreak/" data-nav>Killstreak</a>
-<a class="nav-link" href="../sabersim/" data-nav>Saber Simulator</a></div>
+<a class="nav-link" href="../sabersim/" data-nav>Saber Simulator</a>
+<a class="nav-link" href="../stealanegg/" data-nav>Steal An Egg</a></div>
 <div class="nav-section"><div class="nav-title">Development</div><a class="nav-link" href="../dev/" data-nav>How we make the scripts</a>
 <a class="nav-link" href="../dev/decompiling/" data-nav>Decompiling games</a>
 <a class="nav-link" href="../dev/decompiled/" data-nav>Decompiled game docs</a>
 <a class="nav-link" href="../dev/decompiled/knifeforanimals/" data-nav>Knife For Animals internals</a>
 <a class="nav-link" href="../dev/decompiled/fisch/" data-nav>Fisch internals</a>
 <a class="nav-link" href="../dev/decompiled/gakuran/" data-nav>Gakuran internals</a>
+<a class="nav-link" href="../dev/decompiled/stealanegg/" data-nav>Steal An Egg internals</a>
 <a class="nav-link" href="../dev/tools/" data-nav>Tools &amp; probes</a>
 <a class="nav-link" href="../dev/skills/" data-nav>OpenCode skills</a>
 <a class="nav-link" href="../blog/" data-nav>Blog</a></div>
@@ -70,6 +72,8 @@
 <h1 id="changelog">Changelog<a class="anchor" href="#changelog" aria-hidden="true">#</a></h1>
 <p>All notable changes to Lunarium. The canonical file is <a href="https://github.com/mixutin/lunarium-roblox-luas/blob/main/CHANGELOG.md" target="_blank" rel="noopener"><code>CHANGELOG.md</code></a> in the repository.</p>
 <h2 id="2026-12-30">2026-12-30<a class="anchor" href="#2026-12-30" aria-hidden="true">#</a></h2>
+<h3 id="steal-an-egg-100-new-game-hub-170">Steal An Egg 1.0.0 — new game + hub 1.7.0<a class="anchor" href="#steal-an-egg-100-new-game-hub-170" aria-hidden="true">#</a></h3>
+<ul><li>Added <code>games/stealanegg.lua</code> (PlaceId <code>107778070777162</code>) and registered it in <code>hub.lua</code> (hub v1.7.0). Full docs: <a href="../stealanegg/">Steal An Egg script</a> and <a href="../dev/decompiled/stealanegg/">technical notes</a>.</li><li><strong>Auto Steal (best egg you can):</strong> ranks eggs by expected pet income, targets only areas you can really escape (sign requirements + guard chase-speed check), carries eggs to the safe line, retries or trains more Speed Power if caught.</li><li><strong>Ground Glide:</strong> ground-level slide in normal Running state; tested safe at 1.25×/1.30×/1.35×/1.40×, rubber-banded at 1.50×, killed at 2.00×; flying in the air gets killed, so glide stays grounded.</li><li><strong>Speed Boost (risky, optional):</strong> capped at 1.40×, default 1.35×.</li><li><strong>Auto Train (treadmill Speed Power), Auto Place &amp; Hatch, Auto Equip Best, auto-sell rarities, weak pet cleanup, auto base/treadmill upgrades, auto-buy &amp; equip best trail, codex redeem and a Full AFK Loop</strong> (progression → place &amp; hatch → steal → place &amp; hatch → train).</li><li><strong>Fixes:</strong> WindUI sandboxed into <code>PlayerGui</code> so reloads destroy old menus (one menu only), plot routes avoid the treadmill pad, knocked-down handling before carrying.</li></ul>
 <h3 id="new-opencode-skills">New OpenCode skills<a class="anchor" href="#new-opencode-skills" aria-hidden="true">#</a></h3>
 <ul><li>Added <code>roblox-game-decompilation</code> (research workflow, script dump, batch decompile, live probing, doc templates + helper scripts).</li><li>Added <code>lunarium-hub-development</code> (hub architecture, WindUI top-tabs surgery, config policy, publish pipeline, docs generator + <code>publish_github.mjs</code>).</li><li>Added <code>roblox-automation-patterns</code> (direct remotes, notifications, adaptive cooldowns, inventory safety, AFK loops, game recipes for Knife For Animals / Fisch / Gakuran + snippets).</li><li>All skills published in <code>dev/skills/</code> under 0BSD and installed in the workspace <code>.opencode/skills/</code>.</li></ul>
 <h3 id="community-board-game-requests-feature-suggestions">Community board — game requests &amp; feature suggestions<a class="anchor" href="#community-board-game-requests-feature-suggestions" aria-hidden="true">#</a></h3>

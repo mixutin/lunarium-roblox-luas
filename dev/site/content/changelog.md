@@ -4,6 +4,14 @@ All notable changes to Lunarium. The canonical file is [`CHANGELOG.md`](https://
 
 ## 2026-12-30
 
+### Steal An Egg 1.0.0 — new game + hub 1.7.0
+- Added `games/stealanegg.lua` (PlaceId `107778070777162`) and registered it in `hub.lua` (hub v1.7.0). Full docs: [Steal An Egg script](/stealanegg/) and [technical notes](/dev/decompiled/stealanegg/).
+- **Auto Steal (best egg you can):** ranks eggs by expected pet income, targets only areas you can really escape (sign requirements + guard chase-speed check), carries eggs to the safe line, retries or trains more Speed Power if caught.
+- **Ground Glide:** ground-level slide in normal Running state; tested safe at 1.25×/1.30×/1.35×/1.40×, rubber-banded at 1.50×, killed at 2.00×; flying in the air gets killed, so glide stays grounded.
+- **Speed Boost (risky, optional):** capped at 1.40×, default 1.35×.
+- **Auto Train (treadmill Speed Power), Auto Place & Hatch, Auto Equip Best, auto-sell rarities, weak pet cleanup, auto base/treadmill upgrades, auto-buy & equip best trail, codex redeem and a Full AFK Loop** (progression → place & hatch → steal → place & hatch → train).
+- **Fixes:** WindUI sandboxed into `PlayerGui` so reloads destroy old menus (one menu only), plot routes avoid the treadmill pad, knocked-down handling before carrying.
+
 ### New OpenCode skills
 - Added `roblox-game-decompilation` (research workflow, script dump, batch decompile, live probing, doc templates + helper scripts).
 - Added `lunarium-hub-development` (hub architecture, WindUI top-tabs surgery, config policy, publish pipeline, docs generator + `publish_github.mjs`).

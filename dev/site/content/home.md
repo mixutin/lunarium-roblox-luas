@@ -2,7 +2,7 @@
 
 **Free, open-source Roblox scripts — and free software you can copy.**
 
-Lunarium is a multi-game Roblox script hub with loadstring scripts for **Knife For Animals**, **Fisch**, **Gakuran**, **Rivals**, **Killstreak** and **Saber Simulator**. Every script opens instantly with a WindUI menu, wider window and a horizontally scrollable tab bar at the top. No key system, no ads, no waiting.
+Lunarium is a multi-game Roblox script hub with loadstring scripts for **Knife For Animals**, **Fisch**, **Steal An Egg**, **Gakuran**, **Rivals**, **Killstreak** and **Saber Simulator**. Every script opens instantly with a WindUI menu, wider window and a horizontally scrollable tab bar at the top. No key system, no ads, no waiting.
 
 > **You are free to copy our scripts and features into your own work.** Everything is released under the **0BSD license** — copy, modify, redistribute or build your own tools from it, with or without attribution.
 
@@ -22,6 +22,7 @@ Run it in any supported game. The hub reads your game's `PlaceId` and downloads 
 | --- | --- | --- | --- |
 | **Knife For Animals** | `103535523451445` | `games/knifeforanimals.lua` | Auto Farm with rarity + $/s notifications, skips animations, Auto Train, Auto Equip Best, Auto Buy Knives, Auto Upgrades, reward claims and a Full AFK Loop |
 | **Fisch** | `16732694052` | `games/fisch.lua` | Auto Fish, Money Farm, Grandpa Crab ESP + harpoon, Rods tab (Forgotten Fang auto-get, Heaven's Rod, Apollo), Nuke auto-balance (on by default), teleport, levers |
+| **Steal An Egg** | `107778070777162` | `games/stealanegg.lua` | Auto Steal best egg with real guard escape checks, Ground Glide + capped Speed Boost, Auto Treadmill Speed Power, Auto Place & Hatch, Auto Equip Best, auto-sell, trails, base/treadmill upgrades and a Full AFK Loop |
 | **Gakuran** | `128736949265057` | `games/gakuran.lua` | ESP, Auto Parry, Rage Parry, Auto Evade, anti-stun, Auto Attack, Target Rage orbit, lock-on, retreat & return, revive, fly |
 | **Rivals** | `17625359962`, `117398147513099` | `games/rivals.lua` | ESP, silent aim, auto shoot, wallbang, Anti-Katana, gun mods, presets |
 | **Killstreak** | `138485390344924` | `games/killstreak.lua` | ESP, aim assist, silent aim, rage tools, presets |
@@ -29,7 +30,7 @@ Run it in any supported game. The hub reads your game's `PlaceId` and downloads 
 
 ## Explore the docs
 
-- **Script docs:** [Knife For Animals](/knifeforanimals/) · [Fisch](/fisch/) · [Gakuran](/gakuran/) · [Rivals](/rivals/) · [Killstreak](/killstreak/) · [Saber Simulator](/sabersim/)
+- **Script docs:** [Knife For Animals](/knifeforanimals/) · [Fisch](/fisch/) · [Steal An Egg](/stealanegg/) · [Gakuran](/gakuran/) · [Rivals](/rivals/) · [Killstreak](/killstreak/) · [Saber Simulator](/sabersim/)
 - **Development:** [How we make the scripts](/dev/) · [Decompilation guide](/dev/decompiling/) · [Decompiled game docs](/dev/decompiled/) · [Tools](/dev/tools/) · [OpenCode skills](/dev/skills/)
 - **Community:** [Requests & suggestions board](/board/) — send game requests and feature ideas, vote with 👍 on GitHub
 - **Project:** [Blog — how we made everything](/blog/) · [Changelog](/changelog/) · [Contributing](/contributing/) · [Disclaimer](/disclaimer/)

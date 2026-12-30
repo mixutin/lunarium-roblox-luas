@@ -45,13 +45,15 @@
 <a class="nav-link" href="../../gakuran/" data-nav>Gakuran</a>
 <a class="nav-link" href="../../rivals/" data-nav>Rivals</a>
 <a class="nav-link" href="../../killstreak/" data-nav>Killstreak</a>
-<a class="nav-link" href="../../sabersim/" data-nav>Saber Simulator</a></div>
+<a class="nav-link" href="../../sabersim/" data-nav>Saber Simulator</a>
+<a class="nav-link" href="../../stealanegg/" data-nav>Steal An Egg</a></div>
 <div class="nav-section"><div class="nav-title">Development</div><a class="nav-link" href="../../dev/" data-nav>How we make the scripts</a>
 <a class="nav-link" href="../../dev/decompiling/" data-nav>Decompiling games</a>
 <a class="nav-link" href="../../dev/decompiled/" data-nav>Decompiled game docs</a>
 <a class="nav-link" href="../../dev/decompiled/knifeforanimals/" data-nav>Knife For Animals internals</a>
 <a class="nav-link" href="../../dev/decompiled/fisch/" data-nav>Fisch internals</a>
 <a class="nav-link" href="../../dev/decompiled/gakuran/" data-nav>Gakuran internals</a>
+<a class="nav-link" href="../../dev/decompiled/stealanegg/" data-nav>Steal An Egg internals</a>
 <a class="nav-link" href="../../dev/tools/" data-nav>Tools &amp; probes</a>
 <a class="nav-link active" href="../../dev/skills/" data-nav>OpenCode skills</a>
 <a class="nav-link" href="../../blog/" data-nav>Blog</a></div>
@@ -82,7 +84,7 @@
 <ul><li>Hub script architecture (single Luau file, WindUI mirror, per-game config name, public API, instant startup)</li><li><strong>WindUI wide window + horizontally scrollable top tabs</strong> layout surgery (full code + pitfalls)</li><li><strong>Config policy</strong>: active start/stop toggles never saved, never auto-started; passive default-on exception handling</li><li><strong>Publish pipeline</strong>: comment stripping, mapping source → repo files, compile checks, no &quot;AI&quot; mentions, hub registry entry, docs/changelog updates</li><li><strong>Raw GitHub caching gotchas</strong> and testing via commit-SHA URLs, loading the real hub loadstring, live probes</li><li>GitBook-style docs generator, cache-busted assets (<code>?v=&lt;hash&gt;</code>), GitHub Pages build verification, issue board</li></ul>
 <h3 id="roblox-automation-patterns"><code>roblox-automation-patterns</code><a class="anchor" href="#roblox-automation-patterns" aria-hidden="true">#</a></h3>
 <p><em>Reliable Roblox automation and AFK progression loops.</em></p>
-<p>Files: <code>dev/skills/roblox-automation-patterns/SKILL.md</code>, <code>references/knife-for-animals.md</code>, <code>references/fisch.md</code>, <code>references/gakuran.md</code>, <code>scripts/automation-snippets.luau</code></p>
+<p>Files: <code>dev/skills/roblox-automation-patterns/SKILL.md</code>, <code>references/knife-for-animals.md</code>, <code>references/fisch.md</code>, <code>references/gakuran.md</code>, <code>references/steal-an-egg.md</code>, <code>scripts/automation-snippets.luau</code></p>
 <p>What it teaches the agent:</p>
 <ul><li>When and how to use <strong>direct remote protocols</strong> instead of cinematic UI paths (stand still, skip animations/cutscenes)</li><li><strong>Notifications from result events</strong> (rarity, mutation, size, $/s, new, auto-sold) + native Roblox toast for rare catches</li><li><strong>Adaptive cooldowns</strong> using server result reasons (<code>TooSoon</code> backoff) and single pending requests</li><li><strong>Target selection</strong>, tool re-equip handling, proximity-sensitive upgrades and treadmill tap offers</li><li><strong>Inventory-safe selling</strong> (session-only inventory diffing in Fisch; sell-worst-pets + auto-sell rarities in Knife For Animals)</li><li><strong>AFK loop orchestration</strong>: progression sweep → train phase → catch phase, with clean stop paths</li><li>Concrete recipes for Knife For Animals (remotes, AFK loop, upgrades), Fisch (rod states, money farm, Nuke math, Forgotten Fang crafting) and Gakuran (combat locks, parry timing, evade i-frames)</li></ul>
 <h3 id="volt-cli"><code>volt-cli</code><a class="anchor" href="#volt-cli" aria-hidden="true">#</a></h3>

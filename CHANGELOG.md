@@ -4,6 +4,19 @@ All notable changes to the Lunarium Roblox script hub are listed here.
 
 ## 2026-12-30
 
+### Steal An Egg 1.0.0 — new game + hub 1.7.0
+- Added `games/stealanegg.lua` (PlaceId `107778070777162`) and registered it in `hub.lua` (hub v1.7.0).
+- **Auto Steal (best egg you can):** ranks field eggs by expected pet income, only targets areas you can actually escape from (game `GuardEscapeSpeeds` plus a real guard chase-speed check using `Data.Guards` WalkSpeed/FlatRadius/HitDistance and carry slowdown), walks to the nest, carries the egg and runs back across the safe line; retries if a guard ever catches you.
+- **Ground Glide:** grounded, floor-level velocity slide in the normal Running state. Tested live: 1.25×, 1.30×, 1.35× and 1.40× stayed stable with no rollback; 1.50× was rubber-banded back and 2.00× was rolled back and killed. Flying in the air gets the character killed, so glide stays on the ground.
+- **Speed Boost (risky, optional):** re-applies boosted walk speed while travelling on foot, slider capped at 1.40×, default 1.35×.
+- **Auto Train (Treadmill):** stands on the plot treadmill, gains Speed Power every step, supports target Speed Power, leaves cleanly on stop, auto-upgrades treadmill tiers (up to Golden etc.) with trails multiplying gain.
+- **Auto Place & Hatch:** plants owned eggs on free raycast spots on the pet area, waits for growth, walks to grown eggs and completes hatch + finish hatch, granting pets.
+- **Pets:** Auto Equip Best via `Haul.WearBest`, game auto-sell toggles for Common/Uncommon/Rare/Epic, auto-sell weak unequipped pets up to a configurable rarity rank (equipped and favourited pets untouched).
+- **Upgrades & Trails:** auto base tier raise, auto treadmill tier raise, auto-buy & equip best affordable trail (never downgrades an owned better trail), auto-redeem codex rewards.
+- **Full AFK Loop:** progression sweep → place & hatch → steal phase (20–600 s) → place & hatch → treadmill training (0–600 s), with config `stealanegg.json` (active toggles never saved / never auto-started) and `getgenv().LunariumSpace` API.
+- **Fixes:** WindUI now runs in a sandbox and parents its screens into `PlayerGui`, so old menus are destroyed on reload and a single menu remains (previously reloads stacked duplicate menus); plot routing avoids the treadmill pad; knocked-down characters wait before requesting eggs.
+- Docs: new [Steal An Egg page](https://mixutin.github.io/lunarium-roblox-luas/stealanegg/) and [technical notes](https://mixutin.github.io/lunarium-roblox-luas/dev/decompiled/stealanegg/).
+
 ### New OpenCode skills — decompilation, hub development, automation patterns
 - `roblox-game-decompilation`: full research workflow (recon, script catalog, `getscriptbytecode` dump, batch decompile with lua.expert, replicated module inspection, live remote probing, documentation templates, ethics) with `volt_dump_scripts.luau` and `batch_decompile.py`.
 - `lunarium-hub-development`: hub architecture, WindUI wide window + scrollable top tabs layout surgery, config policy, comment-stripped publish pipeline, raw GitHub caching / SHA live reload, docs site generator and GitHub Pages verification, with `publish_github.mjs`.

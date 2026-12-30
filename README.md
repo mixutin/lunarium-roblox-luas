@@ -8,7 +8,7 @@
 
 # Lunarium — Free Roblox Scripts Hub & Documentation
 
-**Free, open-source Roblox scripts for anyone to use — and free software you can copy.** Lunarium is a multi-game Roblox script hub with loadstring scripts for **Knife For Animals**, **Fisch**, **Gakuran**, **Rivals**, **Killstreak** and **Saber Simulator**. No key system, no ads, hosted on GitHub Pages, and every update is committed to this public repository. A mirror of **WindUI** is included so the scripts load fast and reliably.
+**Free, open-source Roblox scripts for anyone to use — and free software you can copy.** Lunarium is a multi-game Roblox script hub with loadstring scripts for **Knife For Animals**, **Fisch**, **Steal An Egg**, **Gakuran**, **Rivals**, **Killstreak** and **Saber Simulator**. No key system, no ads, hosted on GitHub Pages, and every update is committed to this public repository. A mirror of **WindUI** is included so the scripts load fast and reliably.
 
 [![GitHub Pages](https://img.shields.io/badge/docs-GitHub%20Pages-3ddc84)](https://mixutin.github.io/lunarium-roblox-luas/)
 [![License: 0BSD](https://img.shields.io/badge/license-0BSD-blue)](LICENSE)
@@ -36,6 +36,7 @@ Run it in any supported game. The hub reads your game's `PlaceId` and downloads 
 | **Knife For Animals** | `103535523451445` | [`games/knifeforanimals.lua`](https://raw.githubusercontent.com/mixutin/lunarium-roblox-luas/main/games/knifeforanimals.lua) | Auto Farm with notifications (rarity + $/s), skip animations (stand still, no Continue prompts), Auto Train on the treadmill, Auto Equip Best, Auto Buy Knives/Baits, Auto Upgrades (pet slots, treadmill, base), Auto Claim playtime/daily rewards, Full AFK progression loop |
 | **Fisch** | `16732694052` | [`games/fisch.lua`](https://raw.githubusercontent.com/mixutin/lunarium-roblox-luas/main/games/fisch.lua) | Auto Fish (Legit / Blatant), Money Farm with auto-sell, Grandpa Horseshoe Crab ESP + harpoon automation, Rods tab (auto-get Rod of the Forgotten Fang, Heaven's Rod, Apollo's Sunshot), Nuke auto-balance (on by default), Teleport, Forsaken Shores levers, HUD |
 | **Fisch (standalone)** | `16732694052` | [`games/grandpa_horseshoe_esp.lua`](https://raw.githubusercontent.com/mixutin/lunarium-roblox-luas/main/games/grandpa_horseshoe_esp.lua) | Standalone Grandpa Horseshoe Crab ESP + harpoon helper |
+| **Steal An Egg** | `107778070777162` | [`games/stealanegg.lua`](https://raw.githubusercontent.com/mixutin/lunarium-roblox-luas/main/games/stealanegg.lua) | Auto Steal best egg (real guard-chase escape check), Ground Glide + Speed Boost (1.25–1.40× tested safe, capped at 1.40×), Auto Treadmill Speed Power, Auto Place & Hatch, Auto Equip Best, auto-sell rarities, weak pet cleanup, Auto Upgrade base/treadmill, Auto Buy Trails, Codex redeem, Full AFK Loop |
 | **Gakuran** | `128736949265057` | [`games/gakuran.lua`](https://raw.githubusercontent.com/mixutin/lunarium-roblox-luas/main/games/gakuran.lua) | ESP, Auto Parry, Rage Parry, hitbox guard, Auto Evade, anti-stun, Auto Attack (kill aura), Target Rage orbit kill, lock-on, retreat & return, auto revive, fly, teleport to player |
 | **Rivals** | `17625359962`, `117398147513099` | [`games/rivals.lua`](https://raw.githubusercontent.com/mixutin/lunarium-roblox-luas/main/games/rivals.lua) | ESP, silent aim, auto shoot, wallbang, Anti-Katana, gun mods (rapid fire, infinite ammo, no recoil, no spread, fast reload, instant equip, fast projectiles), auto respawn, presets |
 | **Killstreak** | `138485390344924` | [`games/killstreak.lua`](https://raw.githubusercontent.com/mixutin/lunarium-roblox-luas/main/games/killstreak.lua) | ESP, aim assist, silent aim, rage tools, presets |
@@ -47,6 +48,7 @@ Full docs with feature lists, how-it-works notes and technical notes are on the 
 
 - [Knife For Animals script](https://mixutin.github.io/lunarium-roblox-luas/knifeforanimals/) — auto farm, auto train, auto equip best, auto buy knives, upgrades, full AFK loop
 - [Fisch script](https://mixutin.github.io/lunarium-roblox-luas/fisch/) — auto fish, money farm, Grandpa Crab ESP, Rods tab, Nuke auto-balance
+- [Steal An Egg script](https://mixutin.github.io/lunarium-roblox-luas/stealanegg/) — auto steal best egg, Ground Glide, Speed Boost, treadmill Speed Power, place & hatch, upgrades, AFK loop
 - [Gakuran script](https://mixutin.github.io/lunarium-roblox-luas/gakuran/) — ESP, Auto Parry, Rage Parry, Target Rage orbit, fly
 - [Rivals script](https://mixutin.github.io/lunarium-roblox-luas/rivals/) — ESP, silent aim, auto shoot
 - [Killstreak script](https://mixutin.github.io/lunarium-roblox-luas/killstreak/) — ESP, aim assist, silent aim
@@ -58,7 +60,7 @@ Everything we use to build, research and test the scripts is open source in this
 
 - **[How we make the scripts](https://mixutin.github.io/lunarium-roblox-luas/dev/)** — architecture, hub loader, publish pipeline, WindUI layout surgery, config policy, testing with Project Frost & Volt
 - **[Decompilation guide](https://mixutin.github.io/lunarium-roblox-luas/dev/decompiling/)** — how we dump client scripts, inspect remotes and document game mechanics without redistributing game code
-- **[Decompiled game docs](https://mixutin.github.io/lunarium-roblox-luas/dev/decompiled/)** — technical write-ups for [Knife For Animals](https://mixutin.github.io/lunarium-roblox-luas/dev/decompiled/knifeforanimals/), [Fisch](https://mixutin.github.io/lunarium-roblox-luas/dev/decompiled/fisch/) and [Gakuran](https://mixutin.github.io/lunarium-roblox-luas/dev/decompiled/gakuran/)
+- **[Decompiled game docs](https://mixutin.github.io/lunarium-roblox-luas/dev/decompiled/)** — technical write-ups for [Knife For Animals](https://mixutin.github.io/lunarium-roblox-luas/dev/decompiled/knifeforanimals/), [Fisch](https://mixutin.github.io/lunarium-roblox-luas/dev/decompiled/fisch/), [Gakuran](https://mixutin.github.io/lunarium-roblox-luas/dev/decompiled/gakuran/) and [Steal An Egg](https://mixutin.github.io/lunarium-roblox-luas/dev/decompiled/stealanegg/) (remote map, guard escape math, anti-cheat movement tests)
 - **[Tools](https://mixutin.github.io/lunarium-roblox-luas/dev/tools/)** — `publish_github.mjs`, script dumper, batch decompiler, probe scripts
 - **[OpenCode skills](https://mixutin.github.io/lunarium-roblox-luas/dev/skills/)** — our AI agent skills: `roblox-game-decompilation`, `lunarium-hub-development`, `roblox-automation-patterns`, `volt-cli`, `volt-roblox-script-dev` — free to copy into your own AI workflow
 - **[Blog: how we made everything](BLOG.md)** — the full story and engineering notes
@@ -68,6 +70,7 @@ Everything we use to build, research and test the scripts is open source in this
 - **Modern WindUI menu** with a blue dark theme, wider window and a horizontally scrollable tab strip at the top (tabs moved out of the sidebar)
 - **Knife For Animals:** auto throw loop that skips animations and cutscenes, targets the highest-income reachable animal, notifies you with rarity, mutation, size and `$/s` on every catch, auto-sells junk rarities, sells lowest-income pets when the backpack is nearly full, equips best pets, buys best affordable knives/baits, upgrades pet capacity/treadmill/base, claims playtime and daily rewards, trains Throw Level on the treadmill (with tap boosts), and a Full AFK Loop that cycles all of it forever
 - **Fisch:** Auto Fish with Legit / Blatant presets, Money Farm auto-sell (session catches only, rolling 60s C$/hour), Rods tab with Rod of the Forgotten Fang automation, Heaven's Rod, Apollo's Song of Light / Sunshot, Nuke auto-balance on by default, Grandpa Horseshoe Crab ESP + harpoon automation, teleports, Forsaken Shores levers
+- **Steal An Egg:** Auto Steal picks the highest-value egg from areas your Speed Power + carry speed can really escape (guard chase-speed check, not just the sign), Ground Glide slides on the ground at tested-safe speeds (1.25–1.40× with optional Speed Boost), Auto Treadmill trains Speed Power, Auto Place & Hatch places owned eggs and hatches grown ones, Equip Best keeps your pen full, auto-sell Common/Uncommon/Rare/Epic and weak unequipped pets, upgrades base and treadmill tiers, buys & equips the best affordable trail, redeems codex rewards, and a Full AFK Loop cycles progression → place & hatch → stealing → place & hatch → treadmill training
 - **Gakuran:** ESP, auto parry, rage parry, hitbox guard, auto evade, anti-stun, kill aura, M2, target rage orbit, lock-on, retreat & return, auto revive, movement tools, presets
 - **Rivals / Killstreak / Saber Simulator:** ESP overlays, aim tools, combat mods, presets
 - **Saved config** per game: settings persist; active automation toggles never auto-start from config
@@ -80,6 +83,7 @@ hub.lua                          loadstring hub loader (picks the script by Plac
 games/knifeforanimals.lua        Knife For Animals script
 games/fisch.lua                  Fisch script
 games/grandpa_horseshoe_esp.lua  Fisch - standalone Grandpa Horseshoe Crab ESP
+games/stealanegg.lua             Steal An Egg script
 games/gakuran.lua                Gakuran script
 games/rivals.lua                 Rivals script
 games/killstreak.lua             Killstreak script
