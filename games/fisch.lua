@@ -1,0 +1,9105 @@
+local Players = game:GetService("Players")
+local RunService = game:GetService("RunService")
+local CollectionService = game:GetService("CollectionService")
+local StarterGui = game:GetService("StarterGui")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local TweenService = game:GetService("TweenService")
+
+local Workspace = workspace
+local LocalPlayer = Players.LocalPlayer
+local genv = (type(getgenv) == "function" and getgenv()) or _G
+
+
+
+
+
+local SCRIPT_NAME = "lunarium.space"
+local SCRIPT_KEY = "LunariumSpace"
+local OLD_SCRIPT_KEY = "GrandpaCrabESP"
+local WINDUI_URL = "https://mixutin.github.io/lunarium-roblox-luas/windui/main.lua"
+local CONFIG_NAME = "default"
+
+local TARGET_NAME = "Grandpa Horseshoe Crab"
+local REGULAR_NAME = "Horseshoe Crab"
+local RARITY_FALLBACK = "Secret"
+local HITBOX_TAG = "RoamingFishHitbox"
+
+local COLOR_PRESETS = {
+	{ name = "Gold", color = Color3.fromRGB(255, 200, 50) },
+	{ name = "Lunarium", color = Color3.fromRGB(79, 156, 255) },
+	{ name = "Crimson", color = Color3.fromRGB(255, 70, 80) },
+	{ name = "Cyan", color = Color3.fromRGB(0, 230, 255) },
+	{ name = "Magenta", color = Color3.fromRGB(255, 90, 220) },
+	{ name = "Lime", color = Color3.fromRGB(110, 255, 110) },
+	{ name = "White", color = Color3.fromRGB(255, 255, 255) },
+}
+local COLOR_BY_NAME = {}
+local COLOR_NAMES = {}
+for _, preset in ipairs(COLOR_PRESETS) do
+	COLOR_BY_NAME[preset.name] = preset.color
+	COLOR_NAMES[#COLOR_NAMES + 1] = preset.name
+end
+
+local REGULAR_COLOR = Color3.fromRGB(200, 214, 230)
+local RANGE_COLOR = Color3.fromRGB(90, 255, 130)
+
+local DEFAULTS = {
+	
+	espEnabled = true,
+	espBox = true,
+	espFill = true,
+	espName = true,
+	espDistance = true,
+	espTracer = true,
+	espHighlight = true,
+	espArrows = true,
+	espColor = "Gold",
+	espTextSize = 16,
+	espRangeTint = true,
+	espRangeAuto = true,
+	espRangeDist = 120,
+	espMaxDist = 2000,
+	espNearestOnly = false,
+	espIncludeRegular = false,
+	espAlert = true,
+
+	
+	menuKey = "RightShift",
+
+	
+	autoEnabled = false,
+	autoTargetRegular = false,
+	autoTeleportMode = "Smooth",
+	autoUseBestHarpoon = true,
+	autoMaxDistance = 400,
+	autoRestore = true,
+	autoClickEnabled = true,
+	autoHumanize = true,
+	autoReactionMin = 0.10,
+	autoReactionMax = 0.28,
+	autoClickMin = 0.10,
+	autoClickMax = 0.26,
+	autoBetweenDelay = 0.6,
+	autoFailCooldown = 8,
+
+	
+	fishEnabled = false,
+	fishPreset = "Blatant (risky)",
+	fishAutoEquip = true,
+	fishCastPower = 95,
+	fishCastDelay = 1.0,
+	fishAutoShake = true,
+	fishHumanize = true,
+
+	
+	hudEnabled = true,
+
+	
+	tpCheckUnlock = true,
+
+	
+	leverEspEnabled = false,
+	leverAutoEnabled = false,
+
+	
+	heavenAutoEnabled = false,
+	heavenAutoBuy = true,
+
+	
+	moneyAutoSell = true,
+	moneyUseTotems = true,
+	moneyFarmDepths = false,
+	moneyFarmLivingGarden = false,
+	moneyFarmCastaway = false,
+
+	
+	apolloAutoEnabled = false,
+	apolloAutoBuy = true,
+}
+
+local cfg = {}
+for key, value in pairs(DEFAULTS) do
+	cfg[key] = value
+end
+
+local grandpaColor = COLOR_BY_NAME[cfg.espColor] or COLOR_PRESETS[1].color
+
+
+
+
+
+local running = true
+local Window = nil
+local WindUI = nil
+local api = {}
+
+local elements = {}
+local suppress = 0
+local configLoading = false
+local configObj = nil
+local configInfo = nil
+local overviewStatus, overviewStats, overviewDetected
+local espTracked
+local autoStatus, autoStats
+local harpoonInfoEsp, harpoonInfoTab
+local heroPara, controlsPara
+local fishStatus, fishStatsLabel
+local leverStatusPara
+local tpStatusPara, tpPlayersPara, tpSection
+
+local scheduleSave, saveConfigNow
+local syncHarpoonRange, updateHarpoonUI
+local refreshESP
+local applyMenuKey
+local startAutomation, stopAutomation
+local reloadConfigFromDisk, resetConfigDefaults
+local refreshStatusUI, refreshStatsUI, refreshDetectedUI
+local startAutoFish, stopAutoFish
+local startLeverAuto, stopLeverAuto, refreshLeverTargets
+local teleportToPlayer, refreshPlayerList
+local startHeavenAuto, stopHeavenAuto, refreshHeavenProgress
+local heavenStatusPara
+local startMoneyFarm, stopMoneyFarm
+local moneyStatusPara, moneyStatsPara
+local startApolloAuto, stopApolloAuto, refreshApolloProgress
+local apolloStatusPara
+local hudSetMessage, createHUD, hudDestroy
+local loader
+
+
+local fish = {
+	running = false,
+	status = "Idle",
+	detail = "Auto Fish is off",
+	tone = "normal",
+	phase = "IDLE",
+	reel = nil,
+	steerRod = nil,
+	steerReel = nil,
+	blatantArmedAt = nil,
+	blatantDone = nil,
+	shakeActive = false,
+	shakePresses = 0,
+	resultUntil = 0,
+	rodWaitSince = nil,
+	lastError = 0,
+	frameConn = nil,
+}
+local fishStats = {
+	caught = 0,
+	lost = 0,
+	perfect = 0,
+	casts = 0,
+	castsFailed = 0,
+	shakes = 0,
+	sessionStart = os.clock(),
+	lastFish = nil,
+	lastResult = nil,
+}
+local moneyFarm = {
+	running = false,
+	method = nil,
+	methodName = nil,
+	flag = nil,
+	status = "Idle",
+	detail = "Money Farm is off",
+	tone = "normal",
+	hudDetail = "",
+	statsText = "Earned 0 C$  |  0 C$/hour  |  0 sales  |  0 catches  |  Session 0s",
+	sessionStart = 0,
+	earned = 0,
+	lastSale = 0,
+	lastSaleAt = 0,
+	sales = 0,
+	catchesStart = 0,
+	catches = 0,
+	soldCatchMark = 0,
+	nextSellAt = 0,
+	rateNow = 0,
+	coinsNow = nil,
+	prevPreset = nil,
+	prevCastDelay = nil,
+	prevAutoEquip = nil,
+	selling = false,
+}
+local apollo = {
+	running = false,
+	status = "Idle",
+	detail = "Apollo automation is off",
+	tone = "normal",
+	progressText = "",
+}
+local leverState = {
+	running = false,
+	status = "Idle",
+	detail = "Levers idle",
+	tone = "normal",
+	total = 0,
+	completed = 0,
+	moved = false,
+	savedCF = nil,
+	pendingStop = false,
+}
+local leverEspState = { list = {}, refreshAt = 0, supported = nil }
+local hud = {
+	gui = nil,
+	root = nil,
+	main = nil,
+	detail = nil,
+	badge = nil,
+	badgeBg = nil,
+	shakePill = nil,
+	shakeLabel = nil,
+	stopBtn = nil,
+}
+local hudMessage = { text = nil, detail = nil, tone = "info", untilAt = 0 }
+local tpState = { key = nil, buttons = {}, count = 0, lockedCount = 0, busy = false, lastRefresh = 0 }
+
+
+local pdataCache = { mod = nil, discovered = nil, aq = nil, ready = false, nextTry = 0 }
+local heaven = {
+	running = false,
+	status = "Idle",
+	detail = "Heaven's Rod automation is off",
+	tone = "normal",
+	progress = { owned = false, finished = false },
+	progressText = "",
+}
+
+
+
+
+
+local function log(...)
+	local parts = {}
+	for i = 1, select("#", ...) do
+		parts[#parts + 1] = tostring(select(i, ...))
+	end
+	print(string.format("[%s] %s", SCRIPT_NAME, table.concat(parts, " ")))
+end
+
+local function formatDistance(d)
+	if d == math.huge then
+		return "-"
+	end
+	if d >= 1000 then
+		return string.format("%.2fkm", d / 1000)
+	end
+	return string.format("%dm", math.floor(d + 0.5))
+end
+
+local function formatDuration(seconds)
+	seconds = math.max(0, math.floor(seconds))
+	return string.format("%02d:%02d", math.floor(seconds / 60), seconds % 60)
+end
+
+local function parseFishNameFromModel(modelName)
+	local parsed = string.match(modelName, "^(.-)_%x+$")
+	return parsed or modelName
+end
+
+local function getFishName(hb)
+	local attr = hb:GetAttribute("FishName")
+	if type(attr) == "string" and #attr > 0 then
+		return attr
+	end
+	local model = hb.Parent
+	if model then
+		return parseFishNameFromModel(model.Name)
+	end
+	return nil
+end
+
+local function getUid(hb)
+	local attr = hb:GetAttribute("UID")
+	if type(attr) == "string" and #attr > 0 then
+		return attr
+	end
+	local model = hb.Parent
+	if model then
+		local suffix = string.match(model.Name, "_([%x]+)$")
+		if suffix and #suffix > 0 then
+			return suffix
+		end
+	end
+	return nil
+end
+
+local function getRarity(hb, fishName)
+	local model = hb.Parent
+	local folder = model and model.Parent
+	if folder and folder ~= Workspace and folder.Name ~= "roamingFish" and (folder:IsA("Folder") or folder:IsA("Model")) then
+		return folder.Name
+	end
+	if fishName == TARGET_NAME then
+		return RARITY_FALLBACK
+	end
+	return "Common"
+end
+
+local function getCharacterParts()
+	local char = LocalPlayer.Character
+	if not char then
+		return nil
+	end
+	local hum = char:FindFirstChildOfClass("Humanoid")
+	local hrp = char:FindFirstChild("HumanoidRootPart")
+	if not hum or hum.Health <= 0 or not hrp or not hrp:IsA("BasePart") then
+		return nil
+	end
+	return char, hum, hrp
+end
+
+
+
+
+
+local LOADER_KEY = "LunariumSpaceLoader"
+
+local LC = {
+	bgTop = Color3.fromHex("#0a1733"),
+	bgMid = Color3.fromHex("#060d1f"),
+	bgBottom = Color3.fromHex("#03060f"),
+	accent = Color3.fromHex("#2563eb"),
+	accentLight = Color3.fromHex("#60a5fa"),
+	cyan = Color3.fromHex("#38bdf8"),
+	text = Color3.fromHex("#e6f0ff"),
+	textDim = Color3.fromHex("#9db9e8"),
+	muted = Color3.fromHex("#5c82c4"),
+	title = Color3.fromHex("#f2f7ff"),
+	titleShade = Color3.fromHex("#9ec5ff"),
+	moon = Color3.fromHex("#f8fbff"),
+	moonShade = Color3.fromHex("#b9d4ff"),
+	cut = Color3.fromHex("#060d1f"),
+	error = Color3.fromHex("#f87171"),
+}
+
+local function lNew(className, props, children)
+	local obj = Instance.new(className)
+	for k, v in pairs(props or {}) do
+		obj[k] = v
+	end
+	for _, child in ipairs(children or {}) do
+		child.Parent = obj
+	end
+	return obj
+end
+
+local function lCircle(size, color, transparency, zindex)
+	local f = lNew("Frame", {
+		AnchorPoint = Vector2.new(0.5, 0.5),
+		Position = UDim2.fromScale(0.5, 0.5),
+		Size = UDim2.fromOffset(size, size),
+		BackgroundColor3 = color,
+		BackgroundTransparency = transparency,
+		BorderSizePixel = 0,
+		ZIndex = zindex or 1,
+	})
+	lNew("UICorner", { CornerRadius = UDim.new(1, 0) }).Parent = f
+	return f
+end
+
+local function createLoader(gameName, features)
+	local rng = Random.new()
+
+	local guiParent
+	do
+		local okHui, hui = pcall(function()
+			return (type(gethui) == "function" and gethui()) or nil
+		end)
+		if okHui and hui then
+			guiParent = hui
+		else
+			local okPg, pg = pcall(function()
+				return LocalPlayer:WaitForChild("PlayerGui", 5)
+			end)
+			guiParent = okPg and pg or nil
+		end
+	end
+	if not guiParent then
+		return nil
+	end
+
+	local gui = lNew("ScreenGui", {
+		Name = "LunariumLoader",
+		IgnoreGuiInset = true,
+		ResetOnSpawn = false,
+		DisplayOrder = 999998,
+		ZIndexBehavior = Enum.ZIndexBehavior.Sibling,
+	})
+	local root = lNew("CanvasGroup", {
+		Name = "Root",
+		Size = UDim2.fromScale(1, 1),
+		BackgroundTransparency = 1,
+		BorderSizePixel = 0,
+		GroupTransparency = 0,
+	})
+	root.Parent = gui
+
+	local bg = lNew("Frame", {
+		Name = "Backdrop",
+		Size = UDim2.fromScale(1, 1),
+		BackgroundColor3 = LC.bgMid,
+		BorderSizePixel = 0,
+	}, {
+		lNew("UIGradient", {
+			Rotation = 90,
+			Color = ColorSequence.new({
+				ColorSequenceKeypoint.new(0, LC.bgTop),
+				ColorSequenceKeypoint.new(0.55, LC.bgMid),
+				ColorSequenceKeypoint.new(1, LC.bgBottom),
+			}),
+		}),
+	})
+	bg.Parent = root
+
+	local starLayer = lNew("Frame", { Name = "Stars", Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1 })
+	starLayer.Parent = root
+	local particleLayer = lNew("Frame", { Name = "Particles", Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1 })
+	particleLayer.Parent = root
+
+	local stars = {}
+	for i = 1, 60 do
+		local size = rng:NextNumber(1, 2.6)
+		local tint = rng:NextNumber()
+		local color = Color3.fromRGB(255, 255, 255)
+		if tint < 0.3 then
+			color = LC.accentLight
+		elseif tint < 0.42 then
+			color = LC.cyan
+		end
+		local base = rng:NextNumber(0.2, 0.68)
+		local star = lNew("Frame", {
+			AnchorPoint = Vector2.new(0.5, 0.5),
+			Position = UDim2.fromScale(rng:NextNumber(0, 1), rng:NextNumber(0, 1)),
+			Size = UDim2.fromOffset(size, size),
+			BackgroundColor3 = color,
+			BackgroundTransparency = base,
+			BorderSizePixel = 0,
+		}, { lNew("UICorner", { CornerRadius = UDim.new(1, 0) }) })
+		star.Parent = starLayer
+		stars[i] = {
+			frame = star,
+			phase = rng:NextNumber(0, math.pi * 2),
+			speed = rng:NextNumber(0.7, 2.6),
+			base = base,
+			amp = rng:NextNumber(0.12, 0.3),
+		}
+	end
+
+	local particles = {}
+	for i = 1, 22 do
+		local size = rng:NextNumber(2, 5.5)
+		local pick = rng:NextNumber()
+		local color = Color3.fromRGB(255, 255, 255)
+		if pick < 0.45 then
+			color = LC.accentLight
+		elseif pick < 0.7 then
+			color = LC.cyan
+		end
+		local p = lNew("Frame", {
+			AnchorPoint = Vector2.new(0.5, 0.5),
+			Position = UDim2.fromScale(rng:NextNumber(0, 1), rng:NextNumber(0, 1)),
+			Size = UDim2.fromOffset(size, size),
+			BackgroundColor3 = color,
+			BackgroundTransparency = 1,
+			BorderSizePixel = 0,
+		}, { lNew("UICorner", { CornerRadius = UDim.new(1, 0) }) })
+		p.Parent = particleLayer
+		particles[i] = {
+			frame = p,
+			x = rng:NextNumber(0, 1),
+			y = rng:NextNumber(-0.05, 1.05),
+			speed = rng:NextNumber(0.03, 0.085),
+			sway = rng:NextNumber(0.01, 0.04),
+			swaySpeed = rng:NextNumber(0.5, 1.6),
+			phase = rng:NextNumber(0, math.pi * 2),
+			life = rng:NextNumber(3.5, 7.5),
+			age = rng:NextNumber(0, 7.5),
+			drift = rng:NextNumber(-0.012, 0.012),
+		}
+	end
+
+	local center = lNew("Frame", {
+		Name = "Center",
+		AnchorPoint = Vector2.new(0.5, 0.5),
+		Position = UDim2.fromScale(0.5, 0.47),
+		Size = UDim2.fromOffset(560, 420),
+		BackgroundTransparency = 1,
+	})
+	center.Parent = root
+
+	local moonContainer = lNew("Frame", {
+		Name = "Moon",
+		AnchorPoint = Vector2.new(0.5, 0),
+		Position = UDim2.new(0.5, 0, 0, 0),
+		Size = UDim2.fromOffset(210, 210),
+		BackgroundTransparency = 1,
+	})
+	moonContainer.Parent = center
+
+	local nebula1 = lCircle(470, LC.accent, 0.93, 0)
+	nebula1.Parent = moonContainer
+	local nebula2 = lCircle(300, LC.accent, 0.9, 0)
+	nebula2.Parent = moonContainer
+	local glow3 = lCircle(206, Color3.fromHex("#3b82f6"), 0.9, 1)
+	glow3.Parent = moonContainer
+	local glow2 = lCircle(162, LC.accentLight, 0.84, 1)
+	glow2.Parent = moonContainer
+	local glow1 = lCircle(124, Color3.fromHex("#bfdbfe"), 0.66, 1)
+	glow1.Parent = moonContainer
+
+	local moonGroup = lNew("CanvasGroup", {
+		Name = "MoonDisc",
+		AnchorPoint = Vector2.new(0.5, 0.5),
+		Position = UDim2.fromScale(0.5, 0.5),
+		Size = UDim2.fromOffset(96, 96),
+		BackgroundColor3 = LC.moon,
+		BorderSizePixel = 0,
+		ClipsDescendants = true,
+		ZIndex = 2,
+	}, {
+		lNew("UICorner", { CornerRadius = UDim.new(1, 0) }),
+		lNew("UIGradient", { Rotation = 45, Color = ColorSequence.new(LC.moon, LC.moonShade) }),
+	})
+	local cutout = lNew("Frame", {
+		AnchorPoint = Vector2.new(0, 0),
+		Position = UDim2.fromOffset(34, -10),
+		Size = UDim2.fromOffset(86, 86),
+		BackgroundColor3 = LC.cut,
+		BorderSizePixel = 0,
+		ZIndex = 3,
+	}, { lNew("UICorner", { CornerRadius = UDim.new(1, 0) }) })
+	cutout.Parent = moonGroup
+	for _, c in ipairs({
+		{ x = 20, y = 40, size = 7 },
+		{ x = 31, y = 65, size = 5 },
+		{ x = 15, y = 57, size = 4 },
+		{ x = 26, y = 27, size = 3.5 },
+	}) do
+		lNew("Frame", {
+			AnchorPoint = Vector2.new(0.5, 0.5),
+			Position = UDim2.fromOffset(c.x, c.y),
+			Size = UDim2.fromOffset(c.size, c.size),
+			BackgroundColor3 = Color3.fromHex("#c7dcff"),
+			BackgroundTransparency = 0.35,
+			BorderSizePixel = 0,
+			ZIndex = 3,
+		}, { lNew("UICorner", { CornerRadius = UDim.new(1, 0) }) }).Parent = moonGroup
+	end
+	moonGroup.Parent = moonContainer
+
+	local orbits = {}
+	for i, def in ipairs({
+		{ rx = 116, ry = 46, speed = 0.9, phase = 0.4, size = 4 },
+		{ rx = 100, ry = 40, speed = -0.7, phase = 2.1, size = 3 },
+		{ rx = 128, ry = 52, speed = 0.55, phase = 4.0, size = 5 },
+		{ rx = 92, ry = 36, speed = 1.15, phase = 5.3, size = 3 },
+	}) do
+		local core = lNew("Frame", {
+			AnchorPoint = Vector2.new(0.5, 0.5),
+			Position = UDim2.fromOffset(105, 105),
+			Size = UDim2.fromOffset(def.size, def.size),
+			BackgroundColor3 = Color3.fromRGB(255, 255, 255),
+			BackgroundTransparency = 0.1,
+			BorderSizePixel = 0,
+			ZIndex = 3,
+		}, { lNew("UICorner", { CornerRadius = UDim.new(1, 0) }) })
+		core.Parent = moonContainer
+		local halo = lNew("Frame", {
+			AnchorPoint = Vector2.new(0.5, 0.5),
+			Position = UDim2.fromOffset(0, 0),
+			Size = UDim2.fromOffset(def.size * 3.4, def.size * 3.4),
+			BackgroundColor3 = Color3.fromHex("#93c5fd"),
+			BackgroundTransparency = 0.8,
+			BorderSizePixel = 0,
+			ZIndex = 3,
+		}, { lNew("UICorner", { CornerRadius = UDim.new(1, 0) }) })
+		halo.Parent = moonContainer
+		orbits[i] = { frame = core, halo = halo, rx = def.rx, ry = def.ry, speed = def.speed, phase = def.phase }
+	end
+
+	local title = lNew("TextLabel", {
+		Name = "Title",
+		AnchorPoint = Vector2.new(0.5, 0),
+		Position = UDim2.new(0.5, 0, 0, 222),
+		Size = UDim2.fromOffset(520, 46),
+		BackgroundTransparency = 1,
+		Font = Enum.Font.GothamBold,
+		TextSize = 38,
+		TextColor3 = LC.title,
+		Text = "lunarium.space",
+	}, {
+		lNew("UIGradient", { Rotation = 90, Color = ColorSequence.new(LC.title, LC.titleShade) }),
+		lNew("UIStroke", { Color = Color3.fromHex("#3b82f6"), Thickness = 1.5, Transparency = 0.35 }),
+	})
+	title.Parent = center
+
+	lNew("TextLabel", {
+		Name = "Subtitle",
+		AnchorPoint = Vector2.new(0.5, 0),
+		Position = UDim2.new(0.5, 0, 0, 274),
+		Size = UDim2.fromOffset(420, 16),
+		BackgroundTransparency = 1,
+		Font = Enum.Font.Gotham,
+		TextSize = 12,
+		TextColor3 = LC.accentLight,
+		Text = "P U B L I C   S C R I P T   H U B",
+		Parent = center,
+	})
+	lNew("TextLabel", {
+		Name = "Game",
+		AnchorPoint = Vector2.new(0.5, 0),
+		Position = UDim2.new(0.5, 0, 0, 298),
+		Size = UDim2.fromOffset(520, 20),
+		BackgroundTransparency = 1,
+		Font = Enum.Font.GothamBold,
+		TextSize = 15,
+		TextColor3 = Color3.fromHex("#c7d8f5"),
+		Text = gameName or "Fisch",
+		Parent = center,
+	})
+
+	local featureList = features or {}
+	for i, feature in ipairs(featureList) do
+		lNew("TextLabel", {
+			Name = "Feature" .. i,
+			AnchorPoint = Vector2.new(0.5, 0),
+			Position = UDim2.new(0.5, 0, 0, 322 + (i - 1) * 21),
+			Size = UDim2.fromOffset(520, 18),
+			BackgroundTransparency = 1,
+			RichText = true,
+			Font = Enum.Font.Gotham,
+			TextSize = 13,
+			TextColor3 = LC.textDim,
+			Text = string.format('<font color="#93c5fd">%s</font>  ·  %s', feature[1], feature[2]),
+			Parent = center,
+		})
+	end
+	local featureOffset = #featureList > 0 and (#featureList * 21 + 8) or 0
+
+	lNew("TextLabel", {
+		Name = "Caption",
+		AnchorPoint = Vector2.new(0, 0),
+		Position = UDim2.new(0.5, -210, 0, 323 + featureOffset),
+		Size = UDim2.fromOffset(160, 16),
+		BackgroundTransparency = 1,
+		Font = Enum.Font.Gotham,
+		TextSize = 11,
+		TextColor3 = LC.muted,
+		TextXAlignment = Enum.TextXAlignment.Left,
+		Text = "L O A D I N G",
+		Parent = center,
+	})
+	local percentLabel = lNew("TextLabel", {
+		Name = "Percent",
+		AnchorPoint = Vector2.new(1, 0),
+		Position = UDim2.new(0.5, 210, 0, 321 + featureOffset),
+		Size = UDim2.fromOffset(120, 18),
+		BackgroundTransparency = 1,
+		Font = Enum.Font.GothamBold,
+		TextSize = 14,
+		TextColor3 = LC.text,
+		TextXAlignment = Enum.TextXAlignment.Right,
+		Text = "0%",
+		Parent = center,
+	})
+	local barBg = lNew("Frame", {
+		Name = "Bar",
+		AnchorPoint = Vector2.new(0.5, 0),
+		Position = UDim2.new(0.5, 0, 0, 344 + featureOffset),
+		Size = UDim2.fromOffset(420, 12),
+		BackgroundColor3 = Color3.fromHex("#0c1b36"),
+		BorderSizePixel = 0,
+		ClipsDescendants = true,
+	}, {
+		lNew("UICorner", { CornerRadius = UDim.new(1, 0) }),
+		lNew("UIStroke", { Color = Color3.fromHex("#1e3a8a"), Thickness = 1, Transparency = 0.35 }),
+	})
+	barBg.Parent = center
+
+	local fill = lNew("Frame", {
+		Name = "Fill",
+		Size = UDim2.new(0, 0, 1, 0),
+		BackgroundColor3 = LC.cyan,
+		BorderSizePixel = 0,
+		ClipsDescendants = true,
+	}, { lNew("UICorner", { CornerRadius = UDim.new(1, 0) }) })
+	local fillGradient = lNew("UIGradient", {
+		Color = ColorSequence.new({
+			ColorSequenceKeypoint.new(0, LC.accent),
+			ColorSequenceKeypoint.new(0.55, LC.cyan),
+			ColorSequenceKeypoint.new(1, Color3.fromHex("#93c5fd")),
+		}),
+	})
+	fillGradient.Parent = fill
+	local shimmer = lNew("Frame", {
+		Name = "Shimmer",
+		Size = UDim2.new(0.32, 0, 1, 0),
+		Position = UDim2.new(-0.4, 0, 0, 0),
+		BackgroundColor3 = Color3.fromRGB(255, 255, 255),
+		BorderSizePixel = 0,
+	}, {
+		lNew("UIGradient", {
+			Transparency = NumberSequence.new({
+				NumberSequenceKeypoint.new(0, 1),
+				NumberSequenceKeypoint.new(0.5, 0.35),
+				NumberSequenceKeypoint.new(1, 1),
+			}),
+		}),
+	})
+	shimmer.Parent = fill
+	fill.Parent = barBg
+
+	local statusLabel = lNew("TextLabel", {
+		Name = "Status",
+		AnchorPoint = Vector2.new(0.5, 0),
+		Position = UDim2.new(0.5, 0, 0, 366 + featureOffset),
+		Size = UDim2.fromOffset(520, 20),
+		BackgroundTransparency = 1,
+		Font = Enum.Font.Gotham,
+		TextSize = 14,
+		TextColor3 = LC.textDim,
+		Text = "Preparing...",
+		TextTruncate = Enum.TextTruncate.AtEnd,
+	})
+	statusLabel.Parent = center
+
+	gui.Parent = guiParent
+
+	local controller = { alive = true, failed = false, progress = 0.05, target = 0.05 }
+	local conn = nil
+
+	function controller:SetStage(target, status)
+		if not self.alive then
+			return
+		end
+		self.target = math.clamp(target or self.target, 0, 1)
+		if status then
+			self.status = status
+			if not self.failed then
+				statusLabel.Text = status
+			end
+		end
+	end
+
+	function controller:SetStatus(status)
+		if not self.alive or not status then
+			return
+		end
+		self.status = status
+		if not self.failed then
+			statusLabel.Text = status
+		end
+	end
+
+	function controller:GetProgress()
+		return self.progress
+	end
+
+	function controller:Fail(message)
+		if not self.alive then
+			return
+		end
+		self.failed = true
+		self.target = self.progress
+		statusLabel.Text = tostring(message)
+		statusLabel.TextColor3 = Color3.fromHex("#fca5a5")
+		percentLabel.TextColor3 = Color3.fromHex("#fca5a5")
+		fillGradient.Color = ColorSequence.new(Color3.fromHex("#b91c1c"), LC.error)
+		shimmer.Visible = false
+	end
+
+	function controller:FadeOut(duration)
+		if not self.alive then
+			self:Destroy()
+			return
+		end
+		self.alive = false
+		if conn then
+			pcall(function()
+				conn:Disconnect()
+			end)
+			conn = nil
+		end
+		local tween = TweenService:Create(
+			root,
+			TweenInfo.new(duration or 0.5, Enum.EasingStyle.Quad, Enum.EasingDirection.Out),
+			{ GroupTransparency = 1 }
+		)
+		tween:Play()
+		tween.Completed:Wait()
+		self:Destroy()
+	end
+
+	function controller:Destroy()
+		if conn then
+			pcall(function()
+				conn:Disconnect()
+			end)
+			conn = nil
+		end
+		self.alive = false
+		if gui then
+			pcall(function()
+				gui:Destroy()
+			end)
+			gui = nil
+		end
+		local entry = genv[LOADER_KEY]
+		if type(entry) == "table" and entry.Loader == self then
+			genv[LOADER_KEY] = nil
+		end
+	end
+
+	local time = 0
+	conn = RunService.RenderStepped:Connect(function(dt)
+		if not controller.alive then
+			return
+		end
+		dt = math.min(dt, 0.1)
+		time += dt
+
+		local diff = controller.target - controller.progress
+		if diff > 0.0004 then
+			controller.progress += diff * math.min(1, dt * 4.5)
+			if controller.target - controller.progress < 0.0012 then
+				controller.progress = controller.target
+			end
+		elseif diff < 0 then
+			controller.progress = controller.target
+		end
+
+		local progress = math.clamp(controller.progress, 0, 1)
+		fill.Size = UDim2.new(progress, 0, 1, 0)
+		percentLabel.Text = string.format("%d%%", math.floor(progress * 100 + 0.5))
+		shimmer.Position = UDim2.new(((time * 0.85) % 1.5) - 0.4, 0, 0, 0)
+
+		local pulse = 0.5 + 0.5 * math.sin(time * 1.8)
+		glow3.BackgroundTransparency = 0.9 - pulse * 0.07
+		glow2.BackgroundTransparency = 0.84 - pulse * 0.09
+		glow1.BackgroundTransparency = 0.66 - pulse * 0.09
+		nebula1.BackgroundTransparency = 0.94 - pulse * 0.03
+		nebula2.BackgroundTransparency = 0.91 - pulse * 0.04
+		moonGroup.Rotation = math.sin(time * 0.8) * 3
+
+		for i = 1, #stars do
+			local s = stars[i]
+			local alpha = s.base + math.sin(time * s.speed + s.phase) * s.amp
+			s.frame.BackgroundTransparency = math.clamp(alpha, 0.05, 0.95)
+		end
+
+		for i = 1, #particles do
+			local p = particles[i]
+			p.age += dt
+			if p.age >= p.life then
+				p.age = 0
+				p.x = rng:NextNumber(0, 1)
+				p.y = 1.06
+				p.life = rng:NextNumber(3.5, 7.5)
+				p.speed = rng:NextNumber(0.03, 0.085)
+				p.sway = rng:NextNumber(0.01, 0.04)
+				p.swaySpeed = rng:NextNumber(0.5, 1.6)
+				p.phase = rng:NextNumber(0, math.pi * 2)
+				p.drift = rng:NextNumber(-0.012, 0.012)
+			end
+			p.y -= p.speed * dt
+			local lifeT = p.age / p.life
+			local alpha = math.sin(lifeT * math.pi)
+			local twinkle = 0.75 + 0.25 * math.sin(time * 3 + p.phase)
+			p.frame.BackgroundTransparency = math.clamp(1 - alpha * twinkle * 0.85, 0.05, 1)
+			local px = p.x + math.sin(p.age * p.swaySpeed + p.phase) * p.sway + p.drift * p.age
+			p.frame.Position = UDim2.fromScale(px, p.y)
+		end
+
+		for i = 1, #orbits do
+			local o = orbits[i]
+			local ang = time * o.speed + o.phase
+			local x = 105 + math.cos(ang) * o.rx
+			local y = 105 + math.sin(ang) * o.ry
+			local depth = (math.sin(ang) + 1) * 0.5
+			local z = depth > 0.5 and 4 or 1
+			o.frame.Position = UDim2.fromOffset(x, y)
+			o.halo.Position = UDim2.fromOffset(x, y)
+			o.frame.ZIndex = z
+			o.halo.ZIndex = z
+			o.frame.BackgroundTransparency = 0.1 + (1 - depth) * 0.5
+			o.halo.BackgroundTransparency = 0.72 + (1 - depth) * 0.2
+		end
+	end)
+
+	return controller
+end
+
+
+
+
+
+for _, key in ipairs({ SCRIPT_KEY, OLD_SCRIPT_KEY }) do
+	local old = genv[key]
+	if type(old) == "table" and type(old.Unload) == "function" then
+		pcall(old.Unload)
+	end
+end
+
+
+
+do
+	local prev = genv[LOADER_KEY]
+	if type(prev) == "table" and type(prev.Destroy) == "function" then
+		pcall(prev.Destroy)
+	end
+	local hub = genv.LunariumHub
+	local hubHasLoader = type(hub) == "table" and hub.Loader ~= nil
+	if not hubHasLoader then
+		local ld = createLoader("Fisch", {
+			{ "Auto Fish", "Legit and Blatant presets" },
+			{ "Auto Shake", "LureShake minigames" },
+			{ "Teleport", "to other players" },
+			{ "Forsaken Shores", "levers + TNT" },
+		})
+		loader = ld
+		if ld then
+			genv[LOADER_KEY] = {
+				Loader = ld,
+				Destroy = function()
+					if ld then
+						ld:Destroy()
+					end
+				end,
+			}
+			ld:SetStage(0.16, "Preparing...")
+		end
+	end
+end
+
+local function startupFail(message, detail)
+	warn(string.format("[%s] %s: %s", SCRIPT_NAME, message, tostring(detail)))
+	if loader then
+		loader:Fail(message .. "  ·  " .. tostring(detail))
+		task.wait(2.2)
+		loader:FadeOut(0.4)
+		loader = nil
+	end
+end
+
+if loader then
+	loader:SetStage(0.24, "Loading interface...")
+end
+local okFetch, winduiSource = pcall(function()
+	return game:HttpGet(WINDUI_URL)
+end)
+if not okFetch or type(winduiSource) ~= "string" then
+	startupFail("Download failed", winduiSource)
+	return
+end
+
+if loader then
+	loader:SetStage(0.55, string.format("Downloaded %.0f KB  ·  compiling...", #winduiSource / 1024))
+end
+local winduiChunk, compileErr = loadstring(winduiSource)
+if not winduiChunk then
+	startupFail("Compile error", compileErr)
+	return
+end
+
+if loader then
+	loader:SetStage(0.63, "Starting interface...")
+end
+local okExec, winduiResult = pcall(winduiChunk)
+if not okExec or type(winduiResult) ~= "table" then
+	startupFail("Interface error", winduiResult)
+	return
+end
+WindUI = winduiResult
+if loader then
+	loader:SetStage(0.72, "Building menu...")
+end
+
+pcall(function()
+	WindUI:AddTheme({
+		Name = "Lunarium Blue",
+		Accent = Color3.fromHex("#2563eb"),
+		Dialog = Color3.fromHex("#0c1e42"),
+		Text = Color3.fromHex("#e6f0ff"),
+		Placeholder = Color3.fromHex("#6ea8ff"),
+		Background = Color3.fromHex("#060d1c"),
+		Button = Color3.fromHex("#1d4ed8"),
+		Icon = Color3.fromHex("#60a5fa"),
+		Toggle = Color3.fromHex("#3b82f6"),
+		Slider = Color3.fromHex("#38bdf8"),
+		Checkbox = Color3.fromHex("#38bdf8"),
+		PanelBackground = Color3.fromHex("#0f1d38"),
+		PanelBackgroundTransparency = 0.85,
+		ElementBackground = Color3.fromHex("#142544"),
+		ElementBackgroundTransparency = 0,
+	})
+	WindUI:SetTheme("Lunarium Blue")
+end)
+
+local okWindow, windowResult = pcall(function()
+	return WindUI:CreateWindow({
+		Title = "lunarium.space",
+		Author = "lunarium.space",
+		Folder = "lunarium",
+		Icon = "moon",
+		Theme = "Lunarium Blue",
+		Size = UDim2.fromOffset(620, 540),
+		ToggleKey = Enum.KeyCode.RightShift,
+		Resizable = true,
+		NewElements = true,
+		Topbar = { Height = 44, ButtonsType = "Mac" },
+	})
+end)
+if not okWindow or not windowResult then
+	startupFail("Menu error", windowResult)
+	return
+end
+Window = windowResult
+if loader then
+	loader:SetStage(0.84, "Loading features...")
+end
+
+local function notify(title, content, icon, duration, robloxToast)
+	if not running then
+		return
+	end
+	pcall(function()
+		WindUI:Notify({
+			Title = title,
+			Content = content,
+			Icon = icon or "info",
+			Duration = duration or 5,
+		})
+	end)
+	if robloxToast then
+		task.spawn(function()
+			pcall(function()
+				StarterGui:SetCore("SendNotification", {
+					Title = title,
+					Text = content,
+					Duration = duration or 5,
+				})
+			end)
+		end)
+	end
+end
+
+
+
+
+
+local function addToggle(parent, flag, title, desc, callback, noFlag)
+	local default = DEFAULTS[flag]
+	local el = parent:Toggle({
+		Title = title,
+		Desc = desc,
+		Value = default,
+		Flag = (not noFlag) and flag or nil,
+		Callback = function(value)
+			cfg[flag] = value
+			if suppress > 0 then
+				return
+			end
+			if callback then
+				callback(value)
+			end
+			scheduleSave()
+		end,
+	})
+	elements[flag] = { kind = "toggle", el = el, default = default }
+	return el
+end
+
+local function addSlider(parent, flag, title, desc, min, max, step, callback)
+	local default = DEFAULTS[flag]
+	local el = parent:Slider({
+		Title = title,
+		Desc = desc,
+		Value = { Min = min, Max = max, Default = default },
+		Step = step,
+		Flag = flag,
+		Callback = function(value)
+			local previous = cfg[flag]
+			cfg[flag] = value
+			if suppress > 0 then
+				return
+			end
+			if callback then
+				callback(value, previous)
+			end
+			scheduleSave()
+		end,
+	})
+	elements[flag] = { kind = "slider", el = el, default = default, min = min, max = max, step = step }
+	return el
+end
+
+local function addDropdown(parent, flag, title, desc, values, callback)
+	local default = DEFAULTS[flag]
+	local el = parent:Dropdown({
+		Title = title,
+		Desc = desc,
+		Values = values,
+		Value = default,
+		Flag = flag,
+		Callback = function(value)
+			cfg[flag] = value
+			if suppress > 0 then
+				return
+			end
+			if callback then
+				callback(value)
+			end
+			scheduleSave()
+		end,
+	})
+	elements[flag] = { kind = "dropdown", el = el, default = default }
+	return el
+end
+
+local function addKeybind(parent, flag, title, desc)
+	local default = DEFAULTS[flag]
+	local el = parent:Keybind({
+		Title = title,
+		Desc = desc,
+		Value = default,
+		Flag = flag,
+		Callback = function()
+			
+			
+		end,
+	})
+	elements[flag] = { kind = "keybind", el = el, default = default }
+	return el
+end
+
+local function setToggleProgrammatic(flag, value)
+	local info = elements[flag]
+	local previous = cfg[flag]
+	cfg[flag] = value
+	if info and info.kind == "toggle" then
+		
+		
+		if previous ~= value or info.el.Value ~= value then
+			pcall(function()
+				info.el:Set(value, false, false)
+			end)
+		end
+	end
+end
+
+local function setSliderProgrammatic(flag, value)
+	local info = elements[flag]
+	cfg[flag] = value
+	if info and info.kind == "slider" then
+		suppress += 1
+		pcall(function()
+			info.el:Set(value)
+		end)
+		suppress -= 1
+	end
+end
+
+local function setDropdownProgrammatic(flag, value)
+	local info = elements[flag]
+	cfg[flag] = value
+	if info and info.kind == "dropdown" then
+		suppress += 1
+		pcall(function()
+			info.el:Select(value)
+		end)
+		suppress -= 1
+	end
+end
+
+
+suppress += 1
+
+
+
+
+
+
+local overviewTab = Window:Tab({ Title = "Overview", Icon = "house" })
+local overviewHero = overviewTab:Section({ Title = "lunarium.space" })
+heroPara = overviewHero:Paragraph({
+	Title = "Fisch hub",
+	Desc = "Auto Fish, teleport to players, Forsaken Shores levers + TNT, lever ESP and Grandpa Horseshoe Crab ESP + harpoon automation.\nPress RightShift to open or close this menu. Unload lives in Settings.",
+})
+local overviewQuick = overviewTab:Section({ Title = "Quick Actions" })
+overviewQuick:Button({
+	Title = "Start auto-catch",
+	Desc = "Targets Grandpa Horseshoe Crab only unless regular targeting is enabled",
+	Icon = "circle-play",
+	Callback = function()
+		startAutomation()
+	end,
+})
+overviewQuick:Button({
+	Title = "Stop auto-catch",
+	Desc = "Finishes any minigame already in progress, then restores position",
+	Icon = "circle-pause",
+	Callback = function()
+		stopAutomation()
+	end,
+})
+overviewQuick:Button({
+	Title = "Refresh ESP targets",
+	Desc = "Force a roaming fish rescan",
+	Icon = "refresh-cw",
+	Callback = function()
+		refreshESP()
+		refreshDetectedUI()
+	end,
+})
+local overviewLive = overviewTab:Section({ Title = "Live Status" })
+overviewStatus = overviewLive:Paragraph({ Title = "Automation", Desc = "Idle - automation is off." })
+overviewStats = overviewLive:Paragraph({ Title = "Session", Desc = "Caught 0  |  Failed 0  |  Attempts 0" })
+overviewDetected = overviewLive:Paragraph({ Title = "Detected", Desc = "Scanning..." })
+
+
+
+
+local grandpaTab = Window:Tab({ Title = "Grandpa Crab", Icon = "anchor" })
+
+
+
+local espMaster = grandpaTab:Section({
+	Title = "Grandpa Horseshoe Crab ESP",
+	Desc = "Dedicated ESP area for Grandpa Horseshoe Crab. Master switches, live tracking and alerts live here; visual settings are grouped below.",
+	Icon = "scan-eye",
+	Box = true,
+	BoxBorder = true,
+	Opened = true,
+})
+addToggle(espMaster, "espEnabled", "ESP enabled", "Master switch for all 2D overlays and 3D highlights")
+addToggle(espMaster, "espIncludeRegular", "Also track regular Horseshoe Crab", "Off by default; useful for testing or optional farming", function()
+	refreshESP()
+end)
+addToggle(espMaster, "espAlert", "Grandpa spawn alert", "WindUI toast + Roblox notification when a new Grandpa spawns")
+espTracked = espMaster:Paragraph({ Title = "Tracked", Desc = "Scanning..." })
+
+local espVisuals = grandpaTab:Section({ Title = "ESP · Visuals", Icon = "eye" })
+addToggle(espVisuals, "espBox", "Box", "2D box around the fish hitbox")
+addToggle(espVisuals, "espFill", "Box fill", "Translucent fill inside the box")
+addToggle(espVisuals, "espName", "Name + rarity", "Name tag with rarity above the box")
+addToggle(espVisuals, "espDistance", "Distance", "Live distance below the box, with [IN RANGE] when applicable")
+addToggle(espVisuals, "espTracer", "Tracer line", "Line from the bottom of the screen to the target")
+addToggle(espVisuals, "espHighlight", "3D highlight (chams)", "Always-on-top Highlight on the fish model")
+addToggle(espVisuals, "espArrows", "Off-screen arrows", "Edge arrows pointing at tracked fish outside the view")
+
+local espAppearance = grandpaTab:Section({ Title = "ESP · Appearance", Icon = "palette" })
+addDropdown(espAppearance, "espColor", "Grandpa color", "Color used for Grandpa Horseshoe Crab ESP", COLOR_NAMES, function(value)
+	grandpaColor = COLOR_BY_NAME[value] or COLOR_PRESETS[1].color
+end)
+addSlider(espAppearance, "espTextSize", "Text size", "Name and distance text size", 10, 28, 1)
+
+local espRange = grandpaTab:Section({ Title = "ESP · Range Highlight", Icon = "ruler" })
+addToggle(espRange, "espRangeTint", "Green when in range", "Tint tracked fish green when inside your harpoon range")
+addToggle(espRange, "espRangeAuto", "Auto-detect owned range", "Use the highest range harpoon gun you own", function(value)
+	if value then
+		syncHarpoonRange(true, false)
+	end
+end)
+addSlider(espRange, "espRangeDist", "Harpoon range", "Manual range in studs; moving this switches auto-detect off", 20, 500, 10, function(value, previous)
+	if configLoading or suppress > 0 then
+		return
+	end
+	if previous ~= nil and value ~= previous and cfg.espRangeAuto then
+		setToggleProgrammatic("espRangeAuto", false)
+	end
+end)
+harpoonInfoEsp = espRange:Paragraph({ Title = "Owned harpoon", Desc = "Scanning owned harpoon guns..." })
+espRange:Button({
+	Title = "Use detected range",
+	Desc = "Re-read your best owned harpoon and apply its range",
+	Icon = "scan-eye",
+	Callback = function()
+		setToggleProgrammatic("espRangeAuto", true)
+		syncHarpoonRange(true, false)
+		scheduleSave()
+	end,
+})
+
+local espFilters = grandpaTab:Section({ Title = "ESP · Filters", Icon = "list-filter" })
+addSlider(espFilters, "espMaxDist", "Max ESP distance", "Hide tracked fish farther than this", 100, 5000, 50)
+addToggle(espFilters, "espNearestOnly", "Nearest only", "Only draw the closest tracked fish")
+
+
+local harpoonTab = Window:Tab({ Title = "Harpoon", Icon = "fish" })
+local harpoonLoadout = harpoonTab:Section({ Title = "Harpoon Loadout" })
+harpoonInfoTab = harpoonLoadout:Paragraph({ Title = "Best owned harpoon", Desc = "Scanning owned harpoon guns..." })
+harpoonLoadout:Button({
+	Title = "Refresh owned harpoons",
+	Desc = "Re-scan character and backpack for harpoon guns",
+	Icon = "refresh-cw",
+	Callback = function()
+		updateHarpoonUI()
+		syncHarpoonRange(false, true)
+		notify("Harpoon scan", "Owned harpoon guns refreshed.", "anchor", 3, false)
+	end,
+})
+addToggle(harpoonLoadout, "autoUseBestHarpoon", "Auto-equip highest-range harpoon", "On: always use the highest Range gun you own. Off: keep your current harpoon if one is equipped.")
+local harpoonNotes = harpoonTab:Section({ Title = "Notes" })
+harpoonNotes:Paragraph({
+	Title = "Auto-catch",
+	Desc = "Fires your harpoon and plays the minigame for you.",
+})
+
+
+local autoControl = grandpaTab:Section({
+	Title = "Grandpa Horseshoe Crab Automation",
+	Desc = "Dedicated automation area for Grandpa Horseshoe Crab. Quick control, status and stats live here; detailed settings are grouped below.",
+	Icon = "crosshair",
+	Box = true,
+	BoxBorder = true,
+	Opened = true,
+})
+addToggle(autoControl, "autoEnabled", "Enable auto-catch (start / stop)", "Grandpa Horseshoe Crab only by default", function(value)
+	if value then
+		startAutomation()
+	else
+		stopAutomation()
+	end
+end, true)
+addToggle(autoControl, "autoTargetRegular", "Also target regular Horseshoe Crab", "Off by default. Enable for full-loop testing or optional farming.", function()
+	refreshESP()
+end)
+autoStatus = autoControl:Paragraph({ Title = "Status", Desc = "Idle - automation is off." })
+autoStats = autoControl:Paragraph({ Title = "Session Stats", Desc = "Caught 0  |  Failed 0  |  Attempts 0" })
+
+local autoPosition = grandpaTab:Section({ Title = "Automation · Positioning", Icon = "move" })
+addDropdown(autoPosition, "autoTeleportMode", "Teleport style", "Smooth = quick stepped move, Instant = single pivot", { "Smooth", "Instant" })
+addSlider(autoPosition, "autoMaxDistance", "Max target distance", "Ignore targets farther than this from your character", 50, 1000, 10)
+addToggle(autoPosition, "autoRestore", "Restore position & tool", "Return to where you were and re-equip your original tool after each attempt")
+
+local autoMinigame = grandpaTab:Section({ Title = "Automation · Minigame", Icon = "mouse-pointer-click" })
+addToggle(autoMinigame, "autoClickEnabled", "Auto-play harpoon minigame", "Clicks pull buttons on any active harpoon minigame, including manual shots. Required for auto-catch.", function(value)
+	if not value and cfg.autoEnabled then
+		stopAutomation()
+		notify("Auto-catch stopped", "Minigame auto-play is required for auto-catch.", "triangle-alert", 4, false)
+	end
+end)
+autoMinigame:Paragraph({
+	Title = "Safe stop behavior",
+	Desc = "Switching auto-catch off after firing still finishes the current minigame. Unloading stops immediately.",
+})
+
+local autoHuman = grandpaTab:Section({ Title = "Automation · Humanization", Icon = "sliders-horizontal" })
+addToggle(autoHuman, "autoHumanize", "Randomized timing + stand variation", "When off, automation uses fast, fixed micro-delays")
+addSlider(autoHuman, "autoReactionMin", "Min reaction delay", "Seconds between equipping and firing (humanized)", 0.04, 0.60, 0.01, function(value)
+	if not configLoading and value > cfg.autoReactionMax then
+		setSliderProgrammatic("autoReactionMax", value)
+	end
+end)
+addSlider(autoHuman, "autoReactionMax", "Max reaction delay", "Seconds between equipping and firing (humanized)", 0.08, 0.90, 0.01, function(value)
+	if not configLoading and value < cfg.autoReactionMin then
+		setSliderProgrammatic("autoReactionMin", value)
+	end
+end)
+addSlider(autoHuman, "autoClickMin", "Min button click delay", "Delay before clicking a newly spawned pull button", 0.04, 0.40, 0.01, function(value)
+	if not configLoading and value > cfg.autoClickMax then
+		setSliderProgrammatic("autoClickMax", value)
+	end
+end)
+addSlider(autoHuman, "autoClickMax", "Max button click delay", "Delay before clicking a newly spawned pull button", 0.08, 0.60, 0.01, function(value)
+	if not configLoading and value < cfg.autoClickMin then
+		setSliderProgrammatic("autoClickMin", value)
+	end
+end)
+
+local autoCooldowns = grandpaTab:Section({ Title = "Automation · Cooldowns", Icon = "timer" })
+addSlider(autoCooldowns, "autoBetweenDelay", "Delay between attempts", "Seconds to wait after a failed or lost attempt", 0.2, 3.0, 0.1)
+addSlider(autoCooldowns, "autoFailCooldown", "Failed target cooldown", "Seconds before retrying the same failed target", 2, 30, 1)
+
+
+local fishTab = Window:Tab({ Title = "Auto Fish", Icon = "fish" })
+local fishControl = fishTab:Section({
+	Title = "Auto Fish",
+	Desc = "Equips a rod, casts, plays the fishing minigame and reels in, one fish after another.",
+	Icon = "fish",
+	Box = true,
+	BoxBorder = true,
+	Opened = true,
+})
+addToggle(fishControl, "fishEnabled", "Enable Auto Fish (start / stop)", "Runs the full fish loop until switched off", function(value)
+	if value then
+		if moneyFarm.running and stopMoneyFarm then
+			stopMoneyFarm("Auto Fish switched to manual", true)
+		end
+		if apollo.running and stopApolloAuto then
+			stopApolloAuto("Auto Fish switched to manual", true)
+		end
+		startAutoFish()
+	else
+		if moneyFarm.running and stopMoneyFarm then
+			stopMoneyFarm("Auto Fish stopped")
+		elseif apollo.running and stopApolloAuto then
+			stopApolloAuto("Auto Fish stopped")
+		else
+			stopAutoFish()
+		end
+	end
+end, true)
+addDropdown(fishControl, "fishPreset", "Preset", "Legit plays the minigame for you. Blatant (risky) finishes it instantly.", { "Legit", "Blatant (risky)" }, function(value)
+	if fish.running then
+		notify("Auto Fish preset", "Now using " .. tostring(value) .. ".", "fish", 3, false)
+	end
+end)
+fishStatus = fishControl:Paragraph({ Title = "Status", Desc = "Idle - Auto Fish is off." })
+fishStatsLabel = fishControl:Paragraph({ Title = "Session", Desc = "Caught 0  |  Lost 0  |  Perfect 0  |  Casts 0" })
+
+local fishSetup = fishTab:Section({ Title = "Rod, Casting & Shake", Icon = "anchor" })
+addToggle(fishSetup, "fishAutoEquip", "Auto-equip rod", "Equips a fishing rod from your inventory and re-equips it if it gets unequipped")
+addSlider(fishSetup, "fishCastPower", "Cast power", "Power sent with each cast", 40, 100, 1)
+addSlider(fishSetup, "fishCastDelay", "Delay between casts", "Seconds to rest after each fish", 0.3, 5.0, 0.1)
+addToggle(fishSetup, "fishAutoShake", "Auto shake (LureShake)", "Clicks the on-screen shake button during LureShake minigames")
+addToggle(fishSetup, "fishHumanize", "Humanized timing", "Small random delays on casts, shakes and Blatant finishes")
+
+local fishHelp = fishTab:Section({ Title = "Presets", Icon = "info", Opened = false })
+fishHelp:Paragraph({
+	Title = "Legit",
+	Desc = "Plays the minigame for you, keeps the fish centred and banks charges. Low risk.",
+})
+fishHelp:Paragraph({
+	Title = "Blatant (risky)",
+	Desc = "Instant catch the moment the reel starts. Fastest results, higher risk. Use at your own risk.",
+})
+
+local hudSection = fishTab:Section({ Title = "On-screen status", Icon = "eye" })
+addToggle(hudSection, "hudEnabled", "Show on-screen status", "Always-on pill with what Auto Fish and the levers are doing, including Shaking")
+hudSection:Paragraph({
+	Title = "STOP button",
+	Desc = "The pill has a STOP button that switches Auto Fish, the Money Farm and lever automation off instantly.",
+})
+
+
+local moneyTab = Window:Tab({ Title = "Money Farm", Icon = "banknote" })
+local moneySection = moneyTab:Section({
+	Title = "Auto Money Farm",
+	Desc = "Farms a popular money spot, sells your fish automatically and shows real C$ earned and C$ per hour.",
+	Icon = "banknote",
+	Box = true,
+	BoxBorder = true,
+	Opened = true,
+})
+addToggle(moneySection, "moneyAutoSell", "Auto-sell fish", "Sells everything not favourited automatically and counts the C$ you actually receive")
+addToggle(moneySection, "moneyUseTotems", "Use owned luck totems", "Pops the method's luck totems at the spot when they are in your backpack (consumes them)")
+moneyStatusPara = moneySection:Paragraph({ Title = "Status", Desc = "Idle - Money Farm is off." })
+moneyStatsPara = moneySection:Paragraph({ Title = "Live stats", Desc = "Earned 0 C$  |  0 C$/hour  |  0 sales  |  0 catches  |  Session 0s" })
+
+local moneyMethodsSection = moneyTab:Section({
+	Title = "Money methods",
+	Desc = "Popular money spots with toggles. Turning one on starts fishing + auto-selling there and turns the others off.",
+	Icon = "coins",
+	Opened = true,
+})
+local function addMoneyMethod(flag, methodId, title, desc)
+	addToggle(moneyMethodsSection, flag, title, desc, function(value)
+		if value then
+			if startMoneyFarm then
+				startMoneyFarm(methodId)
+			end
+		elseif moneyFarm.running and moneyFarm.method == methodId then
+			if stopMoneyFarm then
+				stopMoneyFarm("Switched off")
+			end
+		else
+			setToggleProgrammatic(flag, false)
+		end
+	end)
+end
+addMoneyMethod("moneyFarmLivingGarden", "living", "Living Garden", "Top late-game money spot - Living Garden pond with Northstar Borealis + Clearcast totems (when owned) and auto-sell")
+addMoneyMethod("moneyFarmCastaway", "castaway", "Castaway Cliffs", "Cliff pond fishing with auto-sell")
+addMoneyMethod("moneyFarmDepths", "depths", "The Depths", "Deep cave pool fishing with auto-sell")
+
+local moneyHelp = moneyTab:Section({ Title = "Info", Icon = "info", Opened = false })
+moneyHelp:Paragraph({
+	Title = "Real stats",
+	Desc = "Earned C$, C$ per hour, sales, catches and average per catch are tracked live from the C$ you actually receive when fish are sold.",
+})
+moneyHelp:Paragraph({
+	Title = "Auto-sell",
+	Desc = "After catches the farm sells every fish that is not favourited. Favourite the fish you want to keep first.",
+})
+moneyHelp:Paragraph({
+	Title = "Totems",
+	Desc = "When 'Use owned luck totems' is on, the Living Garden method pops your Northstar Borealis and Clearcast totems if they are in your backpack. Each is consumed once.",
+})
+moneyHelp:Paragraph({
+	Title = "Methods",
+	Desc = "Living Garden (top money spot), Castaway Cliffs and The Depths. Each method teleports you to a fishing spot on the shore, casts, reels and sells for you.",
+})
+
+
+local tpTab = Window:Tab({ Title = "Teleport", Icon = "moon-star" })
+tpSection = tpTab:Section({
+	Title = "Teleport to Player",
+	Desc = "Pick a player below to teleport right next to them. Locked zones answer antizone.",
+	Icon = "move",
+	Opened = true,
+})
+addToggle(tpSection, "tpCheckUnlock", "Zone unlock check (antizone)", "On: blocks teleports to zones you have not unlocked yet and says antizone")
+tpSection:Button({
+	Title = "Refresh player list",
+	Desc = "Re-scan who is in the server",
+	Icon = "refresh-cw",
+	Callback = function()
+		refreshPlayerList(true)
+	end,
+})
+tpPlayersPara = tpSection:Paragraph({ Title = "Players", Desc = "Scanning players..." })
+tpStatusPara = tpSection:Paragraph({ Title = "Status", Desc = "Teleport idle." })
+
+local tpHelp = tpTab:Section({ Title = "Notes", Icon = "info", Opened = false })
+tpHelp:Paragraph({
+	Title = "Unlock check",
+	Desc = "A zone counts as unlocked when you have discovered it. If the target player is in a zone you have not unlocked, the teleport is blocked and the status says antizone.",
+})
+
+
+local fsTab = Window:Tab({ Title = "Forsaken Shores", Icon = "zap" })
+local leverSection = fsTab:Section({
+	Title = "Forsaken Shores Levers + TNT",
+	Desc = "Pulls the levers you still need, grabs the TNT and adds ESP to the levers.",
+	Icon = "zap",
+	Box = true,
+	BoxBorder = true,
+	Opened = true,
+})
+addToggle(leverSection, "leverAutoEnabled", "Auto-pull levers + grab TNT", "Only touches levers that are not pulled yet, grabs the TNT when the vault opens, then returns you", function(value)
+	if value then
+		startLeverAuto()
+	else
+		stopLeverAuto()
+	end
+end, true)
+addToggle(leverSection, "leverEspEnabled", "Lever ESP", "Boxes, names and distance for the five Forsaken Shores levers")
+leverStatusPara = leverSection:Paragraph({ Title = "Status", Desc = "Levers idle." })
+leverSection:Button({
+	Title = "Refresh lever scan",
+	Desc = "Re-scan the Forsaken Shores lever room",
+	Icon = "refresh-cw",
+	Callback = function()
+		refreshLeverTargets(true)
+		notify("Lever scan", "Forsaken Shores levers rescanned.", "zap", 3, false)
+	end,
+})
+
+local leverHelp = fsTab:Section({ Title = "Notes", Icon = "info", Opened = false })
+leverHelp:Paragraph({
+	Title = "Auto-pull",
+	Desc = "Only levers you have not pulled yet are used. When the vault opens, the TNT is grabbed and you are put back where you started.",
+})
+leverHelp:Paragraph({
+	Title = "Lever ESP",
+	Desc = "Gold = not pulled yet, green = already pulled.",
+})
+
+
+local heavenTab = Window:Tab({ Title = "Heaven's Rod", Icon = "coins" })
+local heavenSection = heavenTab:Section({
+	Title = "Heaven's Rod",
+	Desc = "Automates the Northern Summit crystal puzzle: crystals, the 5 red buttons, shard placement and buying the Heaven's Rod.",
+	Icon = "coins",
+	Box = true,
+	BoxBorder = true,
+	Opened = true,
+})
+addToggle(heavenSection, "heavenAutoEnabled", "Auto-get Heaven's Rod", "Runs the full chain: Blue, Green, Yellow, Red crystal, place the shards, buy the rod", function(value)
+	if value then
+		startHeavenAuto()
+	else
+		stopHeavenAuto()
+	end
+end, true)
+addToggle(heavenSection, "heavenAutoBuy", "Auto-buy Red crystal, Totem & rod", "Needs 250,000 C$ for the Red crystal, 150,000 C$ for an Avalanche Totem if needed, and 800,000 C$ for the rod")
+heavenStatusPara = heavenSection:Paragraph({ Title = "Status", Desc = "Heaven's Rod: idle" })
+heavenSection:Button({
+	Title = "Refresh progress",
+	Desc = "Check crystals, buttons, placed shards and rod status",
+	Icon = "refresh-cw",
+	Callback = function()
+		refreshHeavenProgress()
+	end,
+})
+local heavenHelp = heavenTab:Section({ Title = "Steps", Icon = "info", Opened = false })
+heavenHelp:Paragraph({
+	Title = "What it does",
+	Desc = "Blue: mines the frozen crystal with your Pickaxe (buys one if missing). Green: talks to the NPC in the cavern. Yellow: uses an Avalanche Totem (buys one if needed) and collects the crystal during the Avalanche. Red: presses the 5 buttons across the islands, then pays Hiker #12 at the summit 250,000 C$. Then it places all 4 shards at the peak, climbs the rope and buys the Heaven's Rod for 800,000 C$.",
+})
+heavenHelp:Paragraph({
+	Title = "Oxygen",
+	Desc = "While up on the Northern Summit it watches your oxygen bar and teleports to the nearest Refill Station to refill when oxygen drops low, including before stopping.",
+})
+heavenHelp:Paragraph({
+	Title = "Note",
+	Desc = "Placed shards reset if you leave the server - finish the puzzle in one session. Crystals you already own are detected and skipped.",
+})
+
+
+local apolloTab = Window:Tab({ Title = "Apollo", Icon = "sun" })
+local apolloSection = apolloTab:Section({
+	Title = "Apollo's Song of Light",
+	Desc = "Auto-completes the second floor of Wrath of Olympus: instruments, mirrors, Solar Chorus tablets, the Helios Sunray and the Apollo boss fight.",
+	Icon = "sun",
+	Box = true,
+	BoxBorder = true,
+	Opened = true,
+})
+addToggle(apolloSection, "apolloAutoEnabled", "Auto-complete Apollo floor", "Runs the whole floor loop until Apollo's Divine Seal is broken", function(value)
+	if value then
+		startApolloAuto()
+	else
+		stopApolloAuto()
+	end
+end, true)
+addToggle(apolloSection, "apolloAutoBuy", "Auto-buy Apollo's Sunshot", "Buys Apollo's Sunshot for 17,500,000 C$ when it has spawned and your Apollo bestiary is 100%")
+apolloStatusPara = apolloSection:Paragraph({ Title = "Status", Desc = "Idle - Apollo automation is off." })
+apolloSection:Button({
+	Title = "Refresh progress",
+	Desc = "Check instruments, Solar Tablets, Divine Seal, Sunshot and bestiary",
+	Icon = "refresh-cw",
+	Callback = function()
+		refreshApolloProgress()
+	end,
+})
+local apolloHelp = apolloTab:Section({ Title = "Steps", Icon = "info", Opened = false })
+apolloHelp:Paragraph({
+	Title = "Floor loop",
+	Desc = "Plays the five instruments in order, aligns the five mirrors at the seal, then waits for a Solar Chorus. During the event it fishes next to each Solar Tablet to light all 8, fishes for the Helios Sunray hunt, catches the Helios Sunray and wins the Apollo boss fight automatically.",
+})
+apolloHelp:Paragraph({
+	Title = "Sunshot",
+	Desc = "With auto-buy on, Apollo's Sunshot is bought for 17,500,000 C$ when it spawns and the Apollo bestiary is 100%.",
+})
+
+
+local settingsTab = Window:Tab({ Title = "Settings", Icon = "settings" })
+local settingsMenu = settingsTab:Section({ Title = "Menu" })
+addKeybind(settingsMenu, "menuKey", "Menu toggle key", "Default: RightShift. Click, then press the new key. Applies immediately.")
+controlsPara = settingsMenu:Paragraph({
+	Title = "Controls",
+	Desc = "RightShift opens and closes the window. Drag the title bar to move it. The close (x) button only closes the window; use Unload below to stop the script cleanly.",
+})
+
+local settingsConfig = settingsTab:Section({ Title = "Configuration" })
+configInfo = settingsConfig:Paragraph({ Title = "Auto-save", Desc = "Config path loading..." })
+settingsConfig:Button({
+	Title = "Save config now",
+	Desc = "Write all current settings to the config file",
+	Icon = "save",
+	Callback = function()
+		if saveConfigNow() then
+			notify("Config saved", "All current settings were written to disk.", "save", 3, false)
+		else
+			notify("Save failed", "Could not write the config file.", "triangle-alert", 5, false)
+		end
+	end,
+})
+settingsConfig:Button({
+	Title = "Reload saved config",
+	Desc = "Discard unsaved changes and load the config file",
+	Icon = "refresh-cw",
+	Callback = function()
+		reloadConfigFromDisk()
+	end,
+})
+settingsConfig:Button({
+	Title = "Reset to defaults",
+	Desc = "Restore every setting to its default value",
+	Icon = "rotate-ccw",
+	Callback = function()
+		resetConfigDefaults()
+	end,
+})
+
+local settingsSession = settingsTab:Section({ Title = "Session" })
+settingsSession:Button({
+	Title = "Unload lunarium.space",
+	Desc = "Stop automation, remove all ESP drawings/highlights, close the menu and clear the API",
+	Icon = "power",
+	Justify = "Center",
+	Color = Color3.fromHex("#ef4444"),
+	Callback = function()
+		api.Unload()
+	end,
+})
+
+
+suppress -= 1
+
+
+
+
+
+local tracked = {}
+local connections = {}
+local initialScanDone = false
+local renderWarned = false
+local harpoonState = { guns = nil, best = nil, equipped = nil, list = {} }
+local moduleState = { net = nil, mgc = nil, fireRemote = nil, guns = nil }
+local auto = {
+	running = false,
+	state = "IDLE",
+	status = "Idle - automation is off.",
+	targetName = nil,
+	targetUid = nil,
+	savedCF = nil,
+	savedTool = nil,
+	savedChar = nil,
+	lastFireAt = 0,
+	cooldowns = {},
+	hasSaved = false,
+}
+local stats = {
+	caught = 0,
+	failed = 0,
+	attempts = 0,
+	sessionStart = os.clock(),
+	lastCatch = nil,
+	lastFailReason = nil,
+}
+
+
+
+
+
+do
+	local hasDrawing = Drawing ~= nil and type(Drawing.new) == "function"
+	local FONT_UI = 0
+	if hasDrawing and Drawing.Fonts then
+		FONT_UI = Drawing.Fonts.UI or Drawing.Fonts.System or 0
+	end
+
+	local function connect(signal, fn)
+		local conn = signal:Connect(fn)
+		connections[#connections + 1] = conn
+		return conn
+	end
+
+	local function makeDrawing(kind, props)
+		if not hasDrawing then
+			return nil
+		end
+		local ok, obj = pcall(Drawing.new, kind)
+		if not ok or not obj then
+			return nil
+		end
+		if props then
+			for k, v in pairs(props) do
+				pcall(function()
+					obj[k] = v
+				end)
+			end
+		end
+		return obj
+	end
+
+	local function removeDrawing(obj)
+		if not obj then
+			return
+		end
+		local ok = pcall(function()
+			obj:Remove()
+		end)
+		if not ok then
+			pcall(function()
+				obj:Destroy()
+			end)
+		end
+	end
+
+	local function newTextDrawing(size, zindex)
+		return makeDrawing("Text", {
+			Text = "",
+			Size = size,
+			Font = FONT_UI,
+			ZIndex = zindex,
+			Center = true,
+			Centered = true,
+			Outline = true,
+			Outlined = true,
+			OutlineColor = Color3.new(0, 0, 0),
+			OutlineOpacity = 1,
+			Transparency = 1,
+			Visible = false,
+		})
+	end
+
+	local function newDrawingSet()
+		local d = {}
+		d.fill = makeDrawing("Square", { Filled = true, Thickness = 0, Transparency = 0.16, Visible = false, ZIndex = 4 })
+		d.box = makeDrawing("Square", { Filled = false, Thickness = 2, Transparency = 1, Visible = false, ZIndex = 5 })
+		d.tracer = makeDrawing("Line", { Thickness = 1.5, Transparency = 1, Visible = false, ZIndex = 3 })
+		d.name = newTextDrawing(16, 7)
+		d.dist = newTextDrawing(13, 7)
+		d.arrow = makeDrawing("Triangle", { Filled = true, Thickness = 1, Transparency = 1, Visible = false, ZIndex = 6 })
+		d.arrowText = newTextDrawing(14, 7)
+		return d
+	end
+
+	local function isWantedName(name)
+		if name == TARGET_NAME then
+			return true
+		end
+		if (cfg.espIncludeRegular or cfg.autoTargetRegular) and name == REGULAR_NAME then
+			return true
+		end
+		return false
+	end
+
+	local function hideEntry(e)
+		local d = e.drawings
+		if d then
+			for _, obj in pairs(d) do
+				if obj then
+					pcall(function()
+						obj.Visible = false
+					end)
+				end
+			end
+		end
+		if e.highlight and e.highlight.Enabled then
+			pcall(function()
+				e.highlight.Enabled = false
+			end)
+		end
+	end
+
+	local function removeEntry(hb)
+		local e = tracked[hb]
+		if not e then
+			return
+		end
+		tracked[hb] = nil
+		if e.highlight then
+			pcall(function()
+				e.highlight:Destroy()
+			end)
+			e.highlight = nil
+		end
+		if e.drawings then
+			for _, obj in pairs(e.drawings) do
+				removeDrawing(obj)
+			end
+			e.drawings = nil
+		end
+	end
+
+	local function createEntry(hb)
+		local model = hb.Parent
+		if not model then
+			return nil
+		end
+		local fishName = getFishName(hb) or "?"
+		local rarity = getRarity(hb, fishName)
+		local isGrandpa = fishName == TARGET_NAME
+		local e = {
+			hitbox = hb,
+			model = model,
+			fishName = fishName,
+			rarity = rarity,
+			isGrandpa = isGrandpa,
+			displayName = string.format("%s [%s]", fishName, rarity),
+			shortName = isGrandpa and "Grandpa Crab" or fishName,
+			drawings = newDrawingSet(),
+			highlight = nil,
+			dist = math.huge,
+			pos = hb.Position,
+		}
+		tracked[hb] = e
+		return e
+	end
+
+	local function alertSpawn(e)
+		if not cfg.espAlert then
+			return
+		end
+		local dist = e.dist
+		local cam = Workspace.CurrentCamera
+		if cam and e.hitbox and e.hitbox.Parent then
+			dist = (e.hitbox.Position - cam.CFrame.Position).Magnitude
+		end
+		if dist == math.huge then
+			dist = 0
+		end
+		local distText = formatDistance(dist)
+		local msg = string.format("Spawned nearby  -  %s away", distText)
+		log("Grandpa Horseshoe Crab spawned! Distance:", distText)
+		notify("Grandpa Horseshoe Crab", msg, "bell", 7, true)
+	end
+
+	refreshESP = function()
+		if not running then
+			return
+		end
+		local seen = {}
+		local newGrandpas = {}
+
+		local function consider(hb)
+			if not hb or seen[hb] then
+				return
+			end
+			if not hb:IsA("BasePart") or not hb.Parent or not hb:IsDescendantOf(Workspace) then
+				return
+			end
+			local name = getFishName(hb)
+			if not isWantedName(name) then
+				return
+			end
+			seen[hb] = true
+			if not tracked[hb] then
+				local e = createEntry(hb)
+				if e and e.isGrandpa and initialScanDone then
+					newGrandpas[#newGrandpas + 1] = e
+				end
+			end
+		end
+
+		
+		for _, inst in ipairs(CollectionService:GetTagged(HITBOX_TAG)) do
+			consider(inst)
+		end
+
+		
+		local active = Workspace:FindFirstChild("active")
+		local roaming = active and active:FindFirstChild("roamingFish")
+		if roaming then
+			for _, rarityFolder in ipairs(roaming:GetChildren()) do
+				for _, model in ipairs(rarityFolder:GetChildren()) do
+					local hb = model:FindFirstChild("Hitbox")
+					if hb and hb:IsA("BasePart") then
+						consider(hb)
+					end
+				end
+			end
+		end
+
+		
+		for hb in pairs(tracked) do
+			if not seen[hb] then
+				removeEntry(hb)
+			end
+		end
+
+		for _, e in ipairs(newGrandpas) do
+			task.spawn(function()
+				pcall(alertSpawn, e)
+			end)
+		end
+
+		if refreshDetectedUI then
+			pcall(refreshDetectedUI)
+		end
+	end
+
+	
+	local function ensureHighlight(e)
+		if e.highlight and e.highlight.Parent then
+			return e.highlight
+		end
+		if e.highlight then
+			pcall(function()
+				e.highlight:Destroy()
+			end)
+			e.highlight = nil
+		end
+		local model = e.model
+		if not model or not model.Parent then
+			return nil
+		end
+		local ok, hl = pcall(Instance.new, "Highlight")
+		if not ok or not hl then
+			return nil
+		end
+		hl.Name = "LunariumESP_Highlight"
+		pcall(function()
+			hl.DepthMode = Enum.HighlightDepthMode.AlwaysOnTop
+		end)
+		pcall(function()
+			hl.Adornee = model
+		end)
+		hl.FillTransparency = 0.62
+		hl.OutlineTransparency = 0
+		hl.Enabled = false
+		local ok2 = pcall(function()
+			hl.Parent = model
+		end)
+		if not ok2 then
+			pcall(function()
+				hl:Destroy()
+			end)
+			return nil
+		end
+		e.highlight = hl
+		return hl
+	end
+
+	local function updateHighlight(e, show, color)
+		if show and cfg.espHighlight and cfg.espEnabled then
+			local hl = ensureHighlight(e)
+			if hl then
+				hl.FillColor = color
+				hl.OutlineColor = color
+				hl.Enabled = true
+			end
+		elseif e.highlight and e.highlight.Enabled then
+			e.highlight.Enabled = false
+		end
+	end
+
+	
+	local function projectBox(cam, cf, size, vpX, vpY)
+		local hx, hy, hz = size.X * 0.5, size.Y * 0.5, size.Z * 0.5
+		local minX, minY = math.huge, math.huge
+		local maxX, maxY = -math.huge, -math.huge
+		for ix = -1, 1, 2 do
+			for iy = -1, 1, 2 do
+				for iz = -1, 1, 2 do
+					local wp = cf:PointToWorldSpace(Vector3.new(ix * hx, iy * hy, iz * hz))
+					local sp = cam:WorldToViewportPoint(wp)
+					if sp.Z <= 0.05 then
+						return nil
+					end
+					if sp.X < minX then
+						minX = sp.X
+					end
+					if sp.Y < minY then
+						minY = sp.Y
+					end
+					if sp.X > maxX then
+						maxX = sp.X
+					end
+					if sp.Y > maxY then
+						maxY = sp.Y
+					end
+				end
+			end
+		end
+		local pad = 240
+		minX = math.max(minX, -pad)
+		minY = math.max(minY, -pad)
+		maxX = math.min(maxX, vpX + pad)
+		maxY = math.min(maxY, vpY + pad)
+		return minX, minY, maxX, maxY
+	end
+
+	local function screenDirection(camCF, targetPos)
+		local to = targetPos - camCF.Position
+		local dx = to:Dot(camCF.RightVector)
+		local dy = to:Dot(camCF.UpVector)
+		local len = math.sqrt(dx * dx + dy * dy)
+		if len < 1e-3 then
+			local dz = to:Dot(camCF.LookVector)
+			if dz < 0 then
+				return 0, 1
+			end
+			return 0, -1
+		end
+		return dx / len, -dy / len
+	end
+
+	local function renderESP()
+		if not running then
+			return
+		end
+		local cam = Workspace.CurrentCamera
+		if not cam then
+			return
+		end
+		local vp = cam.ViewportSize
+		local vpX, vpY = vp.X, vp.Y
+		local camCF = cam.CFrame
+		local camPos = camCF.Position
+
+		
+		for hb in pairs(tracked) do
+			if not hb.Parent or not hb:IsDescendantOf(Workspace) then
+				removeEntry(hb)
+			end
+		end
+
+		
+		local list = {}
+		if cfg.espEnabled then
+			for _, e in pairs(tracked) do
+				if e.isGrandpa or cfg.espIncludeRegular then
+					local hb = e.hitbox
+					local pos = hb.Position
+					local dist = (pos - camPos).Magnitude
+					if dist <= cfg.espMaxDist then
+						e.dist = dist
+						e.pos = pos
+						list[#list + 1] = e
+					end
+				end
+			end
+		end
+
+		if cfg.espNearestOnly and #list > 1 then
+			table.sort(list, function(a, b)
+				return a.dist < b.dist
+			end)
+			for i = #list, 2, -1 do
+				list[i] = nil
+			end
+		end
+
+		local activeSet = {}
+		for i = 1, #list do
+			activeSet[list[i]] = true
+		end
+
+		
+		for _, e in pairs(tracked) do
+			local show = activeSet[e] == true
+			if not show then
+				hideEntry(e)
+			end
+			local baseColor = e.isGrandpa and grandpaColor or REGULAR_COLOR
+			local hlColor = (show and cfg.espRangeTint and e.dist <= cfg.espRangeDist) and RANGE_COLOR or baseColor
+			updateHighlight(e, show, hlColor)
+		end
+
+		local screenCenter = Vector2.new(vpX * 0.5, vpY * 0.5)
+		local tracerOrigin = Vector2.new(vpX * 0.5, vpY)
+
+		for i = 1, #list do
+			local e = list[i]
+			local d = e.drawings
+			if d and d.box then
+				local hb = e.hitbox
+				local pos = e.pos
+				local dist = e.dist
+				local inRange = cfg.espRangeTint and dist <= cfg.espRangeDist
+				local color = inRange and RANGE_COLOR or (e.isGrandpa and grandpaColor or REGULAR_COLOR)
+
+				local sp = cam:WorldToViewportPoint(pos)
+				local minX, minY, maxX, maxY
+				if sp.Z > 0 then
+					minX, minY, maxX, maxY = projectBox(cam, hb.CFrame, hb.Size, vpX, vpY)
+					if not minX then
+						
+						local fov = math.rad(cam.FieldOfView)
+						local depth = math.max(sp.Z, 0.1)
+						local scale = vpY / (2 * math.tan(fov * 0.5) * depth)
+						local w = math.max(10, math.max(hb.Size.X, hb.Size.Z) * scale)
+						local h = math.max(10, hb.Size.Y * scale)
+						minX, minY, maxX, maxY = sp.X - w * 0.5, sp.Y - h * 0.5, sp.X + w * 0.5, sp.Y + h * 0.5
+					end
+				end
+
+				local boxOk = false
+				if minX then
+					if maxX > 0 and minX < vpX and maxY > 0 and minY < vpY then
+						local w, h = maxX - minX, maxY - minY
+						if w < 8 then
+							local c = (minX + maxX) * 0.5
+							minX, maxX = c - 4, c + 4
+						end
+						if h < 8 then
+							local c = (minY + maxY) * 0.5
+							minY, maxY = c - 4, c + 4
+						end
+						boxOk = true
+					end
+				end
+
+				if boxOk then
+					local pos2 = Vector2.new(minX, minY)
+					local size2 = Vector2.new(maxX - minX, maxY - minY)
+					local cx = (minX + maxX) * 0.5
+
+					
+					d.box.Position = pos2
+					d.box.Size = size2
+					d.box.Color = color
+					d.box.Thickness = inRange and 2.5 or 2
+					d.box.Visible = cfg.espBox
+
+					
+					if cfg.espFill and cfg.espBox then
+						d.fill.Position = pos2
+						d.fill.Size = size2
+						d.fill.Color = color
+						d.fill.Visible = true
+					else
+						d.fill.Visible = false
+					end
+
+					
+					if cfg.espName then
+						local ts = cfg.espTextSize
+						d.name.Text = e.displayName
+						d.name.Size = ts
+						d.name.Position = Vector2.new(cx, minY - 6 - ts * 0.62)
+						d.name.Color = color
+						d.name.Visible = true
+					else
+						d.name.Visible = false
+					end
+
+					
+					if cfg.espDistance then
+						local ds = math.max(11, cfg.espTextSize - 3)
+						d.dist.Text = inRange and (formatDistance(dist) .. "  [IN RANGE]") or formatDistance(dist)
+						d.dist.Size = ds
+						d.dist.Position = Vector2.new(cx, maxY + 5 + ds * 0.62)
+						d.dist.Color = color
+						d.dist.Visible = true
+					else
+						d.dist.Visible = false
+					end
+
+					
+					if cfg.espTracer then
+						d.tracer.From = tracerOrigin
+						d.tracer.To = Vector2.new(cx, maxY)
+						d.tracer.Color = color
+						d.tracer.Visible = true
+					else
+						d.tracer.Visible = false
+					end
+
+					d.arrow.Visible = false
+					d.arrowText.Visible = false
+				else
+					d.box.Visible = false
+					d.fill.Visible = false
+					d.name.Visible = false
+					d.dist.Visible = false
+					d.tracer.Visible = false
+
+					
+					if cfg.espArrows then
+						local nx, ny = screenDirection(camCF, pos)
+						local rx, ry = vpX * 0.36, vpY * 0.36
+						local ax = screenCenter.X + nx * rx
+						local ay = screenCenter.Y + ny * ry
+						local dir = Vector2.new(nx, ny)
+						local perp = Vector2.new(-ny, nx)
+						local base = Vector2.new(ax, ay)
+						d.arrow.PointA = base + dir * 17
+						d.arrow.PointB = base - dir * 9 + perp * 9
+						d.arrow.PointC = base - dir * 9 - perp * 9
+						d.arrow.Color = color
+						d.arrow.Visible = true
+
+						local label = e.shortName
+						if inRange then
+							label ..= "  [IN RANGE]"
+						end
+						d.arrowText.Text = label .. "\n" .. formatDistance(dist)
+						d.arrowText.Size = math.max(11, cfg.espTextSize - 2)
+						d.arrowText.Position = Vector2.new(ax + nx * 34, ay + ny * 34)
+						d.arrowText.Color = color
+						d.arrowText.Visible = true
+					else
+						d.arrow.Visible = false
+						d.arrowText.Visible = false
+					end
+				end
+			end
+		end
+	end
+
+	
+	local leverDrawings = {}
+
+	local function hideLeverSet(set)
+		if not set then
+			return
+		end
+		for _, obj in pairs(set) do
+			if obj then
+				pcall(function()
+					obj.Visible = false
+				end)
+			end
+		end
+	end
+
+	local function removeLeverSet(model)
+		local set = leverDrawings[model]
+		if not set then
+			return
+		end
+		leverDrawings[model] = nil
+		for _, obj in pairs(set) do
+			removeDrawing(obj)
+		end
+	end
+
+	local function ensureLeverSet(model)
+		local set = leverDrawings[model]
+		if set then
+			return set
+		end
+		set = {}
+		set.box = makeDrawing("Square", { Filled = false, Thickness = 2, Transparency = 1, Visible = false, ZIndex = 5 })
+		set.fill = makeDrawing("Square", { Filled = true, Thickness = 0, Transparency = 0.18, Visible = false, ZIndex = 4 })
+		set.name = newTextDrawing(14, 7)
+		set.dist = newTextDrawing(12, 7)
+		leverDrawings[model] = set
+		return set
+	end
+
+	local function renderLeverESP()
+		if not hasDrawing then
+			return
+		end
+		if refreshLeverTargets then
+			refreshLeverTargets(false)
+		end
+		local list = leverEspState.list
+		local byModel = {}
+		if cfg.leverEspEnabled and list then
+			for _, lv in ipairs(list) do
+				byModel[lv.model] = lv
+			end
+		end
+		for model in pairs(leverDrawings) do
+			local lv = byModel[model]
+			if not lv or not model.Parent then
+				removeLeverSet(model)
+			end
+		end
+		if not cfg.leverEspEnabled or not list or #list == 0 then
+			return
+		end
+		local cam = Workspace.CurrentCamera
+		if not cam then
+			return
+		end
+		local vp = cam.ViewportSize
+		local vpX, vpY = vp.X, vp.Y
+		local camPos = cam.CFrame.Position
+		local maxDist = math.max(cfg.espMaxDist or 2000, 500)
+		for _, lv in ipairs(list) do
+			local center = lv.center
+			local model = lv.model
+			if center and model.Parent then
+				local set = leverDrawings[model]
+				local dist = (center - camPos).Magnitude
+				local sp = cam:WorldToViewportPoint(center)
+				if dist <= maxDist and sp.Z > 0 then
+					set = ensureLeverSet(model)
+					local color = lv.done and Color3.fromRGB(110, 200, 140) or Color3.fromRGB(255, 196, 64)
+					local minX, minY, maxX, maxY = projectBox(cam, CFrame.new(center), Vector3.new(7, 10, 7), vpX, vpY)
+					if not minX then
+						local fov = math.rad(cam.FieldOfView)
+						local depth = math.max(sp.Z, 0.1)
+						local scale = vpY / (2 * math.tan(fov * 0.5) * depth)
+						local w = math.max(14, 7 * scale)
+						local h = math.max(14, 10 * scale)
+						minX, minY, maxX, maxY = sp.X - w * 0.5, sp.Y - h * 0.5, sp.X + w * 0.5, sp.Y + h * 0.5
+					end
+					if maxX > 0 and minX < vpX and maxY > 0 and minY < vpY then
+						if maxX - minX < 12 then
+							local c = (minX + maxX) * 0.5
+							minX, maxX = c - 6, c + 6
+						end
+						if maxY - minY < 12 then
+							local c = (minY + maxY) * 0.5
+							minY, maxY = c - 6, c + 6
+						end
+						local pos2 = Vector2.new(minX, minY)
+						local size2 = Vector2.new(maxX - minX, maxY - minY)
+						local cx = (minX + maxX) * 0.5
+						set.box.Position = pos2
+						set.box.Size = size2
+						set.box.Color = color
+						set.box.Thickness = 2
+						set.box.Visible = true
+						set.fill.Position = pos2
+						set.fill.Size = size2
+						set.fill.Color = color
+						set.fill.Visible = true
+						local label = "Lever " .. tostring(lv.index) .. (lv.done and "  [PULLED]" or "")
+						set.name.Text = label
+						set.name.Size = 14
+						set.name.Position = Vector2.new(cx, minY - 6 - 14 * 0.62)
+						set.name.Color = color
+						set.name.Visible = true
+						set.dist.Text = formatDistance(dist)
+						set.dist.Size = 12
+						set.dist.Position = Vector2.new(cx, maxY + 5 + 12 * 0.62)
+						set.dist.Color = color
+						set.dist.Visible = true
+					else
+						hideLeverSet(set)
+					end
+				elseif set then
+					hideLeverSet(set)
+				end
+			end
+		end
+	end
+
+	connect(RunService.RenderStepped, function()
+		if not running then
+			return
+		end
+		local ok, err = pcall(renderESP)
+		if not ok and not renderWarned then
+			renderWarned = true
+			log("ESP render error:", err)
+		end
+		local okLever, leverErr = pcall(renderLeverESP)
+		if not okLever and not renderWarned then
+			renderWarned = true
+			log("Lever ESP render error:", leverErr)
+		end
+	end)
+
+	
+	local rescanQueued = false
+	local function queueRescan()
+		if rescanQueued or not running then
+			return
+		end
+		rescanQueued = true
+		task.defer(function()
+			rescanQueued = false
+			if running then
+				refreshESP()
+			end
+		end)
+	end
+	connect(CollectionService:GetInstanceAddedSignal(HITBOX_TAG), queueRescan)
+	connect(CollectionService:GetInstanceRemovedSignal(HITBOX_TAG), queueRescan)
+
+	moduleState.cleanupESP = function()
+		for hb in pairs(tracked) do
+			removeEntry(hb)
+		end
+		for model in pairs(leverDrawings) do
+			removeLeverSet(model)
+		end
+	end
+end
+
+
+
+
+
+do
+	local function new(className, props)
+		local o = Instance.new(className)
+		for k, v in pairs(props or {}) do
+			o[k] = v
+		end
+		return o
+	end
+
+	local function corner(parent, radius)
+		local c = Instance.new("UICorner")
+		c.CornerRadius = radius or UDim.new(1, 0)
+		c.Parent = parent
+		return c
+	end
+
+	local hudWarned = false
+
+	hudSetMessage = function(text, detail, tone, duration)
+		hudMessage.text = text
+		hudMessage.detail = detail or ""
+		hudMessage.tone = tone or "info"
+		hudMessage.untilAt = os.clock() + (duration or 3.5)
+	end
+
+	createHUD = function()
+		if hud.gui then
+			return
+		end
+		local parent
+		pcall(function()
+			parent = (type(gethui) == "function" and gethui()) or nil
+		end)
+		if not parent then
+			parent = LocalPlayer:FindFirstChild("PlayerGui")
+		end
+		if not parent then
+			return
+		end
+
+		local gui = new("ScreenGui", {
+			Name = "LunariumStatusHUD",
+			IgnoreGuiInset = true,
+			ResetOnSpawn = false,
+			DisplayOrder = 500,
+			ZIndexBehavior = Enum.ZIndexBehavior.Sibling,
+		})
+		local root = new("CanvasGroup", {
+			Name = "Root",
+			AnchorPoint = Vector2.new(0, 0),
+			Position = UDim2.new(0, 14, 0, 48),
+			Size = UDim2.fromOffset(520, 78),
+			BackgroundColor3 = Color3.fromHex("#0c1e42"),
+			BackgroundTransparency = 0.12,
+			BorderSizePixel = 0,
+			GroupTransparency = 0,
+		})
+		corner(root, UDim.new(0, 14))
+		local stroke = new("UIStroke", { Color = Color3.fromHex("#1e3a8a"), Thickness = 1, Transparency = 0.35 })
+		stroke.Parent = root
+		root.Parent = gui
+
+		local accent = new("Frame", {
+			Size = UDim2.new(0, 3, 1, -16),
+			Position = UDim2.new(0, 8, 0, 8),
+			BackgroundColor3 = Color3.fromHex("#3b82f6"),
+			BorderSizePixel = 0,
+		})
+		corner(accent)
+		accent.Parent = root
+
+		local moonDot = new("Frame", {
+			Position = UDim2.fromOffset(20, 10),
+			Size = UDim2.fromOffset(13, 13),
+			BackgroundColor3 = Color3.fromHex("#f8fbff"),
+			BorderSizePixel = 0,
+			ZIndex = 2,
+		})
+		corner(moonDot)
+		moonDot.Parent = root
+		local cut = new("Frame", {
+			Position = UDim2.fromOffset(4, -3),
+			Size = UDim2.fromOffset(12, 12),
+			BackgroundColor3 = Color3.fromHex("#0c1e42"),
+			BorderSizePixel = 0,
+			ZIndex = 3,
+		})
+		corner(cut)
+		cut.Parent = moonDot
+
+		local title = new("TextLabel", {
+			Position = UDim2.fromOffset(40, 8),
+			Size = UDim2.fromOffset(110, 16),
+			BackgroundTransparency = 1,
+			Font = Enum.Font.GothamBold,
+			TextSize = 12,
+			TextColor3 = Color3.fromHex("#9ec5ff"),
+			TextXAlignment = Enum.TextXAlignment.Left,
+			Text = "lunarium.space",
+		})
+		title.Parent = root
+
+		local badgeBg = new("Frame", {
+			Position = UDim2.fromOffset(150, 8),
+			Size = UDim2.fromOffset(88, 18),
+			BackgroundColor3 = Color3.fromHex("#1d4ed8"),
+			BorderSizePixel = 0,
+			Visible = false,
+		})
+		corner(badgeBg)
+		badgeBg.Parent = root
+		local badge = new("TextLabel", {
+			Size = UDim2.fromScale(1, 1),
+			BackgroundTransparency = 1,
+			Font = Enum.Font.GothamBold,
+			TextSize = 10,
+			TextColor3 = Color3.fromHex("#ffffff"),
+			Text = "LEGIT",
+		})
+		badge.Parent = badgeBg
+
+		local main = new("TextLabel", {
+			Position = UDim2.fromOffset(20, 29),
+			Size = UDim2.fromOffset(424, 20),
+			BackgroundTransparency = 1,
+			Font = Enum.Font.GothamBold,
+			TextSize = 16,
+			TextColor3 = Color3.fromHex("#f2f7ff"),
+			TextXAlignment = Enum.TextXAlignment.Left,
+			Text = "Idle",
+			TextTruncate = Enum.TextTruncate.AtEnd,
+		})
+		main.Parent = root
+
+		local detail = new("TextLabel", {
+			Position = UDim2.fromOffset(20, 52),
+			Size = UDim2.fromOffset(326, 16),
+			BackgroundTransparency = 1,
+			Font = Enum.Font.Gotham,
+			TextSize = 12,
+			TextColor3 = Color3.fromHex("#9db9e8"),
+			TextXAlignment = Enum.TextXAlignment.Left,
+			Text = "",
+			TextTruncate = Enum.TextTruncate.AtEnd,
+		})
+		detail.Parent = root
+
+		local shakePill = new("Frame", {
+			AnchorPoint = Vector2.new(1, 0),
+			Position = UDim2.new(1, -78, 0, 50),
+			Size = UDim2.fromOffset(88, 20),
+			BackgroundColor3 = Color3.fromHex("#0a1733"),
+			BackgroundTransparency = 0.25,
+			BorderSizePixel = 0,
+		})
+		corner(shakePill)
+		shakePill.Parent = root
+		local shakeLabel = new("TextLabel", {
+			Size = UDim2.fromScale(1, 1),
+			BackgroundTransparency = 1,
+			Font = Enum.Font.GothamBold,
+			TextSize = 10,
+			TextColor3 = Color3.fromHex("#5c82c4"),
+			Text = "shake off",
+		})
+		shakeLabel.Parent = shakePill
+
+		local stopBtn = new("TextButton", {
+			Name = "StopButton",
+			AnchorPoint = Vector2.new(1, 0.5),
+			Position = UDim2.new(1, -10, 0.5, 0),
+			Size = UDim2.fromOffset(56, 56),
+			BackgroundColor3 = Color3.fromHex("#b91c1c"),
+			BackgroundTransparency = 0.05,
+			BorderSizePixel = 0,
+			AutoButtonColor = true,
+			Font = Enum.Font.GothamBold,
+			TextSize = 12,
+			TextColor3 = Color3.fromHex("#ffffff"),
+			Text = "STOP",
+			ZIndex = 5,
+		})
+		corner(stopBtn, UDim.new(0, 12))
+		stopBtn.Parent = root
+		stopBtn.Activated:Connect(function()
+			if not running then
+				return
+			end
+			local stopped = false
+			if apollo.running and stopApolloAuto then
+				stopApolloAuto("Stopped from the on-screen STOP button")
+				stopped = true
+			end
+			if moneyFarm.running and stopMoneyFarm then
+				stopMoneyFarm("Stopped from the on-screen STOP button")
+				stopped = true
+			end
+			if fish.running then
+				stopAutoFish("Stopped from the on-screen STOP button")
+				stopped = true
+			end
+			if leverState.running then
+				stopLeverAuto()
+				stopped = true
+			end
+			if not stopped then
+				hudSetMessage("Idle", "Nothing is running right now", "info", 2.5)
+			end
+		end)
+
+		gui.Parent = parent
+		hud.gui = gui
+		hud.root = root
+		hud.main = main
+		hud.detail = detail
+		hud.badge = badge
+		hud.badgeBg = badgeBg
+		hud.shakePill = shakePill
+		hud.shakeLabel = shakeLabel
+		hud.stopBtn = stopBtn
+	end
+
+	hudDestroy = function()
+		if hud.gui then
+			pcall(function()
+				hud.gui:Destroy()
+			end)
+		end
+		hud.gui = nil
+		hud.root = nil
+		hud.main = nil
+		hud.detail = nil
+		hud.badge = nil
+		hud.badgeBg = nil
+		hud.shakePill = nil
+		hud.shakeLabel = nil
+		hud.stopBtn = nil
+	end
+
+	local function refreshHud()
+		if not running or not hud.gui then
+			return
+		end
+		hud.root.Visible = cfg.hudEnabled == true
+		if not cfg.hudEnabled then
+			return
+		end
+
+		local mainText, detailText, tone
+		local now = os.clock()
+		if hudMessage.text and now < hudMessage.untilAt then
+			mainText, detailText, tone = hudMessage.text, hudMessage.detail, hudMessage.tone
+		elseif moneyFarm.running then
+			mainText, detailText, tone = moneyFarm.status, moneyFarm.hudDetail, moneyFarm.tone
+		elseif apollo.running then
+			mainText, detailText, tone = apollo.status, apollo.detail, apollo.tone
+		elseif fish.running then
+			mainText, detailText, tone = fish.status, fish.detail, fish.tone
+			if detailText == nil or detailText == "" then
+				detailText = string.format("%d caught  ·  %d lost  ·  %d casts", fishStats.caught, fishStats.lost, fishStats.casts)
+			else
+				detailText = string.format("%s  ·  %d caught", tostring(detailText), fishStats.caught)
+			end
+		elseif leverState.running then
+			mainText, detailText, tone = leverState.status, leverState.detail, leverState.tone
+		elseif heaven.running then
+			mainText, detailText, tone = heaven.status, heaven.detail, heaven.tone
+		else
+			mainText = "Idle"
+			detailText = "Auto Fish off  ·  levers idle"
+			tone = "normal"
+		end
+
+		hud.main.Text = tostring(mainText or "Idle")
+		if tone == "good" then
+			hud.main.TextColor3 = Color3.fromHex("#86efac")
+		elseif tone == "bad" then
+			hud.main.TextColor3 = Color3.fromHex("#fca5a5")
+		elseif tone == "warn" then
+			hud.main.TextColor3 = Color3.fromHex("#fde68a")
+		elseif tone == "info" then
+			hud.main.TextColor3 = Color3.fromHex("#93c5fd")
+		else
+			hud.main.TextColor3 = Color3.fromHex("#f2f7ff")
+		end
+		hud.detail.Text = tostring(detailText or "")
+
+		if moneyFarm.running then
+			hud.badge.Text = "MONEY"
+			hud.badgeBg.BackgroundColor3 = Color3.fromHex("#15803d")
+			hud.badgeBg.Visible = true
+		elseif apollo.running then
+			hud.badge.Text = "APOLLO"
+			hud.badgeBg.BackgroundColor3 = Color3.fromHex("#b45309")
+			hud.badgeBg.Visible = true
+		elseif fish.running then
+			local blatant = cfg.fishPreset ~= "Legit"
+			hud.badge.Text = blatant and "BLATANT" or "LEGIT"
+			hud.badgeBg.BackgroundColor3 = Color3.fromHex(blatant and "#b91c1c" or "#1d4ed8")
+			hud.badgeBg.Visible = true
+		elseif leverState.running then
+			hud.badge.Text = "LEVERS"
+			hud.badgeBg.BackgroundColor3 = Color3.fromHex("#b45309")
+			hud.badgeBg.Visible = true
+		elseif heaven.running then
+			hud.badge.Text = "HEAVEN"
+			hud.badgeBg.BackgroundColor3 = Color3.fromHex("#7c3aed")
+			hud.badgeBg.Visible = true
+		else
+			hud.badgeBg.Visible = false
+		end
+
+		local shaking = fish.running and cfg.fishAutoShake and fish.shakeActive
+		if shaking then
+			hud.shakePill.BackgroundColor3 = Color3.fromHex("#14532d")
+			hud.shakePill.BackgroundTransparency = 0
+			hud.shakeLabel.TextColor3 = Color3.fromHex("#86efac")
+			hud.shakeLabel.Text = "● SHAKING"
+		else
+			hud.shakePill.BackgroundColor3 = Color3.fromHex("#0a1733")
+			hud.shakePill.BackgroundTransparency = 0.25
+			hud.shakeLabel.TextColor3 = Color3.fromHex("#5c82c4")
+			hud.shakeLabel.Text = (fish.running and cfg.fishAutoShake) and "shake idle" or "shake off"
+		end
+	end
+
+	task.spawn(function()
+		while running do
+			local ok, err = pcall(refreshHud)
+			if not ok and not hudWarned then
+				hudWarned = true
+				log("HUD error:", err)
+			end
+			task.wait(0.1)
+		end
+	end)
+end
+
+
+
+
+
+do
+	local LEG = {
+		HORIZON = 0.6,
+		STEP = 1 / 60,
+		SWITCH_PENALTY = 0.02,
+		HARVEST_FILL = 0.86,
+		ZONE_FRAC = 0.58,
+		HARD_FRAC = 0.97,
+		SOFT_W = 30,
+		HARD_W = 300,
+		CENTER_W = 0.02,
+	}
+
+	local rcModule = nil
+	local rcNextTry = 0
+	local trackedReel = nil
+	local fishWarnedAt = 0
+	local uiWarned = false
+
+	local function fishLog(...)
+		local parts = {}
+		for i = 1, select("#", ...) do
+			parts[#parts + 1] = tostring(select(i, ...))
+		end
+		log("[fish]", table.concat(parts, " "))
+	end
+
+	local function getNetChild(name)
+		local packages = ReplicatedStorage:FindFirstChild("packages")
+		local net = packages and packages:FindFirstChild("Net")
+		return net and net:FindFirstChild(name) or nil
+	end
+
+	local function getReelController()
+		if rcModule then
+			return rcModule
+		end
+		local now = os.clock()
+		if now < rcNextTry then
+			return nil
+		end
+		rcNextTry = now + 2
+		local ok, mod = pcall(function()
+			return require(ReplicatedStorage.client.legacyControllers.ReelController)
+		end)
+		if ok and type(mod) == "table" then
+			rcModule = mod
+		end
+		return rcModule
+	end
+
+	local function isRodTool(tool)
+		if not tool or not tool:IsA("Tool") then
+			return false
+		end
+		local values = tool:FindFirstChild("values")
+		return values ~= nil and values:FindFirstChild("state") ~= nil
+	end
+
+	local function rodStateOf(tool)
+		if not tool then
+			return nil
+		end
+		local values = tool:FindFirstChild("values")
+		local st = values and values:FindFirstChild("state")
+		if st and st:IsA("ValueBase") then
+			return tonumber(st.Value)
+		end
+		return nil
+	end
+
+	local function getEquippedRod()
+		local char = LocalPlayer.Character
+		if not char then
+			return nil
+		end
+		for _, c in ipairs(char:GetChildren()) do
+			if isRodTool(c) then
+				return c
+			end
+		end
+		return nil
+	end
+
+	local function getBackpackRods()
+		local out = {}
+		local bp = LocalPlayer:FindFirstChild("Backpack")
+		if bp then
+			for _, c in ipairs(bp:GetChildren()) do
+				if isRodTool(c) then
+					out[#out + 1] = c
+				end
+			end
+		end
+		return out
+	end
+
+	local function pickRodFromBackpack()
+		local rods = getBackpackRods()
+		if #rods == 0 then
+			return nil
+		end
+		local current = LocalPlayer:GetAttribute("CurrentRod")
+		if type(current) == "string" then
+			for _, rod in ipairs(rods) do
+				if rod.Name == current then
+					return rod
+				end
+			end
+		end
+		for _, rod in ipairs(rods) do
+			if rod.Name == "Maelstrom" then
+				return rod
+			end
+		end
+		table.sort(rods, function(a, b)
+			return a.Name < b.Name
+		end)
+		return rods[1]
+	end
+
+	local function equipRod(rod)
+		local char = LocalPlayer.Character
+		local hum = char and char:FindFirstChildOfClass("Humanoid")
+		if not (hum and rod) then
+			return false
+		end
+		if rod.Parent == char then
+			return true
+		end
+		local ok = pcall(function()
+			hum:EquipTool(rod)
+		end)
+		return ok
+	end
+
+	local function setStatus(text, detail, tone, force)
+		if not force and os.clock() < fish.resultUntil then
+			return
+		end
+		fish.status = text
+		fish.detail = detail or ""
+		fish.tone = tone or "normal"
+	end
+
+	local function onReelEnd(reel, won, perfect)
+		local now = os.clock()
+		if won then
+			fishStats.caught += 1
+			if perfect then
+				fishStats.perfect += 1
+			end
+			local fname = nil
+			if reel and reel.fish then
+				local okN, n = pcall(function()
+					return reel.fish.Name
+				end)
+				if okN and n ~= nil then
+					fname = tostring(n)
+				end
+			end
+			fishStats.lastFish = fname
+			fishStats.lastResult = "Caught" .. (fname and (" " .. fname) or "")
+			fish.status = "Caught" .. (fname and (": " .. fname) or "!")
+			fish.detail = perfect and "Perfect catch" or "Reeled in"
+			fish.tone = "good"
+			fishLog("caught", fname or "?", perfect and "perfect" or "")
+		else
+			fishStats.lost += 1
+			fishStats.lastResult = "Lost fish"
+			fish.status = "Lost fish"
+			fish.detail = "Trying again"
+			fish.tone = "warn"
+			fishLog("lost fish")
+		end
+		fish.resultUntil = now + 1.6
+		if fish.steerReel == reel then
+			local sr = fish.steerRod
+			fish.steerReel = nil
+			fish.steerRod = nil
+			if sr and sr.CurrentInputDirection == 1 then
+				pcall(function()
+					sr:InputEnded()
+				end)
+			end
+		end
+	end
+
+	
+	local function simulate(reel, rod, fishObj, dir, horizon)
+		local bar = reel.barPosition
+		local bvel = rod.CurrentVelocity
+		local bacc = rod.CurrentAcceleration
+		if dir ~= rod.CurrentInputDirection then
+			bacc = 0
+		end
+		local barSize = reel.barSize
+		local minBar, maxBar = reel.minBarPosition, reel.maxBarPosition
+		local lo = minBar + barSize / 2
+		local hi = maxBar - barSize / 2
+		local bmv = reel:GetValueNow("barMoveSpeed") or 1
+		local accel = reel:GetValueNow("accel") or 1
+		local clampAccel = math.clamp(accel, -1, 1)
+		local smoothTime = math.clamp(0.85 / math.sqrt(math.abs(accel)), -1e6, 1e6)
+		local elastic = rod.BarElasticity or 0.5
+		local maxAcc = rod.MaxAcceleration or math.huge
+		local targetV = dir * bmv * clampAccel * 1.5
+
+		local fpos = reel.fishPosition
+		local fvel = fishObj.CurrentVelocity
+		local ftgt = fishObj.CurrentTarget
+		local ftm = fishObj.CurrentMoveTime
+		local fmax = fishObj.CurrentMaxSpeed
+		local fmode = fishObj.MovementBehavior and fishObj.MovementBehavior.Name
+		local mfac = reel:GetValueNow("movementfactor") or 1
+		local minFish, maxFish = reel.minFishPosition, reel.maxFishPosition
+		local frozenRemain = math.max(0, reel.frozenUntil - tick())
+		local fishPaused = fishObj.MovementPaused
+
+		local steps = math.max(1, math.floor(horizon / LEG.STEP + 0.5))
+		local cost = 0
+		local half = barSize / 2
+		local softHalf = half * LEG.ZONE_FRAC
+		local hardHalf = half * LEG.HARD_FRAC
+		for _ = 1, steps do
+			local tv = targetV
+			if bar <= lo and tv < 0 then
+				tv = 0
+			elseif hi <= bar and tv > 0 then
+				tv = 0
+			end
+			local nv, na = TweenService:SmoothDamp(bvel, tv, bacc, smoothTime, maxAcc, LEG.STEP)
+			bvel = nv
+			bacc = na
+			bar += bvel * LEG.STEP
+			if bar <= lo then
+				bar = lo
+				if bvel < 0 then
+					bvel = -bvel * elastic
+				end
+			elseif hi <= bar then
+				bar = hi
+				if bvel > 0 then
+					bvel = -bvel * elastic
+				end
+			end
+			if frozenRemain > 0 then
+				frozenRemain -= LEG.STEP
+			elseif not fishPaused then
+				local dtf = LEG.STEP / mfac
+				if fmode == "Follow" then
+					ftgt = math.clamp(bar, minFish, maxFish)
+					ftm = mfac / 1
+				end
+				local np, nfv = TweenService:SmoothDamp(fpos, ftgt, fvel, ftm, fmax, dtf)
+				fpos = np
+				fvel = nfv
+				if fpos <= 0 then
+					fpos = 0
+					if fvel < 0 then
+						fvel = 0
+					end
+				elseif fpos >= 1 then
+					fpos = 1
+					if fvel > 0 then
+						fvel = 0
+					end
+				end
+			end
+			local d = bar - fpos
+			local ad = math.abs(d)
+			cost += LEG.CENTER_W * d * d
+			if ad > softHalf then
+				local e = ad - softHalf
+				cost += e * e * LEG.SOFT_W
+			end
+			if ad > hardHalf then
+				local e = ad - hardHalf
+				cost += e * e * LEG.HARD_W
+			end
+		end
+		return cost
+	end
+
+	local function legitStep(reel)
+		local rod = reel.core and reel.core.rod
+		local fishObj = reel.core and reel.core.fish
+		if not (rod and fishObj) then
+			return
+		end
+		if reel.isPaused or reel.logicPaused or rod.Paused then
+			return
+		end
+
+		local now = Workspace:GetServerTimeNow()
+		local locked = now < (rod.InputLockedUntil or 0)
+		local currentDir = rod.CurrentInputDirection
+		local wantDir
+		if locked then
+			wantDir = currentDir
+		else
+			local cHold = simulate(reel, rod, fishObj, 1, LEG.HORIZON)
+			local cRel = simulate(reel, rod, fishObj, -1, LEG.HORIZON)
+			if currentDir ~= 1 then
+				cHold += LEG.SWITCH_PENALTY
+			else
+				cRel += LEG.SWITCH_PENALTY
+			end
+			wantDir = (cHold < cRel) and 1 or -1
+		end
+
+		
+		if not locked and currentDir == 1 and wantDir == 1 then
+			local chargeBar = reel.reel_bar and reel.reel_bar.playerbar and reel.reel_bar.playerbar:FindFirstChild("ChargeBar")
+			local fillRef = chargeBar and chargeBar:FindFirstChild("Bar") and chargeBar.Bar:FindFirstChild("Fill")
+			if fillRef and fillRef.Size.X.Scale >= LEG.HARVEST_FILL and reel.onbar == true then
+				wantDir = -1
+			end
+		end
+
+		if wantDir ~= currentDir then
+			if wantDir == 1 then
+				pcall(function()
+					rod:InputBegan()
+				end)
+			else
+				pcall(function()
+					rod:InputEnded()
+				end)
+			end
+		end
+	end
+
+	local function onFrame()
+		if not (running and fish.running) then
+			return
+		end
+		local controller = getReelController()
+		local reel = controller and controller.ActiveReel
+
+		if fish.steerRod and (not reel or fish.steerReel ~= reel) then
+			local sr = fish.steerRod
+			fish.steerRod = nil
+			fish.steerReel = nil
+			if sr.CurrentInputDirection == 1 then
+				pcall(function()
+					sr:InputEnded()
+				end)
+			end
+		end
+		if not reel then
+			return
+		end
+
+		if reel ~= trackedReel then
+			trackedReel = reel
+			fish.reel = reel
+			fish.blatantArmedAt = nil
+			fish.blatantDone = nil
+			pcall(function()
+				reel.OnMinigameEnd:Connect(function(won, perfect)
+					onReelEnd(reel, won, perfect)
+				end)
+			end)
+		end
+
+		if not (reel.active and reel.ready) then
+			return
+		end
+
+		if cfg.fishPreset == "Legit" then
+			fish.steerReel = reel
+			fish.steerRod = reel.core and reel.core.rod or fish.steerRod
+			legitStep(reel)
+		else
+			if fish.blatantDone ~= reel then
+				local now = os.clock()
+				if not fish.blatantArmedAt then
+					fish.blatantArmedAt = now
+				end
+				local waitFor = cfg.fishHumanize and (0.12 + math.random() * 0.16) or 0.10
+				if now - fish.blatantArmedAt >= waitFor then
+					fish.blatantDone = reel
+					fish.blatantArmedAt = nil
+					local okE, errE = pcall(function()
+						reel:EndMinigame(true)
+					end)
+					if okE then
+						fishLog("blatant finish")
+					else
+						fishLog("blatant finish error:", errE)
+					end
+				end
+			end
+		end
+	end
+
+	local function findShakeButton()
+		local pg = LocalPlayer:FindFirstChild("PlayerGui")
+		local ui = pg and pg:FindFirstChild("shakeui")
+		if not ui then
+			return nil
+		end
+		if ui:IsA("ScreenGui") and ui.Enabled == false then
+			return nil
+		end
+		local safe = ui:FindFirstChild("safezone")
+		if not safe then
+			return nil
+		end
+		for _, c in ipairs(safe:GetChildren()) do
+			if c:IsA("GuiButton") then
+				return c
+			end
+		end
+		for _, c in ipairs(safe:GetDescendants()) do
+			if c:IsA("GuiButton") then
+				return c
+			end
+		end
+		return nil
+	end
+
+	local function pressShakeButton(btn)
+		if type(firesignal) == "function" then
+			local ok = pcall(firesignal, btn.Activated)
+			if ok then
+				return true
+			end
+		end
+		if type(getconnections) == "function" then
+			local ok, conns = pcall(getconnections, btn.Activated)
+			if ok and type(conns) == "table" then
+				local fired = false
+				for _, c in ipairs(conns) do
+					local fn = c.Function or c.func
+					if type(fn) == "function" then
+						pcall(fn)
+						fired = true
+					end
+				end
+				return fired
+			end
+		end
+		return false
+	end
+
+	
+	
+	local function shakeLoop()
+		while running and fish.running do
+			local btn = cfg.fishAutoShake and findShakeButton() or nil
+			if not btn then
+				fish.shakeActive = false
+				task.wait(0.06)
+			else
+				local pressed = pressShakeButton(btn)
+				if pressed then
+					fish.shakeActive = true
+					fish.shakePresses += 1
+					fishStats.shakes += 1
+					local waitFor
+					if cfg.fishPreset == "Legit" then
+						waitFor = cfg.fishHumanize and (0.26 + math.random() * 0.06) or 0.27
+					else
+						waitFor = 0.26
+					end
+					task.wait(waitFor)
+				else
+					task.wait(0.06)
+				end
+			end
+		end
+		fish.shakeActive = false
+	end
+
+	local function fishLoop()
+		while running and fish.running do
+			local castRF = getNetChild("RF/FishingRod/Cast")
+			local resetRE = getNetChild("RE/FishingRod/Reset")
+			if not castRF then
+				setStatus("Waiting for rod", "Fishing service not ready", "normal", true)
+				task.wait(0.5)
+				continue
+			end
+
+			local rod = getEquippedRod()
+			if not rod then
+				if cfg.fishAutoEquip then
+					setStatus("Equipping rod", "Picking your rod", "normal", true)
+					local pick = pickRodFromBackpack()
+					if pick then
+						equipRod(pick)
+					end
+					local waitUntil = os.clock() + 2.5
+					while running and fish.running and os.clock() < waitUntil do
+						rod = getEquippedRod()
+						if rod then
+							break
+						end
+						task.wait(0.08)
+					end
+					if not rod then
+						setStatus("No rod found", "Keep a fishing rod in your inventory", "warn", true)
+						task.wait(1.5)
+						continue
+					end
+				else
+					setStatus("No rod equipped", "Equip a rod or turn on Auto-equip rod", "warn", true)
+					task.wait(1.0)
+					continue
+				end
+			end
+
+			local st = rodStateOf(rod)
+			if not st then
+				task.wait(0.2)
+				continue
+			end
+			if st ~= 3 then
+				if st == 1 and cfg.fishAutoEquip then
+					equipRod(rod)
+				end
+				if st == 1 or st == 2 then
+					setStatus("Equipping rod", rod.Name, "normal", true)
+					fish.rodWaitSince = fish.rodWaitSince or os.clock()
+					if os.clock() - fish.rodWaitSince > 5 then
+						fish.rodWaitSince = nil
+						local char = LocalPlayer.Character
+						local hum = char and char:FindFirstChildOfClass("Humanoid")
+						if hum then
+							pcall(function()
+								hum:UnequipTools()
+							end)
+						end
+						task.wait(0.25)
+					end
+				elseif st >= 4 and st <= 9 then
+					if os.clock() >= fish.resultUntil then
+						if st == 8 then
+							setStatus(cfg.fishPreset == "Legit" and "Reeling (Legit)" or "Reeling (Blatant)", rod.Name, "normal", true)
+						elseif st == 6 then
+							setStatus(fish.shakeActive and "Shaking" or "Waiting for bite", rod.Name, "normal", true)
+						else
+							setStatus("Waiting for rod", rod.Name, "normal", true)
+						end
+					end
+				else
+					setStatus("Waiting for rod", rod.Name, "normal", true)
+				end
+				task.wait(0.12)
+				continue
+			end
+			fish.rodWaitSince = nil
+
+			
+			fish.resultUntil = 0
+			setStatus("Casting", rod.Name, "normal", true)
+			local power = math.clamp(tonumber(cfg.fishCastPower) or 95, 0, 100)
+			local okCast, castRes = pcall(function()
+				return castRF:InvokeServer(power, true)
+			end)
+			if not okCast or castRes == false then
+				fishStats.castsFailed += 1
+				setStatus("Cast rejected", "Retrying...", "warn", true)
+				task.wait(1.0)
+				continue
+			end
+			fishStats.casts += 1
+			local castStart = os.clock()
+
+			
+			local sawStart = false
+			local startWaitUntil = os.clock() + 8
+			while running and fish.running and os.clock() < startWaitUntil do
+				local s = rodStateOf(rod)
+				if s and s ~= 3 then
+					sawStart = true
+					break
+				end
+				local controller = getReelController()
+				if controller and controller.ActiveReel then
+					sawStart = true
+					break
+				end
+				task.wait(0.03)
+			end
+			if not sawStart then
+				setStatus("Cast failed", "No response from the rod", "warn", true)
+				task.wait(0.8)
+				continue
+			end
+
+			
+			local timeoutAt = os.clock() + 75
+			local resetTries = 0
+			local sawActiveState = false
+			local hadReel = false
+			while running and fish.running do
+				local s = rodStateOf(rod)
+				if s == nil then
+					break
+				end
+				if s ~= 3 then
+					sawActiveState = true
+				end
+				local controller = getReelController()
+				local activeReel = controller and controller.ActiveReel
+				if activeReel then
+					hadReel = true
+				end
+				if s == 3 and (sawActiveState or (hadReel and not activeReel)) then
+					break
+				end
+				local now = os.clock()
+				if now >= fish.resultUntil then
+					if s == 4 then
+						setStatus("Casting", rod.Name, "normal", true)
+					elseif s == 5 then
+						setStatus("Waiting for bite", rod.Name, "normal", true)
+					elseif s == 6 then
+						setStatus(fish.shakeActive and "Shaking" or "Waiting for bite", rod.Name, "normal", true)
+					elseif s == 7 then
+						setStatus("Fish hooked!", rod.Name, "good", true)
+					elseif s == 8 then
+						setStatus(cfg.fishPreset == "Legit" and "Reeling (Legit)" or "Reeling (Blatant)", rod.Name, "normal", true)
+					elseif s == 9 then
+						setStatus("Landed!", rod.Name, "good", true)
+					else
+						setStatus("Busy", rod.Name, "normal", true)
+					end
+				end
+				if now > timeoutAt then
+					resetTries += 1
+					if resetTries <= 2 and resetRE then
+						setStatus("Resetting...", "Cast took too long", "warn", true)
+						pcall(function()
+							resetRE:FireServer()
+						end)
+						timeoutAt = now + 30
+						task.wait(1.2)
+					else
+						setStatus("Stuck", "Waiting for the rod", "warn", true)
+						timeoutAt = now + 30
+						task.wait(0.5)
+					end
+				else
+					task.wait(0.035)
+				end
+			end
+
+			if not (running and fish.running) then
+				break
+			end
+
+			local delay = math.clamp(tonumber(cfg.fishCastDelay) or 1.0, 0.1, 15)
+			if cfg.fishHumanize then
+				delay = delay * (0.85 + math.random() * 0.35)
+			end
+			local resumeAt = os.clock() + delay
+			while running and fish.running and os.clock() < resumeAt do
+				task.wait(0.05)
+			end
+		end
+	end
+
+	local function refreshFishUI()
+		if fishStatus then
+			local text = fish.status or "Idle"
+			if fish.detail and fish.detail ~= "" then
+				text ..= " - " .. fish.detail
+			end
+			fishStatus:SetDesc(text)
+		end
+		if fishStatsLabel then
+			fishStatsLabel:SetDesc(string.format(
+				"Caught %d  |  Lost %d  |  Perfect %d  |  Casts %d  |  Shake presses %d  |  Session %s",
+				fishStats.caught,
+				fishStats.lost,
+				fishStats.perfect,
+				fishStats.casts,
+				fishStats.shakes,
+				formatDuration(os.clock() - fishStats.sessionStart)
+			))
+		end
+	end
+
+	startAutoFish = function()
+		if not running or fish.running then
+			return
+		end
+		fish.running = true
+		cfg.fishEnabled = true
+		fish.resultUntil = 0
+		fish.tone = "normal"
+		fish.status = "Starting..."
+		fish.detail = "Preparing rod"
+		fish.blatantDone = nil
+		fish.blatantArmedAt = nil
+		fish.steerRod = nil
+		fish.steerReel = nil
+		fish.reel = nil
+		fish.rodWaitSince = nil
+		fish.lastError = 0
+		fishStats.sessionStart = os.clock()
+		trackedReel = nil
+		fish.frameConn = RunService.RenderStepped:Connect(function()
+			if not (running and fish.running) then
+				return
+			end
+			local ok, err = pcall(onFrame)
+			if not ok then
+				local now = os.clock()
+				if now - fish.lastError > 2 then
+					fish.lastError = now
+					if fishWarnedAt < 5 then
+						fishWarnedAt += 1
+						fishLog("controller error:", err)
+					end
+				end
+			end
+		end)
+		setToggleProgrammatic("fishEnabled", true)
+		task.spawn(fishLoop)
+		task.spawn(shakeLoop)
+		local presetLabel = cfg.fishPreset == "Legit" and "Legit" or "Blatant (risky)"
+		notify("Auto Fish started", "Preset: " .. presetLabel .. "  ·  " .. (cfg.fishAutoEquip and "auto-equip rod on" or "auto-equip rod off"), "fish", 4, false)
+	end
+
+	stopAutoFish = function(reason)
+		local wasRunning = fish.running
+		fish.running = false
+		cfg.fishEnabled = false
+		setToggleProgrammatic("fishEnabled", false)
+		if fish.frameConn then
+			pcall(function()
+				fish.frameConn:Disconnect()
+			end)
+			fish.frameConn = nil
+		end
+		local sr = fish.steerRod
+		fish.steerRod = nil
+		fish.steerReel = nil
+		if sr and sr.CurrentInputDirection == 1 then
+			pcall(function()
+				sr:InputEnded()
+			end)
+		end
+		fish.blatantArmedAt = nil
+		fish.blatantDone = nil
+		fish.reel = nil
+		fish.shakeActive = false
+		fish.resultUntil = 0
+		fish.status = "Idle"
+		fish.detail = reason or "Auto Fish is off"
+		fish.tone = "normal"
+		if wasRunning then
+			notify("Auto Fish stopped", reason or "Auto Fish is off.", "circle-pause", 3, false)
+		end
+	end
+
+	task.spawn(function()
+		while running do
+			if not uiWarned then
+				local ok, err = pcall(refreshFishUI)
+				if not ok then
+					uiWarned = true
+					fishLog("UI error:", err)
+				end
+			end
+			task.wait(0.25)
+		end
+	end)
+end
+
+
+
+
+
+do
+	local function mlog(...)
+		local parts = {}
+		for i = 1, select("#", ...) do
+			parts[#parts + 1] = tostring(select(i, ...))
+		end
+		log("[money]", table.concat(parts, " "))
+	end
+
+	local METHODS = {
+		living = {
+			name = "Living Garden",
+			flag = "moneyFarmLivingGarden",
+			pos = Vector3.new(-2346, -320, -2956),
+			look = Vector3.new(-2346, -324.5, -2930),
+			totems = { "Northstar Borealis Totem", "Clearcast Totem" },
+		},
+		castaway = {
+			name = "Castaway Cliffs",
+			flag = "moneyFarmCastaway",
+			pos = Vector3.new(601, 160, -1805),
+			look = Vector3.new(601, 155, -1859),
+			totems = {},
+		},
+		depths = {
+			name = "The Depths",
+			flag = "moneyFarmDepths",
+			pos = Vector3.new(958, -739, 1370),
+			look = Vector3.new(958, -750, 1442),
+			totems = {},
+		},
+	}
+	local METHOD_KEYS = { "living", "castaway", "depths" }
+
+	local function formatMoney(n)
+		n = tonumber(n) or 0
+		if n >= 1e9 then
+			return string.format("%.2fB", n / 1e9)
+		elseif n >= 1e6 then
+			return string.format("%.2fM", n / 1e6)
+		elseif n >= 1e3 then
+			return string.format("%.1fK", n / 1e3)
+		end
+		return tostring(math.floor(n + 0.5))
+	end
+
+	local function formatDurationShort(sec)
+		sec = math.max(0, math.floor(tonumber(sec) or 0))
+		local h = math.floor(sec / 3600)
+		local m = math.floor((sec % 3600) / 60)
+		local s = sec % 60
+		if h > 0 then
+			return string.format("%dh %dm", h, m)
+		elseif m > 0 then
+			return string.format("%dm %ds", m, s)
+		end
+		return string.format("%ds", s)
+	end
+
+	local lpdCache = nil
+	local function getLocalDataFolder()
+		if not lpdCache then
+			local ok, mod = pcall(function()
+				return require(ReplicatedStorage.client.modules.legacyLocalPlayerData)
+			end)
+			if ok and type(mod) == "table" and type(mod.fetch) == "function" then
+				lpdCache = mod
+			end
+		end
+		if lpdCache then
+			local ok, folder = pcall(function()
+				return lpdCache.fetch()
+			end)
+			if ok and folder then
+				return folder
+			end
+		end
+		return nil
+	end
+
+	local function readCoins()
+		local folder = getLocalDataFolder()
+		if folder then
+			local stats = folder:FindFirstChild("Stats")
+			local c = stats and stats:FindFirstChild("coins")
+			if c and c:IsA("ValueBase") then
+				return tonumber(c.Value)
+			end
+		end
+		return nil
+	end
+
+	local function getSellRemote()
+		local ev = ReplicatedStorage:FindFirstChild("events")
+		return ev and ev:FindFirstChild("SellAll") or nil
+	end
+
+	local function resetFishingRod()
+		local packages = ReplicatedStorage:FindFirstChild("packages")
+		local net = packages and packages:FindFirstChild("Net")
+		local resetRE = net and net:FindFirstChild("RE/FishingRod/Reset")
+		if resetRE then
+			pcall(function()
+				resetRE:FireServer()
+			end)
+		end
+	end
+
+	local function sellAllNow()
+		local sellAll = getSellRemote()
+		if not sellAll then
+			return false, 0
+		end
+		local before = readCoins()
+		local ok, res = pcall(function()
+			return sellAll:InvokeServer()
+		end)
+		if not ok or not res then
+			return false, 0
+		end
+		task.wait(0.3)
+		local after = readCoins()
+		local delta = before and after and math.max(0, after - before) or 0
+		if delta <= 0 then
+			
+			task.wait(0.35)
+			local after2 = readCoins()
+			if after2 then
+				after = after2
+				delta = before and math.max(0, after2 - before) or 0
+			end
+		end
+		return true, delta, after
+	end
+
+	local function getEquippedRodTool()
+		local char = LocalPlayer.Character
+		if not char then
+			return nil
+		end
+		for _, c in ipairs(char:GetChildren()) do
+			if c:IsA("Tool") then
+				local values = c:FindFirstChild("values")
+				if values and values:FindFirstChild("state") then
+					return c
+				end
+			end
+		end
+		return nil
+	end
+
+	local function hasRodInBackpack()
+		local bp = LocalPlayer:FindFirstChild("Backpack")
+		if not bp then
+			return false
+		end
+		for _, c in ipairs(bp:GetChildren()) do
+			if c:IsA("Tool") then
+				local values = c:FindFirstChild("values")
+				if values and values:FindFirstChild("state") then
+					return true
+				end
+			end
+		end
+		return false
+	end
+
+	local function findToolByName(name)
+		local containers = { LocalPlayer.Character, LocalPlayer:FindFirstChild("Backpack") }
+		for _, container in ipairs(containers) do
+			if container then
+				for _, c in ipairs(container:GetChildren()) do
+					if c:IsA("Tool") and c.Name == name then
+						return c
+					end
+				end
+			end
+		end
+		return nil
+	end
+
+	local function popTotem(name)
+		local tool = findToolByName(name)
+		if not tool then
+			return false
+		end
+		local char = LocalPlayer.Character
+		local hum = char and char:FindFirstChildOfClass("Humanoid")
+		if not hum then
+			return false
+		end
+		if tool.Parent ~= char then
+			pcall(function()
+				hum:UnequipTools()
+			end)
+			task.wait(0.25)
+			pcall(function()
+				hum:EquipTool(tool)
+			end)
+			task.wait(0.8)
+			if tool.Parent ~= char then
+				pcall(function()
+					hum:EquipTool(tool)
+				end)
+				task.wait(0.6)
+			end
+		end
+		if tool.Parent ~= char then
+			return false
+		end
+		
+		pcall(function()
+			tool:Activate()
+		end)
+		task.wait(0.7)
+		if tool.Parent == nil then
+			return true
+		end
+		local vim = nil
+		pcall(function()
+			vim = game:GetService("VirtualInputManager")
+		end)
+		if vim then
+			local okv, vp = pcall(function()
+				return Workspace.CurrentCamera.ViewportSize
+			end)
+			if not okv or not vp then
+				vp = Vector2.new(1280, 720)
+			end
+			local cx, cy = vp.X / 2, vp.Y / 2
+			pcall(function()
+				vim:SendMouseMoveEvent(cx, cy, game)
+				task.wait(0.06)
+				vim:SendMouseButtonEvent(cx, cy, 0, true, game, 1)
+				task.wait(0.12)
+				vim:SendMouseButtonEvent(cx, cy, 0, false, game, 1)
+			end)
+		end
+		task.wait(0.9)
+		return tool.Parent == nil
+	end
+
+	local function refreshMoneyStatsText()
+		local elapsed = moneyFarm.running and (os.clock() - moneyFarm.sessionStart) or (moneyFarm.lastElapsed or 0)
+		if elapsed > 0 then
+			moneyFarm.rateNow = moneyFarm.earned / elapsed * 3600
+		else
+			moneyFarm.rateNow = 0
+		end
+		local catches = moneyFarm.running and (fishStats.caught - moneyFarm.catchesStart) or moneyFarm.catches
+		if catches < 0 then
+			catches = 0
+		end
+		moneyFarm.catches = catches
+		moneyFarm.lastElapsed = elapsed
+		local avg = catches > 0 and (moneyFarm.earned / catches) or 0
+		local coinsText = moneyFarm.coinsNow and (formatMoney(moneyFarm.coinsNow) .. " C$") or "-"
+		local lastText = moneyFarm.sales > 0 and ("+" .. formatMoney(moneyFarm.lastSale) .. " C$") or "-"
+		moneyFarm.statsText = string.format(
+			"Earned: %s C$  |  Rate: %s C$/hour  |  Sales: %d  |  Catches: %d  |  Avg/catch: %s C$  |  Last sale: %s  |  Session: %s  |  Coins: %s",
+			formatMoney(moneyFarm.earned),
+			formatMoney(moneyFarm.rateNow),
+			moneyFarm.sales,
+			catches,
+			formatMoney(avg),
+			lastText,
+			formatDurationShort(elapsed),
+			coinsText
+		)
+	end
+
+	local function moneySellLoop()
+		while running and moneyFarm.running do
+			local okLoop, errLoop = pcall(function()
+				if not moneyFarm.running then
+					return
+				end
+				if moneyFarm.coinsNow == nil then
+					moneyFarm.coinsNow = readCoins()
+				end
+				local catches = fishStats.caught - moneyFarm.catchesStart
+				if catches < 0 then
+					catches = 0
+				end
+				moneyFarm.catches = catches
+				if cfg.moneyAutoSell and catches > moneyFarm.soldCatchMark and os.clock() >= (moneyFarm.nextSellAt or 0) then
+					local now = os.clock()
+					local sold, delta, after = sellAllNow()
+					if sold then
+						moneyFarm.sales += 1
+						moneyFarm.lastSale = delta
+						moneyFarm.lastSaleAt = now
+						moneyFarm.earned += delta
+						moneyFarm.soldCatchMark = catches
+						moneyFarm.nextSellAt = os.clock() + 0.7
+						moneyFarm.coinsNow = after or readCoins()
+						moneyFarm.tone = delta > 0 and "good" or "normal"
+						mlog("sold +" .. tostring(delta), "sales=" .. moneyFarm.sales, "earned=" .. moneyFarm.earned, "catches=" .. catches)
+					else
+						moneyFarm.nextSellAt = now + 1.0
+					end
+				elseif not cfg.moneyAutoSell then
+					moneyFarm.coinsNow = moneyFarm.coinsNow or readCoins()
+				end
+				refreshMoneyStatsText()
+				local elapsed = os.clock() - moneyFarm.sessionStart
+				moneyFarm.hudDetail = string.format(
+					"%s C$/hr  ·  %s C$ earned  ·  %d fish  ·  %d sales  ·  %s",
+					formatMoney(moneyFarm.rateNow),
+					formatMoney(moneyFarm.earned),
+					catches,
+					moneyFarm.sales,
+					formatDurationShort(elapsed)
+				)
+				if moneyFarm.sales > 0 then
+					moneyFarm.detail = string.format("Auto-selling  ·  last sale +%s C$  ·  %d sold", formatMoney(moneyFarm.lastSale), moneyFarm.sales)
+				else
+					moneyFarm.detail = "Waiting for the first catch"
+				end
+			end)
+			if not okLoop then
+				mlog("loop error:", errLoop)
+			end
+			task.wait(0.25)
+		end
+	end
+
+	local function stopAllMoneyToggles(exceptKey)
+		for _, key in ipairs(METHOD_KEYS) do
+			local m = METHODS[key]
+			if key ~= exceptKey then
+				cfg[m.flag] = false
+				setToggleProgrammatic(m.flag, false)
+			end
+		end
+	end
+
+	startMoneyFarm = function(methodKey)
+		if not running then
+			return
+		end
+		local method = METHODS[methodKey]
+		if not method then
+			return
+		end
+		if moneyFarm.running then
+			stopMoneyFarm("Switching method", true)
+		end
+		if apollo.running and stopApolloAuto then
+			stopApolloAuto("Stopped for Money Farm", true)
+		end
+		if heaven.running and stopHeavenAuto then
+			pcall(stopHeavenAuto, true)
+		end
+		moneyFarm.prevPreset = cfg.fishPreset
+		moneyFarm.prevCastDelay = cfg.fishCastDelay
+		moneyFarm.prevAutoEquip = cfg.fishAutoEquip
+		if fish.running then
+			stopAutoFish("Restarting for Money Farm")
+		end
+		moneyFarm.running = true
+		moneyFarm.method = methodKey
+		moneyFarm.methodName = method.name
+		moneyFarm.flag = method.flag
+		moneyFarm.status = "Starting " .. method.name
+		moneyFarm.detail = "Preparing the spot"
+		moneyFarm.tone = "normal"
+		moneyFarm.hudDetail = "Starting..."
+		moneyFarm.sessionStart = os.clock()
+		moneyFarm.lastElapsed = 0
+		moneyFarm.earned = 0
+		moneyFarm.lastSale = 0
+		moneyFarm.lastSaleAt = 0
+		moneyFarm.sales = 0
+		moneyFarm.catchesStart = fishStats.caught
+		moneyFarm.catches = 0
+		moneyFarm.soldCatchMark = 0
+		moneyFarm.nextSellAt = 0
+		moneyFarm.rateNow = 0
+		moneyFarm.selling = false
+		moneyFarm.coinsNow = nil
+		refreshMoneyStatsText()
+		stopAllMoneyToggles(methodKey)
+		cfg[method.flag] = true
+		setToggleProgrammatic(method.flag, true)
+		mlog("start", methodKey, method.name)
+		notify("Money Farm", "Starting at " .. method.name .. " - auto-sell " .. (cfg.moneyAutoSell and "on" or "off"), "coins", 4, false)
+
+		task.spawn(function()
+			local okSetup, errSetup = pcall(function()
+				local function goToSpot()
+					local char = LocalPlayer.Character
+					if not char then
+						return
+					end
+					local lookAt = Vector3.new(method.look.X, method.pos.Y, method.look.Z)
+					pcall(function()
+						char:PivotTo(CFrame.lookAt(method.pos, lookAt))
+					end)
+					task.wait(0.25)
+					local cam = Workspace.CurrentCamera
+					if cam then
+						pcall(function()
+							cam.CFrame = CFrame.lookAt(method.pos + Vector3.new(0, 3, 0), Vector3.new(method.look.X, method.look.Y + 1, method.look.Z))
+						end)
+					end
+				end
+				goToSpot()
+				task.wait(0.9)
+				if not (running and moneyFarm.running and moneyFarm.method == methodKey) then
+					return
+				end
+				if cfg.moneyUseTotems then
+					for _, totemName in ipairs(method.totems or {}) do
+						if not (running and moneyFarm.running and moneyFarm.method == methodKey) then
+							return
+						end
+						if findToolByName(totemName) then
+							moneyFarm.status = "Using " .. totemName
+							moneyFarm.detail = method.name
+							moneyFarm.hudDetail = "Using " .. totemName
+							local used = popTotem(totemName)
+							mlog("totem", totemName, used and "used" or "not used")
+							task.wait(0.6)
+						end
+					end
+				end
+				if not (running and moneyFarm.running and moneyFarm.method == methodKey) then
+					return
+				end
+				
+				setDropdownProgrammatic("fishPreset", "Blatant (risky)")
+				setSliderProgrammatic("fishCastDelay", 0.3)
+				if not cfg.fishAutoEquip then
+					setToggleProgrammatic("fishAutoEquip", true)
+				end
+				if not getEquippedRodTool() and not hasRodInBackpack() then
+					moneyFarm.status = "No rod found"
+					moneyFarm.detail = "Keep a fishing rod in your inventory"
+					moneyFarm.tone = "warn"
+					moneyFarm.hudDetail = "No fishing rod found in your inventory"
+					mlog("no rod found")
+					return
+				end
+				
+				resetFishingRod()
+				task.wait(0.6)
+				goToSpot()
+				task.wait(0.4)
+				moneyFarm.status = "Farming " .. method.name
+				moneyFarm.detail = "Casting..."
+				moneyFarm.tone = "normal"
+				startAutoFish()
+				moneyFarm.coinsNow = readCoins()
+				task.spawn(moneySellLoop)
+				mlog("fishing started at", method.name)
+			end)
+			if not okSetup then
+				mlog("setup error:", errSetup)
+				moneyFarm.status = "Farm error"
+				moneyFarm.detail = tostring(errSetup)
+				moneyFarm.tone = "bad"
+			end
+		end)
+	end
+
+	stopMoneyFarm = function(reason, silent)
+		local was = moneyFarm.running
+		if not was then
+			return
+		end
+		moneyFarm.running = false
+		for _, key in ipairs(METHOD_KEYS) do
+			local m = METHODS[key]
+			cfg[m.flag] = false
+			setToggleProgrammatic(m.flag, false)
+		end
+		if fish.running then
+			stopAutoFish(silent and "Money Farm stopped" or (reason or "Money Farm stopped"))
+		end
+		resetFishingRod()
+		if moneyFarm.prevPreset then
+			setDropdownProgrammatic("fishPreset", moneyFarm.prevPreset)
+			moneyFarm.prevPreset = nil
+		end
+		if moneyFarm.prevCastDelay then
+			setSliderProgrammatic("fishCastDelay", moneyFarm.prevCastDelay)
+			moneyFarm.prevCastDelay = nil
+		end
+		if moneyFarm.prevAutoEquip ~= nil then
+			setToggleProgrammatic("fishAutoEquip", moneyFarm.prevAutoEquip == true)
+			moneyFarm.prevAutoEquip = nil
+		end
+		refreshMoneyStatsText()
+		moneyFarm.status = "Stopped"
+		moneyFarm.detail = reason or "Money Farm is off"
+		moneyFarm.tone = "normal"
+		moneyFarm.hudDetail = string.format("Stopped  ·  %s C$ earned  ·  %s C$/hr", formatMoney(moneyFarm.earned), formatMoney(moneyFarm.rateNow))
+		mlog("stopped", reason or "", "earned=" .. moneyFarm.earned, "sales=" .. moneyFarm.sales)
+		if not silent then
+			notify("Money Farm", string.format("Stopped. Earned %s C$ this session.", formatMoney(moneyFarm.earned)), "circle-pause", 4, false)
+		end
+	end
+
+	
+	task.spawn(function()
+		while running do
+			local ok, err = pcall(function()
+				if moneyStatusPara then
+					local line = tostring(moneyFarm.status or "Idle")
+					if moneyFarm.detail and moneyFarm.detail ~= "" then
+						line ..= "  -  " .. moneyFarm.detail
+					end
+					moneyStatusPara:SetDesc(line)
+				end
+				if moneyStatsPara then
+					moneyStatsPara:SetDesc(moneyFarm.statsText or "")
+				end
+			end)
+			if not ok then
+				
+			end
+			task.wait(0.4)
+		end
+	end)
+end
+
+
+
+
+
+do
+	local function alog(...)
+		local parts = {}
+		for i = 1, select("#", ...) do
+			parts[#parts + 1] = tostring(select(i, ...))
+		end
+		log("[apollo]", table.concat(parts, " "))
+	end
+
+	local POOL_CENTER = Vector3.new(-8813, -2925, 736)
+	local CENTER_STAND = Vector3.new(-8789, -2903, 731)
+	local APOLLO_CENTER = Vector3.new(-8802, -2898, 741)
+	local INSTRUMENT_ORDER = { 3, 1, 5, 2, 4 }
+	local SUNSHOT_PRICE = 17500000
+	local APOLLO_LAYER = "Apollo's Song of Light"
+
+	local function apolloChar()
+		local char = LocalPlayer.Character
+		if not char then
+			return nil
+		end
+		local hum = char:FindFirstChildOfClass("Humanoid")
+		local hrp = char:FindFirstChild("HumanoidRootPart")
+		if not hum or hum.Health <= 0 or not hrp then
+			return nil
+		end
+		return char, hum, hrp
+	end
+
+	local function apolloNet(name)
+		local pk = ReplicatedStorage:FindFirstChild("packages")
+		local net = pk and pk:FindFirstChild("Net")
+		return net and net:FindFirstChild(name) or nil
+	end
+
+	local function getApolloDC()
+		local ok, mod = pcall(function()
+			return require(ReplicatedStorage.client.legacyControllers.DataController)
+		end)
+		if ok and type(mod) == "table" then
+			return mod
+		end
+		return nil
+	end
+
+	local function apolloProgressData()
+		local dc = getApolloDC()
+		if dc then
+			local ok, res = pcall(function()
+				return dc.PlayerDataReplicator:Index({ "WrathOfOlympus", "Apollo" })
+			end)
+			if ok and type(res) == "table" then
+				return res
+			end
+		end
+		return {}
+	end
+
+	local function sealBroken()
+		local dc = getApolloDC()
+		if dc then
+			local ok, res = pcall(function()
+				return dc.PlayerDataReplicator:Index({ "DivineSealsBroken", "Apollo" })
+			end)
+			if ok then
+				return res == true
+			end
+		end
+		return false
+	end
+
+	local function ownsSunshot()
+		local ok, sdh = pcall(function()
+			return require(ReplicatedStorage.shared.modules.SharedDataHelper)
+		end)
+		if ok and type(sdh) == "table" and type(sdh.indexNewFormat) == "function" then
+			local ok2, res = pcall(function()
+				return sdh.indexNewFormat(LocalPlayer, { "Rods", "Apollo's Sunshot" })
+			end)
+			if ok2 and res ~= nil and res ~= false then
+				return true
+			end
+		end
+		return false
+	end
+
+	local function apolloCoins()
+		local ok, lpd = pcall(function()
+			return require(ReplicatedStorage.client.modules.legacyLocalPlayerData)
+		end)
+		if ok and type(lpd) == "table" and type(lpd.fetch) == "function" then
+			local ok2, folder = pcall(function()
+				return lpd.fetch()
+			end)
+			if ok2 and folder then
+				local stats = folder:FindFirstChild("Stats")
+				local c = stats and stats:FindFirstChild("coins")
+				if c and c:IsA("ValueBase") then
+					return tonumber(c.Value)
+				end
+			end
+		end
+		return nil
+	end
+
+	local function apolloBestiaryPercent()
+		local okL, lib = pcall(function()
+			return require(ReplicatedStorage.shared.modules.library)
+		end)
+		local dc = getApolloDC()
+		if not (okL and type(lib) == "table" and dc) then
+			return 0, 0, 0
+		end
+		local okBest, best = pcall(function()
+			return dc.BestiaryReplicator.Data.Bestiary
+		end)
+		if not okBest or type(best) ~= "table" then
+			return 0, 0, 0
+		end
+		local total, caught = 0, 0
+		for name, entry in pairs(lib.fish or {}) do
+			if type(entry) == "table" and tostring(entry.From or "") == APOLLO_LAYER then
+				total += 1
+				if best[name] ~= nil then
+					caught += 1
+				end
+			end
+		end
+		local pct = total > 0 and math.floor(caught / total * 100 + 0.5) or 0
+		return pct, caught, total
+	end
+
+	local function attrActive(v)
+		if v == nil or v == false then
+			return false
+		end
+		if type(v) == "number" then
+			if v > 1000000000 then
+				return v > tick()
+			end
+			return v > 0
+		end
+		if type(v) == "string" then
+			return v ~= "" and v ~= "false"
+		end
+		return v == true
+	end
+
+	local function solarChorusActive()
+		return attrActive(Workspace:GetAttribute("SolarChorusActive"))
+	end
+
+	local function findHeliosHunt()
+		for k, v in pairs(Workspace:GetAttributes()) do
+			local lk = tostring(k):lower()
+			if (lk:find("helios") or lk:find("sunray")) and attrActive(v) then
+				return true, nil, tostring(k)
+			end
+		end
+		local zones = Workspace:FindFirstChild("zones")
+		local zf = zones and zones:FindFirstChild("fishing")
+		if zf then
+			for _, z in ipairs(zf:GetChildren()) do
+				local n = z.Name:lower()
+				if (n:find("helios") or n:find("sunray")) and z:IsA("BasePart") then
+					return true, z.Position, z.Name
+				end
+			end
+		end
+		local world = Workspace:FindFirstChild("world")
+		local map = world and world:FindFirstChild("map")
+		local wrath = map and map:FindFirstChild("WrathOfOlympus")
+		local folder = wrath and wrath:FindFirstChild("Apollo")
+		if folder then
+			for _, c in ipairs(folder:GetChildren()) do
+				local n = c.Name:lower()
+				if n:find("helios") or n:find("sunray") then
+					local okp, pos = pcall(function()
+						return c:GetPivot().Position
+					end)
+					return true, okp and pos or nil, c.Name
+				end
+			end
+		end
+		return false, nil, nil
+	end
+
+	local fishSettings = { saved = false }
+
+	local function saveFishSettings()
+		if not fishSettings.saved then
+			fishSettings.saved = true
+			fishSettings.prevPreset = cfg.fishPreset
+			fishSettings.prevDelay = cfg.fishCastDelay
+			fishSettings.prevAutoEquip = cfg.fishAutoEquip
+		end
+	end
+
+	local function restoreFishSettingsApollo()
+		if fishSettings.saved then
+			fishSettings.saved = false
+			if fishSettings.prevPreset then
+				setDropdownProgrammatic("fishPreset", fishSettings.prevPreset)
+			end
+			if fishSettings.prevDelay then
+				setSliderProgrammatic("fishCastDelay", fishSettings.prevDelay)
+			end
+			if fishSettings.prevAutoEquip ~= nil then
+				setToggleProgrammatic("fishAutoEquip", fishSettings.prevAutoEquip == true)
+			end
+		end
+	end
+
+	local function resetRodApollo()
+		local resetRE = apolloNet("RE/FishingRod/Reset")
+		if resetRE then
+			pcall(function()
+				resetRE:FireServer()
+			end)
+		end
+	end
+
+	local function stopFishingApollo()
+		if fish.running then
+			stopAutoFish("Apollo automation")
+		end
+		resetRodApollo()
+	end
+
+	local function startFishingApollo()
+		saveFishSettings()
+		setDropdownProgrammatic("fishPreset", "Blatant (risky)")
+		setSliderProgrammatic("fishCastDelay", 0.3)
+		if not cfg.fishAutoEquip then
+			setToggleProgrammatic("fishAutoEquip", true)
+		end
+		if not fish.running then
+			startAutoFish()
+		end
+	end
+
+	local function goTo(standPos, lookPos)
+		local char = apolloChar()
+		if not char then
+			return false
+		end
+		local look = lookPos or POOL_CENTER
+		local lookAt = Vector3.new(look.X, standPos.Y, look.Z)
+		pcall(function()
+			char:PivotTo(CFrame.lookAt(standPos, lookAt))
+		end)
+		task.wait(0.25)
+		local cam = Workspace.CurrentCamera
+		if cam then
+			pcall(function()
+				cam.CFrame = CFrame.lookAt(standPos + Vector3.new(0, 3, 0), Vector3.new(look.X, look.Y, look.Z))
+			end)
+		end
+		return true
+	end
+
+	local function apolloSleep(sec)
+		local t = os.clock() + (sec or 0.2)
+		while running and apollo.running and os.clock() < t do
+			task.wait(0.05)
+		end
+		return running and apollo.running
+	end
+
+	local function setApolloStatus(status, detail, tone)
+		local changed = apollo.status ~= status or apollo.detail ~= (detail or "")
+		apollo.status = status
+		apollo.detail = detail or ""
+		apollo.tone = tone or "normal"
+		if changed then
+			alog(status, detail or "")
+		end
+	end
+
+	local function solveInstruments()
+		local d = apolloProgressData()
+		if d.InstrumentPuzzleCompleted == true then
+			return true, "already solved"
+		end
+		local rf = apolloNet("RF/Apollo/Instrument")
+		if not rf then
+			return false, "instrument remote missing"
+		end
+		for attempt = 1, 2 do
+			if not (running and apollo.running) then
+				return false, "Stopped"
+			end
+			
+			pcall(function() rf:InvokeServer(2) end)
+			task.wait(0.5)
+			pcall(function() rf:InvokeServer(2) end)
+			task.wait(0.7)
+			local allOk = true
+			for _, id in ipairs(INSTRUMENT_ORDER) do
+				if not (running and apollo.running) then
+					return false, "Stopped"
+				end
+				local ok, res = pcall(function()
+					return rf:InvokeServer(id)
+				end)
+				alog("instrument", id, ok and tostring(res) or ("ERR " .. tostring(res)))
+				if not ok or (res ~= "correct" and res ~= "complete") then
+					allOk = false
+					break
+				end
+				task.wait(0.75)
+			end
+			task.wait(0.6)
+			d = apolloProgressData()
+			if d.InstrumentPuzzleCompleted == true then
+				return true, "solved"
+			end
+			alog("instrument attempt", attempt, "failed", allOk and "no flag" or "wrong response")
+			task.wait(1.0)
+		end
+		return false, "instrument order was rejected"
+	end
+
+	local function alignMirrors()
+		local rf = apolloNet("RF/Apollo/Mirror")
+		if not rf then
+			return false, "mirror remote missing"
+		end
+		local cs = CollectionService
+		local mirrors = cs:GetTagged("ApolloMirror")
+		local waitStart = os.clock()
+		while #mirrors == 0 and running and apollo.running and os.clock() - waitStart < 6 do
+			task.wait(0.3)
+			mirrors = cs:GetTagged("ApolloMirror")
+		end
+		if #mirrors == 0 then
+			return false, "mirrors not found"
+		end
+		local allDone = false
+		for pass = 1, 2 do
+			if not (running and apollo.running) then
+				return false, "Stopped"
+			end
+			local results = {}
+			for _, m in ipairs(mirrors) do
+				local id = m:GetAttribute("MirrorId")
+				if id ~= nil then
+					local ok, res = pcall(function()
+						return rf:InvokeServer(id, true)
+					end)
+					local s = ok and tostring(res) or ("ERR " .. tostring(res))
+					results[#results + 1] = tostring(id) .. ":" .. s
+					if s:find("all_aligned") or s:find("already_aligned") then
+						allDone = true
+					end
+					task.wait(0.12)
+				end
+			end
+			alog("mirrors pass", pass, table.concat(results, " "))
+			if allDone then
+				break
+			end
+			task.wait(0.3)
+		end
+		return allDone, allDone and "all aligned" or "not all aligned"
+	end
+
+	local function getTablets()
+		local list = {}
+		for _, m in ipairs(CollectionService:GetTagged("ApolloSolarTablet")) do
+			local okp, pos = pcall(function()
+				return m:GetPivot().Position
+			end)
+			list[#list + 1] = {
+				model = m,
+				id = m:GetAttribute("TabletId"),
+				pos = okp and pos or POOL_CENTER,
+			}
+		end
+		table.sort(list, function(a, b)
+			return (tonumber(a.id) or 0) < (tonumber(b.id) or 0)
+		end)
+		return list
+	end
+
+	local function tabletState(model)
+		local ok, st = pcall(function()
+			return tonumber(model:GetAttribute("State")) or 0
+		end)
+		return ok and st or 0
+	end
+
+	local function getDisplayPrompt(displayName)
+		local world = Workspace:FindFirstChild("world")
+		local inter = world and world:FindFirstChild("interactables")
+		local disp = inter and inter:FindFirstChild(displayName)
+		if disp then
+			local prompt = disp:FindFirstChildWhichIsA("ProximityPrompt", true)
+			if prompt then
+				return prompt, disp
+			end
+		end
+		return nil, nil
+	end
+
+	local function confirmPurchaseApollo(timeout)
+		local pg = LocalPlayer:FindFirstChild("PlayerGui")
+		if not pg then
+			return false
+		end
+		local t = os.clock() + (timeout or 3.0)
+		while running and apollo.running and os.clock() < t do
+			local over = pg:FindFirstChild("over")
+			local pui = over and over:FindFirstChild("prompt")
+			if pui then
+				local confirm = pui:FindFirstChild("confirm")
+				if confirm then
+					pcall(function()
+						firesignal(confirm.Activated)
+					end)
+					return true
+				end
+			end
+			task.wait(0.1)
+		end
+		return false
+	end
+
+	local function tryBuySunshot()
+		if not cfg.apolloAutoBuy or ownsSunshot() then
+			return false
+		end
+		local prompt, disp = getDisplayPrompt("Apollo's Sunshot")
+		if not prompt then
+			return false
+		end
+		local pct, caught, total = apolloBestiaryPercent()
+		if pct < 100 then
+			alog("sunshot is spawned but bestiary is", caught .. "/" .. total)
+			return false
+		end
+		local c = apolloCoins()
+		if not c or c < SUNSHOT_PRICE then
+			alog("sunshot is spawned but coins are", tostring(c))
+			return false
+		end
+		setApolloStatus("Apollo's Sunshot", "Buying the rod (17,500,000 C$)")
+		local okp, piv = pcall(function()
+			return disp:GetPivot().Position
+		end)
+		local pos = okp and piv or Vector3.new(-8840, -2900, 501)
+		goTo(pos + Vector3.new(0, 3, 3), pos)
+		apolloSleep(0.9)
+		pcall(fireproximityprompt, prompt)
+		confirmPurchaseApollo(3.5)
+		apolloSleep(1.0)
+		if ownsSunshot() then
+			alog("Apollo's Sunshot bought")
+			return true
+		end
+		return false
+	end
+
+	refreshApolloProgress = function()
+		if not running then
+			return
+		end
+		task.spawn(function()
+			local d = apolloProgressData()
+			local tablets = getTablets()
+			local active = 0
+			for _, t in ipairs(tablets) do
+				if tabletState(t.model) >= 2 then
+					active += 1
+				end
+			end
+			local pct, caught, total = apolloBestiaryPercent()
+			apollo.progressText = string.format(
+				"Instruments: %s  |  Tablets: %d/%d  |  Seal: %s  |  Sunshot: %s  |  Bestiary: %d%% (%d/%d)",
+				d.InstrumentPuzzleCompleted and "done" or "pending",
+				active,
+				#tablets,
+				sealBroken() and "broken" or "locked",
+				ownsSunshot() and "owned" or "no",
+				pct,
+				caught,
+				total
+			)
+		end)
+	end
+
+	local function finishApollo(status, detail, tone)
+		apollo.running = false
+		cfg.apolloAutoEnabled = false
+		setToggleProgrammatic("apolloAutoEnabled", false)
+		if fish.running then
+			stopAutoFish("Apollo automation")
+		end
+		resetRodApollo()
+		restoreFishSettingsApollo()
+		apollo.status = status
+		apollo.detail = detail or ""
+		apollo.tone = tone or "normal"
+		alog("FINISH", status, detail or "")
+		hudSetMessage(status, detail, tone, 5)
+		notify("Apollo", status .. ((detail and detail ~= "") and (" - " .. detail) or ""), tone == "good" and "sun" or "triangle-alert", 5, false)
+	end
+
+	local function apolloLoop()
+		if sealBroken() then
+			finishApollo("Already complete", "Apollo's Divine Seal is already broken", "good")
+			return
+		end
+		setApolloStatus("Apollo's Song of Light", "Heading to the second floor")
+		goTo(CENTER_STAND, POOL_CENTER)
+		apolloSleep(1.4)
+		if not (running and apollo.running) then
+			return
+		end
+		
+		local d = apolloProgressData()
+		if d.InstrumentPuzzleCompleted ~= true then
+			setApolloStatus("Instruments", "Playing the five instruments in order")
+			local ok, err = solveInstruments()
+			if not (running and apollo.running) then
+				return
+			end
+			if not ok then
+				finishApollo("Stopped", "Instrument puzzle: " .. tostring(err), "bad")
+				return
+			end
+		end
+		
+		setApolloStatus("Mirrors", "Aligning the five mirrors at the seal")
+		local okM, errM = alignMirrors()
+		if not (running and apollo.running) then
+			return
+		end
+		if not okM then
+			finishApollo("Stopped", "Mirrors: " .. tostring(errM or "could not align"), "bad")
+			return
+		end
+		refreshApolloProgress()
+		
+		while running and apollo.running do
+			if sealBroken() then
+				stopFishingApollo()
+				finishApollo("Apollo floor complete!", "The Divine Seal is broken - Poseidon's layer is open", "good")
+				return
+			end
+			local huntActive, huntPos, huntName = findHeliosHunt()
+			local solar = solarChorusActive()
+			if huntActive then
+				setApolloStatus("Helios Sunray hunt", "Fishing for the Helios Sunray" .. (huntName and (" - " .. tostring(huntName)) or ""))
+				local stand, look = CENTER_STAND, POOL_CENTER
+				if huntPos then
+					local dir = POOL_CENTER - huntPos
+					dir = Vector3.new(dir.X, 0, dir.Z)
+					if dir.Magnitude < 1 then
+						dir = Vector3.new(0, 0, 1)
+					end
+					stand = huntPos + Vector3.new(0, 3.5, 0) + dir.Unit * 8
+					look = huntPos
+				end
+				goTo(stand, look)
+				apolloSleep(0.6)
+				resetRodApollo()
+				apolloSleep(0.5)
+				startFishingApollo()
+				local t0 = os.clock()
+				while running and apollo.running and not sealBroken() do
+					if not findHeliosHunt() then
+						break
+					end
+					if os.clock() - t0 > 180 then
+						break
+					end
+					task.wait(0.5)
+				end
+				stopFishingApollo()
+				apolloSleep(0.4)
+				tryBuySunshot()
+				if sealBroken() then
+					finishApollo("Apollo floor complete!", "Survived the Apollo boss fight - Poseidon's layer is open", "good")
+					return
+				end
+			elseif solar then
+				local tablets = getTablets()
+				local doneCount = 0
+				for _, t in ipairs(tablets) do
+					if tabletState(t.model) >= 2 then
+						doneCount += 1
+					end
+				end
+				setApolloStatus("Solar Chorus", string.format("Activating Solar Tablets %d/%d", doneCount, #tablets))
+				if doneCount < #tablets then
+					for _, t in ipairs(tablets) do
+						if not (running and apollo.running) then
+							return
+						end
+						if tabletState(t.model) < 2 then
+							if not solarChorusActive() or findHeliosHunt() then
+								break
+							end
+							setApolloStatus("Solar Chorus", string.format("Tablet %s - fishing next to it", tostring(t.id)))
+							goTo(t.pos + Vector3.new(0, 2.5, 0), POOL_CENTER)
+							apolloSleep(0.5)
+							resetRodApollo()
+							apolloSleep(0.45)
+							local before = fishStats.caught
+							startFishingApollo()
+							local t0 = os.clock()
+							while running and apollo.running and os.clock() - t0 < 20 do
+								if tabletState(t.model) >= 2 then
+									break
+								end
+								if not solarChorusActive() or findHeliosHunt() then
+									break
+								end
+								task.wait(0.35)
+							end
+							stopFishingApollo()
+							apolloSleep(0.35)
+							alog("tablet", tostring(t.id), tabletState(t.model) >= 2 and "activated" or "not activated", "catches+" .. tostring(fishStats.caught - before))
+						end
+					end
+				else
+					setApolloStatus("Solar Chorus", "All tablets active - fishing for the Helios Sunray hunt")
+					goTo(CENTER_STAND, POOL_CENTER)
+					apolloSleep(0.5)
+					resetRodApollo()
+					apolloSleep(0.45)
+					startFishingApollo()
+					local t0 = os.clock()
+					while running and apollo.running and os.clock() - t0 < 40 do
+						if findHeliosHunt() or not solarChorusActive() or sealBroken() then
+							break
+						end
+						task.wait(0.5)
+					end
+					stopFishingApollo()
+					apolloSleep(0.35)
+				end
+				tryBuySunshot()
+			else
+				setApolloStatus("Waiting for Solar Chorus", "Waiting for the Solar Chorus event or a Helios Sunray hunt")
+				local t0 = os.clock()
+				while running and apollo.running and os.clock() - t0 < 2 do
+					if solarChorusActive() or findHeliosHunt() or sealBroken() then
+						break
+					end
+					task.wait(0.4)
+				end
+				tryBuySunshot()
+			end
+		end
+	end
+
+	startApolloAuto = function()
+		if not running or apollo.running then
+			return
+		end
+		if moneyFarm.running and stopMoneyFarm then
+			stopMoneyFarm("Stopped for Apollo automation", true)
+		end
+		if heaven.running and stopHeavenAuto then
+			stopHeavenAuto(true)
+		end
+		if fish.running then
+			stopAutoFish("Restarting for Apollo automation")
+		end
+		apollo.running = true
+		cfg.apolloAutoEnabled = true
+		setToggleProgrammatic("apolloAutoEnabled", true)
+		setApolloStatus("Starting...", "Apollo's Song of Light (2nd floor)")
+		task.spawn(apolloLoop)
+		notify("Apollo", "Automation started - watch the on-screen status.", "sun", 4, false)
+	end
+
+	stopApolloAuto = function(reason, silent)
+		local was = apollo.running
+		apollo.running = false
+		cfg.apolloAutoEnabled = false
+		setToggleProgrammatic("apolloAutoEnabled", false)
+		if was then
+			if fish.running then
+				stopAutoFish("Apollo automation stopped")
+			end
+			resetRodApollo()
+			restoreFishSettingsApollo()
+			apollo.status = "Stopped"
+			apollo.detail = reason or "Apollo automation is off"
+			apollo.tone = "normal"
+			if not silent then
+				notify("Apollo", "Automation stopped.", "circle-pause", 3, false)
+			end
+		end
+	end
+
+	
+	task.spawn(function()
+		while running do
+			local ok, err = pcall(function()
+				if apolloStatusPara then
+					local line = tostring(apollo.status or "Idle")
+					if apollo.detail and apollo.detail ~= "" then
+						line ..= "  -  " .. apollo.detail
+					end
+					if apollo.progressText and apollo.progressText ~= "" then
+						line ..= "\n" .. apollo.progressText
+					end
+					apolloStatusPara:SetDesc(line)
+				end
+			end)
+			if not ok then
+				
+			end
+			task.wait(0.4)
+		end
+	end)
+end
+
+
+
+
+
+do
+	
+	task.spawn(function()
+		while running do
+			local now = os.clock()
+			if now >= pdataCache.nextTry then
+				pdataCache.nextTry = now + 1.0
+				if not pdataCache.mod then
+					local ok, mod = pcall(function()
+						return require(ReplicatedStorage.client.modules.legacyLocalPlayerData)
+					end)
+					if ok and type(mod) == "table" and type(mod.fetch) == "function" then
+						pdataCache.mod = mod
+					end
+				end
+				if pdataCache.mod then
+					local ok, data = pcall(function()
+						return pdataCache.mod.fetch()
+					end)
+					if ok and data then
+						local stats = data:FindFirstChild("Stats")
+						pdataCache.discovered = stats and stats:FindFirstChild("tracker_locationsdiscovered") or nil
+						pdataCache.aq = data:FindFirstChild("AtlantisQuest")
+						pdataCache.ready = true
+					end
+				end
+			end
+			task.wait(0.25)
+		end
+	end)
+
+	local function getDiscoveredFolder()
+		return pdataCache.discovered
+	end
+
+	local function getZonesPlayerFolder()
+		local zones = Workspace:FindFirstChild("zones")
+		return zones and zones:FindFirstChild("player")
+	end
+
+	local function resolveZone(character, pos)
+		if character then
+			local zoneVal = character:FindFirstChild("zone")
+			if zoneVal and zoneVal:IsA("ObjectValue") and zoneVal.Value then
+				return zoneVal.Value
+			end
+		end
+		local folder = getZonesPlayerFolder()
+		if not folder or not pos then
+			return nil
+		end
+		local best, bestPri = nil, nil
+		for _, z in ipairs(folder:GetChildren()) do
+			if z:IsA("BasePart") then
+				local ok, cp = pcall(function()
+					return z:GetClosestPointOnSurface(pos)
+				end)
+				if ok and cp and (cp - pos).Magnitude <= 0.6 then
+					local priVal = z:FindFirstChild("priority")
+					local pri = priVal and tonumber(priVal.Value) or 0
+					if not best or pri > bestPri then
+						best, bestPri = z, pri
+					end
+				end
+			end
+		end
+		return best
+	end
+
+	local function zoneDetails(zoneInst)
+		if not zoneInst then
+			return { name = "Ocean", discoverKey = nil, locked = false }
+		end
+		local nameVal = zoneInst:FindFirstChild("zonename")
+		local name = nameVal and tostring(nameVal.Value) or zoneInst.Name
+		if name == "" or name == "???" then
+			name = zoneInst.Name
+		end
+		local discVal = zoneInst:FindFirstChild("discover")
+		local key = discVal and tostring(discVal.Value) or nil
+		if key == "" then
+			key = nil
+		end
+		local locked = false
+		if cfg.tpCheckUnlock and key then
+			local tld = getDiscoveredFolder()
+			if tld then
+				locked = tld:FindFirstChild(key .. "Discovered") == nil
+			end
+		end
+		return { name = name, discoverKey = key, locked = locked, instance = zoneInst }
+	end
+
+	local function setTpStatus(main, detail)
+		if tpStatusPara then
+			tpStatusPara:SetDesc(detail and (main .. " - " .. detail) or main)
+		end
+	end
+
+	local function playerZoneInfo(player)
+		local char = player.Character
+		local hrp = char and char:FindFirstChild("HumanoidRootPart")
+		local hum = char and char:FindFirstChildOfClass("Humanoid")
+		if not (char and hrp and hrp:IsA("BasePart") and hum and hum.Health > 0) then
+			return nil, "not spawned", char, nil
+		end
+		local zoneInst = resolveZone(char, hrp.Position)
+		return zoneDetails(zoneInst), nil, char, hrp
+	end
+
+	local function rebuildPlayerButtons(entries)
+		for _, el in ipairs(tpState.buttons) do
+			pcall(function()
+				if type(el.Destroy) == "function" then
+					el:Destroy()
+				end
+			end)
+		end
+		tpState.buttons = {}
+		if not tpSection then
+			return
+		end
+		for _, e in ipairs(entries) do
+			local plr = e.player
+			local title = plr.DisplayName ~= plr.Name and (plr.Name .. " (" .. plr.DisplayName .. ")") or plr.Name
+			local desc = string.format("Zone: %s  ·  %s", e.zoneName, formatDistance(e.dist))
+			if e.locked then
+				desc ..= "  ·  LOCKED (antizone)"
+			end
+			local okBtn, btn = pcall(function()
+				return tpSection:Button({
+					Title = title,
+					Desc = desc,
+					Icon = e.locked and "triangle-alert" or "move",
+					IconColor = e.locked and Color3.fromHex("#f87171") or nil,
+					Callback = function()
+						teleportToPlayer(plr)
+					end,
+				})
+			end)
+			if okBtn and btn then
+				tpState.buttons[#tpState.buttons + 1] = btn
+			end
+		end
+	end
+
+	refreshPlayerList = function(force)
+		if not running then
+			return
+		end
+		local entries = {}
+		local char = LocalPlayer.Character
+		local myHrp = char and char:FindFirstChild("HumanoidRootPart")
+		local myPos = myHrp and myHrp.Position or (Workspace.CurrentCamera and Workspace.CurrentCamera.CFrame.Position)
+		for _, plr in ipairs(Players:GetPlayers()) do
+			if plr ~= LocalPlayer then
+				local info, why, tChar, hrp = playerZoneInfo(plr)
+				local dist = math.huge
+				if info and myPos and hrp then
+					dist = (hrp.Position - myPos).Magnitude
+				end
+				entries[#entries + 1] = {
+					player = plr,
+					zoneName = info and info.name or ("unknown - " .. tostring(why)),
+					locked = info and info.locked or false,
+					dist = dist,
+					ready = info ~= nil,
+				}
+			end
+		end
+		table.sort(entries, function(a, b)
+			if a.ready ~= b.ready then
+				return a.ready
+			end
+			return a.dist < b.dist
+		end)
+		local keyParts = {}
+		for _, e in ipairs(entries) do
+			keyParts[#keyParts + 1] = string.format("%d:%s:%s", e.player.UserId, e.zoneName, e.locked and "1" or "0")
+		end
+		local key = table.concat(keyParts, "|")
+		if force or key ~= tpState.key then
+			tpState.key = key
+			rebuildPlayerButtons(entries)
+		end
+		local lockedCount = 0
+		for _, e in ipairs(entries) do
+			if e.locked then
+				lockedCount += 1
+			end
+		end
+		local nearestText = "-"
+		if #entries > 0 then
+			nearestText = string.format("%s (%s, %s)", entries[1].player.Name, formatDistance(entries[1].dist), entries[1].zoneName)
+		end
+		tpState.count = #entries
+		tpState.lockedCount = lockedCount
+		if tpPlayersPara then
+			if #entries == 0 then
+				tpPlayersPara:SetDesc("No other players in the server right now.")
+			else
+				tpPlayersPara:SetDesc(string.format("%d player%s  ·  nearest: %s  ·  %d locked", #entries, #entries == 1 and "" or "s", nearestText, lockedCount))
+			end
+		end
+		return entries
+	end
+
+	teleportToPlayer = function(player)
+		if not running or not player or player == LocalPlayer or tpState.busy then
+			return
+		end
+		local info, why, tChar, tHrp = playerZoneInfo(player)
+		if not info or not tHrp then
+			setTpStatus("Target not ready", player.Name .. " is " .. tostring(why) .. " right now.")
+			hudSetMessage("Target not ready", player.Name .. " is not spawned", "warn", 3)
+			notify("Teleport failed", player.Name .. " is not spawned right now.", "triangle-alert", 4, false)
+			return
+		end
+		if info.locked then
+			local zoneName = info.name
+			setTpStatus("antizone", "You don't have the " .. zoneName .. " zone unlocked yet.")
+			hudSetMessage("antizone", "You don't have the " .. zoneName .. " zone unlocked yet", "bad", 4.5)
+			notify("antizone", "You don't have the " .. zoneName .. " zone unlocked yet. Teleport blocked.", "triangle-alert", 5, false)
+			return
+		end
+		local char = LocalPlayer.Character
+		local hum = char and char:FindFirstChildOfClass("Humanoid")
+		local myHrp = char and char:FindFirstChild("HumanoidRootPart")
+		if not (char and hum and hum.Health > 0 and myHrp) then
+			setTpStatus("No character", "Wait for your character to respawn.")
+			return
+		end
+		tpState.busy = true
+		local ok, err = pcall(function()
+			local hrpNow = (tChar.Parent and tChar:FindFirstChild("HumanoidRootPart")) or tHrp
+			local dest = hrpNow.CFrame * CFrame.new(0, 0, 4)
+			char:PivotTo(dest)
+		end)
+		tpState.busy = false
+		if not ok then
+			setTpStatus("Teleport failed", tostring(err))
+			notify("Teleport failed", tostring(err), "triangle-alert", 4, false)
+			return
+		end
+		local msg = "next to " .. player.Name .. " in " .. info.name
+		setTpStatus("Teleported", msg)
+		hudSetMessage("Teleported", msg, "good", 3.5)
+		notify("Teleport", "Teleported to " .. player.Name .. " (" .. info.name .. ")", "move", 3, false)
+	end
+end
+
+
+
+
+
+do
+	local function getAtlantisQuest()
+		return pdataCache.aq
+	end
+
+	local function readFlag(aq, name)
+		if not aq then
+			return nil
+		end
+		local c = aq:FindFirstChild(name)
+		if c and c:IsA("ValueBase") then
+			return c.Value == true
+		end
+		return nil
+	end
+
+	local function getFsActives()
+		local world = Workspace:FindFirstChild("world")
+		local map = world and world:FindFirstChild("map")
+		local fs = map and map:FindFirstChild("Forsaken Shores")
+		local actives = fs and fs:FindFirstChild("Actives")
+		if not actives and map then
+			for _, c in ipairs(map:GetChildren()) do
+				local a = c:FindFirstChild("Actives")
+				if a and a:FindFirstChild("Levers") then
+					actives = a
+					break
+				end
+			end
+		end
+		return actives
+	end
+
+	local function leverPrompt(lever)
+		local p = lever:FindFirstChild("ProximityPrompt")
+		if p and p:IsA("ProximityPrompt") then
+			return p
+		end
+		for _, d in ipairs(lever:GetDescendants()) do
+			if d:IsA("ProximityPrompt") then
+				return d
+			end
+		end
+		return nil
+	end
+
+	local function leverCenter(lever)
+		local sum, n = Vector3.new(0, 0, 0), 0
+		for _, d in ipairs(lever:GetDescendants()) do
+			if d:IsA("BasePart") then
+				sum += d.Position
+				n += 1
+			end
+		end
+		if n == 0 then
+			return nil
+		end
+		return sum / n
+	end
+
+	refreshLeverTargets = function(force)
+		local now = os.clock()
+		if not force and now < (leverEspState.refreshAt or 0) then
+			return leverEspState.list, leverEspState.actives
+		end
+		leverEspState.refreshAt = now + 1.5
+		local actives = getFsActives()
+		local leversFolder = actives and actives:FindFirstChild("Levers")
+		local aq = getAtlantisQuest()
+		local list = {}
+		local completed, total = 0, 0
+		if leversFolder then
+			for _, c in ipairs(leversFolder:GetChildren()) do
+				if c:IsA("Model") or c:IsA("Folder") or c:IsA("BasePart") then
+					local prompt = nil
+					if not c:IsA("BasePart") then
+						prompt = leverPrompt(c)
+					end
+					local center = c:IsA("BasePart") and c.Position or leverCenter(c)
+					if center and (prompt or c:IsA("BasePart")) then
+						total += 1
+						local idx = tonumber(c.Name) or total
+						local doneFlag = readFlag(aq, "Lever " .. tostring(idx))
+						local activatedAttr = c:GetAttribute("Activated") == true
+						local done = doneFlag == true or (doneFlag == nil and activatedAttr)
+						if done then
+							completed += 1
+						end
+						list[#list + 1] = {
+							model = c,
+							prompt = prompt,
+							center = center,
+							index = idx,
+							name = c.Name,
+							done = done,
+						}
+					end
+				end
+			end
+		end
+		table.sort(list, function(a, b)
+			if a.index ~= b.index then
+				return a.index < b.index
+			end
+			return tostring(a.model.Name) < tostring(b.model.Name)
+		end)
+		leverEspState.list = list
+		leverEspState.actives = actives
+		leverState.completed = completed
+		leverState.total = total
+		return list, actives
+	end
+
+	local function findTntModel(actives)
+		local function firstPrompt(model)
+			local p = model:FindFirstChild("ProximityPrompt")
+			if p and p:IsA("ProximityPrompt") then
+				return p
+			end
+			for _, x in ipairs(model:GetDescendants()) do
+				if x:IsA("ProximityPrompt") then
+					return x
+				end
+			end
+			return nil
+		end
+		if actives then
+			for _, d in ipairs(actives:GetDescendants()) do
+				if d:IsA("Model") and d.Name == "TNT" then
+					local p = firstPrompt(d)
+					if p then
+						return d, p
+					end
+				end
+			end
+			local fs = actives.Parent
+			if fs then
+				for _, d in ipairs(fs:GetDescendants()) do
+					if d:IsA("Model") and d.Name == "TNT" then
+						local p = firstPrompt(d)
+						if p and (tostring(p.ActionText):lower():find("grab") or tostring(p.ObjectText):lower():find("tnt")) then
+							return d, p
+						end
+					end
+				end
+			end
+		end
+		return nil, nil
+	end
+
+	local function pivotNear(char, pos, up, side)
+		local offsets = {
+			Vector3.new(0, up, side),
+			Vector3.new(0, up, -side),
+			Vector3.new(side, up, 0),
+			Vector3.new(-side, up, 0),
+			Vector3.new(side * 0.8, up, side * 0.8),
+		}
+		for _, off in ipairs(offsets) do
+			if not (running and leverState.running) or not char.Parent then
+				return false
+			end
+			local okP = pcall(function()
+				char:PivotTo(CFrame.new(pos + off))
+			end)
+			if okP then
+				task.wait(0.3)
+				local hrpNow = char:FindFirstChild("HumanoidRootPart")
+				if hrpNow and (hrpNow.Position - pos).Magnitude <= 11 then
+					return true
+				end
+			end
+		end
+		return false
+	end
+
+	local function setLeverStatus(status, detail, tone)
+		leverState.status = status
+		leverState.detail = detail or ""
+		leverState.tone = tone or "normal"
+	end
+
+	local function restoreSavedCF()
+		if leverState.moved and leverState.savedCF then
+			local char = LocalPlayer.Character
+			if char and char.Parent then
+				pcall(function()
+					char:PivotTo(leverState.savedCF)
+				end)
+			end
+		end
+		leverState.moved = false
+	end
+
+	local function finishLeverAuto(status, detail, tone)
+		leverState.running = false
+		cfg.leverAutoEnabled = false
+		setToggleProgrammatic("leverAutoEnabled", false)
+		setLeverStatus(status, detail, tone)
+		hudSetMessage(status, detail, tone == "bad" and "warn" or tone, 4.5)
+		notify("Forsaken Shores", status .. " - " .. detail, tone == "good" and "zap" or "triangle-alert", 5, false)
+		refreshLeverTargets(true)
+	end
+
+	local function leverLoop()
+		local char = LocalPlayer.Character
+		local hum = char and char:FindFirstChildOfClass("Humanoid")
+		local hrp = char and char:FindFirstChild("HumanoidRootPart")
+		if not (char and hum and hum.Health > 0 and hrp) then
+			finishLeverAuto("No character", "Wait for your character to respawn", "warn")
+			return
+		end
+		local list, actives = refreshLeverTargets(true)
+		if not actives or not actives:FindFirstChild("Levers") then
+			finishLeverAuto("Forsaken Shores not found", "The lever room is not loaded right now", "warn")
+			return
+		end
+		local aq = getAtlantisQuest()
+		local total = #list
+		local missing = {}
+		for _, lv in ipairs(list) do
+			if not lv.done then
+				missing[#missing + 1] = lv
+			end
+		end
+		leverState.total = total
+		leverState.completed = total - #missing
+		local tnt, tntPrompt = findTntModel(actives)
+		local grabbed = readFlag(aq, "TNT Grabbed") == true
+		if #missing == 0 then
+			if grabbed or (not tnt and not actives:FindFirstChild("DoorPart")) then
+				finishLeverAuto("Already complete", "All levers are pulled and the TNT is collected", "good")
+				return
+			end
+		end
+		leverState.savedCF = hrp.CFrame
+		leverState.moved = false
+		setLeverStatus("Pulling levers", string.format("%d/%d done", leverState.completed, total))
+		for _, lv in ipairs(missing) do
+			if not (running and leverState.running) then
+				break
+			end
+			if lv.prompt and lv.model.Parent then
+				aq = getAtlantisQuest()
+				local already = readFlag(aq, "Lever " .. tostring(lv.index)) == true
+				if already then
+					lv.done = true
+					leverState.completed = math.min(total, leverState.completed + 1)
+				else
+					setLeverStatus("Pulling lever " .. tostring(lv.index), string.format("%d/%d done", leverState.completed, total))
+					local reached = pivotNear(char, lv.center, 4.5, 5.5)
+					if reached then
+						leverState.moved = true
+						task.wait(0.2)
+						pcall(fireproximityprompt, lv.prompt)
+						local firedAt = os.clock()
+						local changed = false
+						while running and leverState.running and os.clock() - firedAt < 1.8 do
+							aq = getAtlantisQuest()
+							if readFlag(aq, "Lever " .. tostring(lv.index)) == true or lv.model:GetAttribute("Activated") == true then
+								changed = true
+								break
+							end
+							if not actives:FindFirstChild("DoorPart") then
+								changed = true
+								break
+							end
+							task.wait(0.08)
+						end
+						if not changed and running and leverState.running and lv.prompt.Parent then
+							pcall(fireproximityprompt, lv.prompt)
+							task.wait(0.5)
+							aq = getAtlantisQuest()
+							changed = readFlag(aq, "Lever " .. tostring(lv.index)) == true or lv.model:GetAttribute("Activated") == true
+						end
+						if changed then
+							lv.done = true
+							leverState.completed = math.min(total, leverState.completed + 1)
+							log("Lever " .. tostring(lv.index) .. " pulled")
+						else
+							log("Lever " .. tostring(lv.index) .. " did not confirm")
+						end
+					end
+				end
+			end
+			task.wait(0.25)
+		end
+		if running and leverState.running then
+			setLeverStatus("Checking vault", "Waiting for the TNT")
+			actives = getFsActives() or actives
+			local waitStart = os.clock()
+			while running and leverState.running and os.clock() - waitStart < 3.0 do
+				actives = getFsActives() or actives
+				tnt, tntPrompt = findTntModel(actives)
+				if tnt or (actives and not actives:FindFirstChild("DoorPart")) then
+					break
+				end
+				task.wait(0.15)
+			end
+			aq = getAtlantisQuest()
+			grabbed = readFlag(aq, "TNT Grabbed") == true
+			if not tnt then
+				task.wait(0.6)
+				tnt, tntPrompt = findTntModel(actives)
+			end
+			if tnt and tntPrompt and not grabbed then
+				setLeverStatus("Grabbing TNT", "Opening the vault reward")
+				local tntPos = tnt:GetPivot().Position
+				if pivotNear(char, tntPos, 4.0, 5.0) then
+					leverState.moved = true
+					task.wait(0.2)
+					pcall(fireproximityprompt, tntPrompt)
+					local firedAt = os.clock()
+					while running and leverState.running and os.clock() - firedAt < 2.0 do
+						aq = getAtlantisQuest()
+						if readFlag(aq, "TNT Grabbed") == true or not tnt:FindFirstChild("ProximityPrompt") then
+							grabbed = true
+							break
+						end
+						task.wait(0.08)
+					end
+					if not grabbed and tntPrompt.Parent then
+						pcall(fireproximityprompt, tntPrompt)
+						task.wait(0.4)
+						aq = getAtlantisQuest()
+						grabbed = readFlag(aq, "TNT Grabbed") == true
+					end
+				end
+			end
+		end
+		restoreSavedCF()
+		if not leverState.running then
+			return
+		end
+		refreshLeverTargets(true)
+		local doneCount = leverState.completed
+		local totalCount = leverState.total
+		if doneCount >= totalCount and grabbed then
+			finishLeverAuto("TNT collected", "All levers pulled and the TNT is in your inventory", "good")
+		elseif doneCount >= totalCount then
+			finishLeverAuto("Levers complete", "All levers pulled - TNT was not grabbed, try again near the vault", "warn")
+		else
+			finishLeverAuto("Levers incomplete", string.format("%d/%d levers pulled", doneCount, totalCount), "warn")
+		end
+	end
+
+	startLeverAuto = function()
+		if not running or leverState.running then
+			return
+		end
+		if type(fireproximityprompt) ~= "function" then
+			notify("Lever automation unavailable", "This executor cannot trigger proximity prompts.", "triangle-alert", 5, false)
+			cfg.leverAutoEnabled = false
+			setToggleProgrammatic("leverAutoEnabled", false)
+			return
+		end
+		local _, actives = refreshLeverTargets(true)
+		if not actives or not actives:FindFirstChild("Levers") then
+			notify("Forsaken Shores not found", "The lever room is not loaded right now.", "triangle-alert", 4, false)
+			cfg.leverAutoEnabled = false
+			setToggleProgrammatic("leverAutoEnabled", false)
+			return
+		end
+		leverState.running = true
+		cfg.leverAutoEnabled = true
+		setToggleProgrammatic("leverAutoEnabled", true)
+		leverState.moved = false
+		leverState.savedCF = nil
+		setLeverStatus("Starting...", "Checking levers")
+		task.spawn(leverLoop)
+	end
+
+	stopLeverAuto = function()
+		local was = leverState.running
+		leverState.running = false
+		cfg.leverAutoEnabled = false
+		setToggleProgrammatic("leverAutoEnabled", false)
+		if was then
+			restoreSavedCF()
+			setLeverStatus("Stopped", "Lever automation is off")
+			notify("Lever automation stopped", "No more levers will be pulled.", "circle-pause", 3, false)
+		end
+	end
+
+	task.spawn(function()
+		local warned = false
+		while running do
+			local ok, err = pcall(function()
+				refreshLeverTargets(false)
+				if leverStatusPara then
+					local text = string.format("%s  |  Levers %d/%d", tostring(leverState.status), leverState.completed or 0, leverState.total or 0)
+					if leverState.detail and leverState.detail ~= "" then
+						text ..= "  -  " .. leverState.detail
+					end
+					leverStatusPara:SetDesc(text)
+				end
+			end)
+			if not ok and not warned then
+				warned = true
+				log("[levers] status error:", err)
+			end
+			task.wait(0.4)
+		end
+	end)
+end
+
+
+
+
+
+do
+	local COLORS_ORDER = { "Blue", "Green", "Yellow", "Red" }
+	local BUTTON_NAMES = { "MoosewoodButton", "RoslitButton", "ForsakenButton", "SnowcapButton", "AncientIslesButton" }
+	local BUTTON_COORDS = {
+		MoosewoodButton = Vector3.new(400, 137, 265),
+		RoslitButton = Vector3.new(-1715, 150, 732),
+		ForsakenButton = Vector3.new(-2566, 182, 1353),
+		SnowcapButton = Vector3.new(2930, 282, 2594),
+		AncientIslesButton = Vector3.new(5507, 149, -315),
+	}
+	local RED_PRICE = 250000
+	local ROD_PRICE = 800000
+
+	local netFolder = nil
+	local function getNet(name)
+		if not netFolder then
+			local pk = ReplicatedStorage:FindFirstChild("packages")
+			netFolder = pk and pk:FindFirstChild("Net")
+		end
+		return netFolder and netFolder:FindFirstChild(name) or nil
+	end
+
+	local dcMod = nil
+	local dcTried = false
+	local dcNextTry = 0
+	local function getDataController()
+		if dcMod then
+			return dcMod
+		end
+		local now = os.clock()
+		if dcTried and now < dcNextTry then
+			return nil
+		end
+		dcTried = true
+		dcNextTry = now + 3
+		local ok, mod = pcall(function()
+			return require(ReplicatedStorage.client.legacyControllers.DataController)
+		end)
+		if ok and type(mod) == "table" then
+			dcMod = mod
+		end
+		return dcMod
+	end
+
+	local function countItem(name)
+		local dc = getDataController()
+		if dc and type(dc.CountItem) == "function" then
+			local ok, n = pcall(function()
+				return dc.CountItem(name, nil, 10)
+			end)
+			if ok and type(n) == "number" then
+				return n
+			end
+		end
+		return 0
+	end
+
+	local function getLocalData()
+		local ok, lpd = pcall(function()
+			return require(ReplicatedStorage.client.modules.legacyLocalPlayerData)
+		end)
+		if ok and type(lpd) == "table" and type(lpd.fetch) == "function" then
+			local ok2, data = pcall(function()
+				return lpd.fetch()
+			end)
+			if ok2 then
+				return data
+			end
+		end
+		return nil
+	end
+
+	local function getCoins()
+		local data = getLocalData()
+		if data then
+			local ok, stats = pcall(function()
+				return data:FindFirstChild("Stats")
+			end)
+			if ok and stats then
+				local c = stats:FindFirstChild("coins")
+				if c and c:IsA("ValueBase") then
+					return tonumber(c.Value)
+				end
+			end
+		end
+		return nil
+	end
+
+	local function readPuzzleFinished()
+		local data = getLocalData()
+		if data then
+			local ok, cache = pcall(function()
+				return data:FindFirstChild("Cache")
+			end)
+			local flag = ok and cache and cache:FindFirstChild("NorthFinalPuzzleFinished")
+			if flag and flag:IsA("ValueBase") then
+				return flag.Value == true
+			end
+		end
+		return false
+	end
+
+	local function hasTool(toolName)
+		local char = LocalPlayer.Character
+		if char then
+			for _, c in ipairs(char:GetChildren()) do
+				if c:IsA("Tool") and c.Name == toolName then
+					return true, c
+				end
+			end
+		end
+		local bp = LocalPlayer:FindFirstChild("Backpack")
+		if bp then
+			for _, c in ipairs(bp:GetChildren()) do
+				if c:IsA("Tool") and c.Name == toolName then
+					return true, c
+				end
+			end
+		end
+		return false, nil
+	end
+
+	local sharedHelperMod = nil
+	local sharedHelperTried = false
+
+	local function getSharedDataHelper()
+		if sharedHelperMod then
+			return sharedHelperMod
+		end
+		if sharedHelperTried then
+			return nil
+		end
+		sharedHelperTried = true
+		local ok, mod = pcall(function()
+			return require(ReplicatedStorage.shared.modules.SharedDataHelper)
+		end)
+		if ok and type(mod) == "table" then
+			sharedHelperMod = mod
+		end
+		return sharedHelperMod
+	end
+
+	
+	
+	local function ownsRodInData(rodName)
+		local sdh = getSharedDataHelper()
+		if sdh and type(sdh.indexNewFormat) == "function" then
+			local ok, res = pcall(function()
+				return sdh.indexNewFormat(LocalPlayer, { "Rods", rodName })
+			end)
+			if ok and res ~= nil and res ~= false then
+				return true
+			end
+		end
+		local okL, lpd = pcall(function()
+			return require(ReplicatedStorage.client.modules.legacyLocalPlayerData)
+		end)
+		if okL and type(lpd) == "table" then
+			local data = lpd.data
+			local newFormat = type(data) == "table" and data.NewFormat
+			local rods = type(newFormat) == "table" and newFormat.Rods
+			if type(rods) == "table" and rods[rodName] ~= nil and rods[rodName] ~= false then
+				return true
+			end
+		end
+		return false
+	end
+
+	local function ownsHeavenRod()
+		if hasTool("Heaven's Rod") then
+			return true
+		end
+		return ownsRodInData("Heaven's Rod")
+	end
+
+	local function getChar()
+		local char = LocalPlayer.Character
+		if not char then
+			return nil
+		end
+		local hum = char:FindFirstChildOfClass("Humanoid")
+		local hrp = char:FindFirstChild("HumanoidRootPart")
+		if not hum or hum.Health <= 0 or not hrp then
+			return nil
+		end
+		return char, hum, hrp
+	end
+
+	local function teleportTo(pos, offset)
+		local char = getChar()
+		if not char then
+			return false
+		end
+		local ok = pcall(function()
+			char:PivotTo(CFrame.new(pos + (offset or Vector3.new(0, 3, 0))))
+		end)
+		return ok
+	end
+
+	local function sleep(sec)
+		local t = os.clock() + (sec or 0.2)
+		while running and heaven.running and os.clock() < t do
+			task.wait(0.05)
+		end
+		return running and heaven.running
+	end
+
+	local function setHeavenStatus(status, detail, tone)
+		local changed = heaven.status ~= status or heaven.detail ~= (detail or "")
+		heaven.status = status
+		heaven.detail = detail or ""
+		heaven.tone = tone or "normal"
+		if changed then
+			log("[heaven]", status, detail and detail ~= "" and ("- " .. detail) or "")
+		end
+	end
+
+	local function getVim()
+		local ok, vim = pcall(function()
+			return game:GetService("VirtualInputManager")
+		end)
+		if ok and vim then
+			return vim
+		end
+		return nil
+	end
+
+	local function clickAt(ax, ay)
+		local vim = getVim()
+		if not vim then
+			return false
+		end
+		pcall(function()
+			vim:SendMouseMoveEvent(ax, ay, game)
+			task.wait(0.04)
+			vim:SendMouseButtonEvent(ax, ay, 0, true, game, 1)
+			task.wait(0.08)
+			vim:SendMouseButtonEvent(ax, ay, 0, false, game, 1)
+		end)
+		return true
+	end
+
+	local function pressE()
+		local vim = getVim()
+		if not vim then
+			return
+		end
+		pcall(function()
+			vim:SendKeyEvent(true, Enum.KeyCode.E, false, game)
+			task.wait(0.06)
+			vim:SendKeyEvent(false, Enum.KeyCode.E, false, game)
+		end)
+	end
+
+	
+	local function holdE(seconds)
+		local vim = getVim()
+		if not vim then
+			return
+		end
+		pcall(function()
+			vim:SendKeyEvent(true, Enum.KeyCode.E, false, game)
+		end)
+		local t = os.clock() + (seconds or 1.5)
+		while os.clock() < t do
+			task.wait(0.05)
+		end
+		pcall(function()
+			vim:SendKeyEvent(false, Enum.KeyCode.E, false, game)
+		end)
+	end
+
+	
+	
+	
+
+	local ercMod = nil
+	local ercTried = false
+	local ercNextTry = 0
+
+	local function getResourceController()
+		if ercMod then
+			return ercMod
+		end
+		local now = os.clock()
+		if ercTried and now < ercNextTry then
+			return nil
+		end
+		ercTried = true
+		ercNextTry = now + 3
+		local ok, mod = pcall(function()
+			return require(ReplicatedStorage.client.legacyControllers.EnvironmentResourceController)
+		end)
+		if ok and type(mod) == "table" then
+			ercMod = mod
+		end
+		return ercMod
+	end
+
+	
+	local function getOxygen()
+		local mod = getResourceController()
+		if mod and type(mod.GetResource) == "function" then
+			local ok, res = pcall(function()
+				return mod:GetResource("OxygenPeaks")
+			end)
+			if ok and type(res) == "table" then
+				return tonumber(res.Value), tonumber(res.Max) or 100
+			end
+		end
+		return nil, nil
+	end
+
+	local function findNearestStation(pos)
+		local world = Workspace:FindFirstChild("world")
+		local inter = world and world:FindFirstChild("interactables")
+		if not inter then
+			return nil
+		end
+		local best, bestD = nil, math.huge
+		for _, c in ipairs(inter:GetChildren()) do
+			if c.Name == "Refill Station" then
+				local ok, p = pcall(function()
+					return c:GetPivot().Position
+				end)
+				if ok and p then
+					local d = (p - pos).Magnitude
+					if d < bestD then
+						bestD = d
+						best = c
+					end
+				end
+			end
+		end
+		return best
+	end
+
+	local function refillOxygen()
+		local _, _, hrp = getChar()
+		local basePos = hrp and hrp.Position or Vector3.new(0, 0, 0)
+		local station = findNearestStation(basePos)
+		if not station then
+			return false
+		end
+		local okP, sp = pcall(function()
+			return station:GetPivot().Position
+		end)
+		if not okP or not sp then
+			return false
+		end
+		local prompt = station:FindFirstChildWhichIsA("ProximityPrompt", true)
+		if not prompt then
+			return false
+		end
+		teleportTo(sp, Vector3.new(0, 3, 3))
+		task.wait(0.9)
+		pcall(fireproximityprompt, prompt)
+		task.wait(1.0)
+		local ox = getOxygen()
+		if ox and ox < 80 then
+			pressE()
+			task.wait(0.8)
+			pcall(fireproximityprompt, prompt)
+			task.wait(0.8)
+		end
+		ox = getOxygen()
+		return ox ~= nil and ox >= 60
+	end
+
+	
+	local function ensureOxygen(threshold)
+		threshold = threshold or 35
+		local ox = getOxygen()
+		if ox == nil then
+			return true
+		end
+		if ox >= threshold then
+			return true
+		end
+		setHeavenStatus("Refilling oxygen", string.format("Oxygen %.0f%% - visiting a Refill Station", ox))
+		refillOxygen()
+		local ox2 = getOxygen()
+		return ox2 == nil or ox2 >= threshold
+	end
+
+	
+	
+	local function leaveSafeOxygen()
+		local _, _, hrp = getChar()
+		if not hrp or hrp.Position.Y < 0 then
+			return
+		end
+		local ox = getOxygen()
+		if ox == nil or ox >= 65 then
+			return
+		end
+		ensureOxygen(65)
+	end
+
+	local function confirmPurchase(timeout)
+		local pg = LocalPlayer:FindFirstChild("PlayerGui")
+		if not pg then
+			return false
+		end
+		local t = os.clock() + (timeout or 2.5)
+		while running and heaven.running and os.clock() < t do
+			local over = pg:FindFirstChild("over")
+			local promptUi = over and over:FindFirstChild("prompt")
+			if promptUi then
+				local confirm = promptUi:FindFirstChild("confirm")
+				if confirm then
+					local ok = pcall(function()
+						firesignal(confirm.Activated)
+					end)
+					if not ok then
+						local okPos, ap = pcall(function()
+							return confirm.AbsolutePosition
+						end)
+						if okPos and ap then
+							local sz = confirm.AbsoluteSize
+							clickAt(ap.X + sz.X / 2, ap.Y + sz.Y / 2)
+						end
+					end
+					return true
+				end
+			end
+			task.wait(0.1)
+		end
+		return false
+	end
+
+	local function buyWithPrompt(prompt, timeout)
+		if not prompt or not prompt.Parent then
+			return false
+		end
+		local ok = pcall(fireproximityprompt, prompt)
+		if not ok then
+			return false
+		end
+		return confirmPurchase(timeout)
+	end
+
+	local function getNorthMap()
+		local world = Workspace:FindFirstChild("world")
+		local map = world and world:FindFirstChild("map")
+		return map and map:FindFirstChild("Northern Summit")
+	end
+
+	local function findItemSpawn(itemName)
+		local north = getNorthMap()
+		if not north then
+			return nil, nil
+		end
+		for _, d in ipairs(north:GetDescendants()) do
+			if d:IsA("Model") and d:GetAttribute("ItemName") == itemName then
+				local root = d:FindFirstChild("Root")
+				local prompt = root and root:FindFirstChild("Prompt")
+				if prompt and prompt:IsA("ProximityPrompt") then
+					return d, prompt
+				end
+			end
+		end
+		return nil, nil
+	end
+
+	local function getShardState()
+		local rf = getNet("RF/NorthFinalPuzzleService/RequestState")
+		if not rf then
+			return nil
+		end
+		local ok, state = pcall(function()
+			return rf:InvokeServer()
+		end)
+		if ok and type(state) == "table" then
+			local out = {}
+			for k, v in pairs(state) do
+				out[tostring(k)] = v == true
+			end
+			return out
+		end
+		return nil
+	end
+
+	local function getButtonState(name)
+		local rf = getNet("RF/PuzzleButtonService/RequestState")
+		if not rf then
+			return nil
+		end
+		local ok, res = pcall(function()
+			return rf:InvokeServer(name)
+		end)
+		if ok then
+			return res == true
+		end
+		return nil
+	end
+
+	local function getButtonParts(name)
+		local north = getNorthMap()
+		local puzzles = north and north:FindFirstChild("Puzzles")
+		local hard = puzzles and puzzles:FindFirstChild("HardPuzzle")
+		local buttons = hard and hard:FindFirstChild("Buttons")
+		local btn = buttons and buttons:FindFirstChild(name)
+		if not btn then
+			return nil, nil, nil
+		end
+		local button = btn:FindFirstChild("Button")
+		local prompt = button and button:FindFirstChild("Prompt")
+		if prompt and prompt:IsA("ProximityPrompt") then
+			return btn, prompt, button
+		end
+		return btn, nil, button
+	end
+
+	
+	
+	
+
+	local function ensurePickaxe()
+		local owned = hasTool("Pickaxe")
+		if owned then
+			return true
+		end
+		
+		teleportTo(Vector3.new(19783, 418, 5395))
+		sleep(0.8)
+		local world, inter, disp, prompt
+		local waitStart = os.clock()
+		while running and heaven.running and os.clock() - waitStart < 7 do
+			world = Workspace:FindFirstChild("world")
+			inter = world and world:FindFirstChild("interactables")
+			disp = inter and inter:FindFirstChild("Pickaxe")
+			prompt = disp and disp:FindFirstChildWhichIsA("ProximityPrompt", true)
+			if prompt then
+				break
+			end
+			sleep(0.3)
+		end
+		if not (running and heaven.running) then
+			return false, "Stopped"
+		end
+		if not prompt then
+			return false, "Pickaxe shop not found"
+		end
+		local pos = Vector3.new(19783, 415, 5392)
+		if disp then
+			local okP, piv = pcall(function()
+				return disp:GetPivot().Position
+			end)
+			if okP and piv then
+				pos = piv
+			end
+		end
+		setHeavenStatus("Blue Crystal", "Buying a Pickaxe (5,000 C$)")
+		teleportTo(pos, Vector3.new(0, 3, 4))
+		sleep(1.0)
+		if not buyWithPrompt(prompt) then
+			return false, "Pickaxe purchase failed"
+		end
+		sleep(0.8)
+		local tEnd = os.clock() + 4
+		while running and heaven.running and os.clock() < tEnd do
+			if hasTool("Pickaxe") then
+				return true
+			end
+			sleep(0.25)
+		end
+		if hasTool("Pickaxe") then
+			return true
+		end
+		return false, "Pickaxe missing after purchase"
+	end
+
+	local function acquireBlue()
+		setHeavenStatus("Blue Crystal", "Checking the frozen cave")
+		ensureOxygen(35)
+		local okP, errP = ensurePickaxe()
+		if not okP then
+			return false, errP or "Pickaxe missing"
+		end
+		
+		teleportTo(Vector3.new(20125, 213, 5450))
+		sleep(0.8)
+		local north, ice, ore, hitbox
+		local waitStart = os.clock()
+		while running and heaven.running and os.clock() - waitStart < 8 do
+			north = getNorthMap()
+			ice = north and north:FindFirstChild("Ice")
+			ore = ice and ice:FindFirstChild("Blue Energy Crystal")
+			hitbox = nil
+			if ore then
+				for _, d in ipairs(ore:GetDescendants()) do
+					local isHit = false
+					for _, tag in ipairs(CollectionService:GetTags(d)) do
+						if tag == "OreHitBox" then
+							isHit = true
+							break
+						end
+					end
+					if isHit then
+						hitbox = d
+						break
+					end
+				end
+			end
+			if ore and hitbox then
+				break
+			end
+			sleep(0.3)
+		end
+		local spawnModel, spawnPrompt = findItemSpawn("Blue Energy Crystal")
+		if ore and hitbox then
+			local char, hum = getChar()
+			if not char then
+				return false, "No character"
+			end
+			teleportTo(hitbox.Position, Vector3.new(0, 2, 3))
+			sleep(0.8)
+			local _, pick = hasTool("Pickaxe")
+			if pick and hum then
+				pcall(function()
+					hum:EquipTool(pick)
+				end)
+			end
+			sleep(0.6)
+			setHeavenStatus("Blue Crystal", "Mining the ice with the Pickaxe")
+			local cam = Workspace.CurrentCamera
+			for tick = 1, 70 do
+				if not (running and heaven.running) then
+					return false, "Stopped"
+				end
+				if tick % 8 == 0 then
+					local ox = getOxygen()
+					if ox and ox < 35 then
+						refillOxygen()
+						if hitbox and hitbox.Parent then
+							teleportTo(hitbox.Position, Vector3.new(0, 2, 3))
+							sleep(0.6)
+							local _, pick2 = hasTool("Pickaxe")
+							if pick2 and hum then
+								pcall(function()
+									hum:EquipTool(pick2)
+								end)
+							end
+							sleep(0.5)
+						end
+						setHeavenStatus("Blue Crystal", "Mining the ice with the Pickaxe")
+					end
+				end
+				north = getNorthMap()
+				ice = north and north:FindFirstChild("Ice")
+				ore = ice and ice:FindFirstChild("Blue Energy Crystal")
+				if not ore or not ore.Parent then
+					break
+				end
+				if spawnPrompt == nil then
+					spawnModel, spawnPrompt = findItemSpawn("Blue Energy Crystal")
+				end
+				if spawnPrompt and spawnPrompt.Enabled then
+					break
+				end
+				if not hitbox or not hitbox.Parent then
+					for _, d in ipairs(ore:GetDescendants()) do
+						for _, tag in ipairs(CollectionService:GetTags(d)) do
+							if tag == "OreHitBox" then
+								hitbox = d
+								break
+							end
+						end
+						if hitbox and hitbox.Parent then
+							break
+						end
+					end
+				end
+				if hitbox and cam then
+					pcall(function()
+						cam.CFrame = CFrame.lookAt(cam.CFrame.Position, hitbox.Position)
+					end)
+				end
+				local vp = cam and cam.ViewportSize or Vector2.new(1280, 720)
+				clickAt(vp.X * 0.5, vp.Y * 0.5)
+				sleep(0.3)
+			end
+			setHeavenStatus("Blue Crystal", "Collecting the crystal")
+			spawnModel, spawnPrompt = findItemSpawn("Blue Energy Crystal")
+			if spawnPrompt and spawnModel then
+				local root = spawnModel:FindFirstChild("Root")
+				local pos = hitbox and hitbox.Position or Vector3.new(20125, 211, 5449)
+				if root and root:IsA("BasePart") then
+					pos = root.Position
+				end
+				teleportTo(pos, Vector3.new(0, 3, 2))
+				sleep(0.6)
+				pcall(fireproximityprompt, spawnPrompt)
+				sleep(0.9)
+			end
+			if countItem("Blue Energy Crystal") < 1 then
+				local rf = getNet("RF/ItemSpawnCollect")
+				if not spawnModel then
+					spawnModel = findItemSpawn("Blue Energy Crystal")
+				end
+				if rf and spawnModel then
+					pcall(function()
+						rf:InvokeServer(spawnModel.Name)
+					end)
+					sleep(0.8)
+				end
+			end
+		elseif spawnPrompt then
+			local root = spawnModel:FindFirstChild("Root")
+			local pos = root and root:IsA("BasePart") and root.Position or Vector3.new(20125, 211, 5449)
+			teleportTo(pos, Vector3.new(0, 3, 2))
+			sleep(0.6)
+			pcall(fireproximityprompt, spawnPrompt)
+			sleep(0.8)
+		end
+		if countItem("Blue Energy Crystal") >= 1 then
+			return true
+		end
+		return false, "Blue crystal not collected (mine the ice first)"
+	end
+
+	local function findGreenNpc()
+		local world = Workspace:FindFirstChild("world")
+		local npcs = world and world:FindFirstChild("npcs")
+		if not npcs then
+			return nil
+		end
+		for _, c in ipairs(npcs:GetChildren()) do
+			if c:GetAttribute("Nav/Tag") == "Green Energy Crystal Guy" then
+				return c
+			end
+		end
+		for _, c in ipairs(npcs:GetChildren()) do
+			if c.Name == "???" then
+				local ok, pv = pcall(function()
+					return c:GetPivot().Position
+				end)
+				if ok and pv and (pv - Vector3.new(19870, 452, 5555)).Magnitude < 40 then
+					return c
+				end
+			end
+		end
+		return nil
+	end
+
+	local function dialogTextFor(npc)
+		local head = npc:FindFirstChild("Head")
+		local dl = head and head:FindFirstChild("dialogline")
+		local title = dl and dl:FindFirstChild("title")
+		return title and tostring(title.Text) or ""
+	end
+
+	local function dialogOptions()
+		local pg = LocalPlayer:FindFirstChild("PlayerGui")
+		local opts = pg and pg:FindFirstChild("options")
+		if not opts or not opts.Parent then
+			return {}
+		end
+		local sz = opts:FindFirstChild("safezone")
+		if not sz then
+			return {}
+		end
+		local out = {}
+		for _, c in ipairs(sz:GetChildren()) do
+			if c.Name:match("^%d+option$") and c.Visible then
+				local textLbl = c:FindFirstChild("text")
+				local btn = c:FindFirstChild("button")
+				if btn then
+					out[#out + 1] = { name = c.Name, text = textLbl and tostring(textLbl.Text) or "", btn = btn }
+				end
+			end
+		end
+		return out
+	end
+
+	local function runDialog(npc, deadline)
+		local closed = 0
+		while running and heaven.running and os.clock() < deadline do
+			local list = dialogOptions()
+			local text = dialogTextFor(npc)
+			if #list > 0 then
+				local pick = nil
+				for _, o in ipairs(list) do
+					local t = o.text:lower()
+					if t:find("crystal") or t:find("take") or t:find("yes") or t:find("sure") or t:find("thank") or t:find("right") or t:find("freez") or t:find("please") or t:find("great") then
+						pick = o
+						break
+					end
+				end
+				if not pick then
+					for _, o in ipairs(list) do
+						local t = o.text:lower()
+						if not (t:find("no") or t:find("leave") or t:find("goodbye") or t == '["..."]' or t:find("bye")) then
+							pick = o
+							break
+						end
+					end
+				end
+				pick = pick or list[1]
+				pcall(function()
+					firesignal(pick.btn.MouseButton1Click)
+				end)
+				closed = 0
+				sleep(0.7)
+			elseif text ~= "" then
+				pressE()
+				closed = 0
+				sleep(0.4)
+			else
+				local char = LocalPlayer.Character
+				local dlink = char and char:FindFirstChild("dialoglink")
+				if not dlink then
+					closed += 1
+					if closed >= 2 then
+						break
+					end
+				end
+				sleep(0.4)
+			end
+		end
+	end
+
+	local function acquireGreen()
+		setHeavenStatus("Green Crystal", "Talking to the stranger in the cavern")
+		
+		teleportTo(Vector3.new(19870, 451, 5554))
+		sleep(0.8)
+		local npc
+		local waitStart = os.clock()
+		while running and heaven.running and os.clock() - waitStart < 8 do
+			npc = findGreenNpc()
+			if npc then
+				break
+			end
+			sleep(0.3)
+		end
+		if not (running and heaven.running) then
+			return false, "Stopped"
+		end
+		if not npc then
+			return false, "Green crystal NPC not found"
+		end
+		local ok, pv = pcall(function()
+			return npc:GetPivot().Position
+		end)
+		if not ok or not pv then
+			return false, "NPC position unknown"
+		end
+		teleportTo(pv, Vector3.new(0, 3, 4))
+		sleep(0.9)
+		local pg = LocalPlayer:FindFirstChild("PlayerGui")
+		local char = LocalPlayer.Character
+		local function isOpen()
+			return (pg and pg:FindFirstChild("options")) or (char and char:FindFirstChild("dialoglink"))
+		end
+		if not isOpen() then
+			pressE()
+			sleep(1.2)
+		end
+		if not isOpen() then
+			local prompt = npc:FindFirstChild("dialogprompt")
+			if prompt and prompt:IsA("ProximityPrompt") then
+				pcall(fireproximityprompt, prompt)
+				sleep(0.8)
+			end
+			if not isOpen() then
+				pressE()
+				sleep(1.0)
+			end
+		end
+		runDialog(npc, os.clock() + 45)
+		sleep(0.5)
+		if countItem("Green Energy Crystal") >= 1 then
+			return true
+		end
+		return false, "Green crystal not received (dialogue unfinished)"
+	end
+
+	local YELLOW_SPAWN_POS = Vector3.new(19500, 337, 5549)
+	local AVALANCHE_TOTEM_PRICE = 150000
+
+	local function findTotemTool()
+		local bp = LocalPlayer:FindFirstChild("Backpack")
+		if bp then
+			local t = bp:FindFirstChild("Avalanche Totem")
+			if t and t:IsA("Tool") then
+				return t
+			end
+		end
+		local char = LocalPlayer.Character
+		local t = char and char:FindFirstChild("Avalanche Totem")
+		if t and t:IsA("Tool") then
+			return t
+		end
+		return nil
+	end
+
+	local function buyAvalancheTotem()
+		setHeavenStatus("Yellow Crystal", "Buying an Avalanche Totem (150,000 C$)")
+		teleportTo(Vector3.new(19708, 467, 6060))
+		sleep(1.0)
+		local prompt, disp
+		local waitStart = os.clock()
+		while running and heaven.running and os.clock() - waitStart < 7 do
+			local world = Workspace:FindFirstChild("world")
+			local inter = world and world:FindFirstChild("interactables")
+			disp = inter and inter:FindFirstChild("Avalanche Totem")
+			prompt = disp and disp:FindFirstChildWhichIsA("ProximityPrompt", true)
+			if prompt then
+				break
+			end
+			sleep(0.3)
+		end
+		if not prompt then
+			return false
+		end
+		local pos = Vector3.new(19708, 465, 6057)
+		if disp then
+			local okP, piv = pcall(function()
+				return disp:GetPivot().Position
+			end)
+			if okP and piv then
+				pos = piv
+			end
+		end
+		teleportTo(pos, Vector3.new(0, 3, 4))
+		sleep(0.9)
+		buyWithPrompt(prompt, 3.0)
+		sleep(0.8)
+		return findTotemTool() ~= nil
+	end
+
+	local function useAvalancheTotem()
+		local totem = findTotemTool()
+		if not totem then
+			return false
+		end
+		local _, hum = getChar()
+		if not hum then
+			return false
+		end
+		pcall(function()
+			hum:EquipTool(totem)
+		end)
+		sleep(0.8)
+		local cam = Workspace.CurrentCamera
+		local vp = cam and cam.ViewportSize or Vector2.new(1280, 720)
+		clickAt(vp.X / 2, vp.Y / 2)
+		local waitStart = os.clock()
+		while running and heaven.running and os.clock() - waitStart < 5 do
+			if Workspace:GetAttribute("Avalanche") then
+				return true
+			end
+			task.wait(0.25)
+		end
+		return Workspace:GetAttribute("Avalanche") == true
+	end
+
+	local function acquireYellow()
+		setHeavenStatus("Yellow Crystal", "Heading to the crystal ledge")
+		teleportTo(YELLOW_SPAWN_POS)
+		sleep(0.8)
+		local spawnModel, spawnPrompt
+		local waitStart = os.clock()
+		while running and heaven.running and os.clock() - waitStart < 10 do
+			spawnModel, spawnPrompt = findItemSpawn("Yellow Energy Crystal")
+			if spawnModel then
+				break
+			end
+			sleep(0.3)
+		end
+		if not spawnModel then
+			return false, "Yellow crystal spawn not found"
+		end
+		if not Workspace:GetAttribute("Avalanche") then
+			if not findTotemTool() and cfg.heavenAutoBuy then
+				local coins = getCoins()
+				if coins == nil or coins >= AVALANCHE_TOTEM_PRICE then
+					buyAvalancheTotem()
+				end
+			end
+			if findTotemTool() then
+				setHeavenStatus("Yellow Crystal", "Using an Avalanche Totem")
+				useAvalancheTotem()
+			end
+		end
+		if not Workspace:GetAttribute("Avalanche") then
+			setHeavenStatus("Yellow Crystal", "Waiting for an Avalanche")
+			local started = os.clock()
+			while running and heaven.running and not Workspace:GetAttribute("Avalanche") and os.clock() - started < 180 do
+				task.wait(0.5)
+			end
+		end
+		if not (running and heaven.running) then
+			return false, "Stopped"
+		end
+		if not Workspace:GetAttribute("Avalanche") then
+			return false, "No Avalanche started (not enough C$ for an Avalanche Totem?)"
+		end
+		setHeavenStatus("Yellow Crystal", "Avalanche! Collecting the crystal")
+		
+		spawnModel, spawnPrompt = findItemSpawn("Yellow Energy Crystal")
+		if not spawnModel then
+			return false, "Yellow crystal spawn missing during the Avalanche"
+		end
+		local root = spawnModel:FindFirstChild("Root")
+		local pos = root and root:IsA("BasePart") and root.Position or Vector3.new(19500, 333, 5549)
+		teleportTo(pos, Vector3.new(0, 3, 2))
+		local t0 = os.clock()
+		while running and heaven.running and os.clock() - t0 < 6 do
+			if spawnPrompt and spawnPrompt.Enabled then
+				break
+			end
+			task.wait(0.2)
+		end
+		if spawnPrompt and spawnPrompt.Enabled then
+			pcall(fireproximityprompt, spawnPrompt)
+		end
+		sleep(0.8)
+		if countItem("Yellow Energy Crystal") < 1 then
+			local rf = getNet("RF/ItemSpawnCollect")
+			if rf and spawnModel then
+				pcall(function()
+					rf:InvokeServer(spawnModel.Name)
+				end)
+				sleep(0.8)
+			end
+		end
+		if countItem("Yellow Energy Crystal") >= 1 then
+			return true
+		end
+		return false, "Yellow crystal not collected (Avalanche ended?)"
+	end
+
+	local BUTTON_OFFSETS = {
+		Vector3.new(0, 1.6, 2.0),
+		Vector3.new(2.0, 1.6, 0),
+		Vector3.new(-2.0, 1.6, 0),
+		Vector3.new(0, 1.6, -2.0),
+		Vector3.new(1.6, 1.6, 1.6),
+		Vector3.new(-1.6, 1.6, 1.6),
+		Vector3.new(1.6, 1.6, -1.6),
+		Vector3.new(-1.6, 1.6, -1.6),
+	}
+
+	local function arriveAtButton(name)
+		
+		
+		
+		local pos = BUTTON_COORDS[name] or Vector3.new(0, 0, 0)
+		local _, _, button0 = getButtonParts(name)
+		if button0 and button0:IsA("BasePart") then
+			pos = button0.Position
+		end
+		teleportTo(pos, Vector3.new(0, 3, 3))
+		sleep(0.6)
+		local waitStart = os.clock()
+		local stepped = false
+		while running and heaven.running and os.clock() - waitStart < 8 do
+			local _, prompt, button = getButtonParts(name)
+			if button and button:IsA("BasePart") then
+				local hrp = LocalPlayer.Character and LocalPlayer.Character:FindFirstChild("HumanoidRootPart")
+				local d = hrp and (hrp.Position - button.Position).Magnitude or 999
+				if d > 3.2 and not stepped then
+					stepped = true
+					for _, off in ipairs(BUTTON_OFFSETS) do
+						if not (running and heaven.running) then
+							return nil, nil
+						end
+						teleportTo(button.Position, off)
+						sleep(0.75)
+						hrp = LocalPlayer.Character and LocalPlayer.Character:FindFirstChild("HumanoidRootPart")
+						if hrp and (hrp.Position - button.Position).Magnitude <= 3.2 then
+							break
+						end
+					end
+				end
+				if prompt and prompt.Parent and prompt.Enabled then
+					hrp = LocalPlayer.Character and LocalPlayer.Character:FindFirstChild("HumanoidRootPart")
+					d = hrp and (hrp.Position - button.Position).Magnitude or 999
+					if d <= 3.4 then
+						return prompt, button
+					end
+				end
+			end
+			sleep(0.25)
+		end
+		local _, prompt2, button2 = getButtonParts(name)
+		return prompt2, button2
+	end
+
+	local function acquireRed()
+		for _, name in ipairs(BUTTON_NAMES) do
+			if not (running and heaven.running) then
+				return false, "Stopped"
+			end
+			if getButtonState(name) ~= true then
+				setHeavenStatus("Red Crystal", "Pressing the " .. name:gsub("Button$", "") .. " button")
+				local prompt, button = arriveAtButton(name)
+				if not prompt then
+					return false, "The " .. name .. " did not appear (streaming?)"
+				end
+				local pressed = false
+				for attempt = 1, 4 do
+					if not (running and heaven.running) then
+						return false, "Stopped"
+					end
+					if getButtonState(name) == true then
+						pressed = true
+						break
+					end
+					local _, p2, b2 = getButtonParts(name)
+					if p2 and p2.Parent then
+						prompt = p2
+					end
+					if b2 and b2:IsA("BasePart") then
+						button = b2
+					end
+					
+					if button and button:IsA("BasePart") then
+						local hrp = LocalPlayer.Character and LocalPlayer.Character:FindFirstChild("HumanoidRootPart")
+						if hrp and (hrp.Position - button.Position).Magnitude > 3.3 then
+							for _, off in ipairs(BUTTON_OFFSETS) do
+								teleportTo(button.Position, off)
+								sleep(0.7)
+								hrp = LocalPlayer.Character and LocalPlayer.Character:FindFirstChild("HumanoidRootPart")
+								if hrp and (hrp.Position - button.Position).Magnitude <= 3.2 then
+									break
+								end
+							end
+						end
+					end
+					if prompt and prompt.Parent then
+						pcall(fireproximityprompt, prompt)
+					end
+					sleep(0.7)
+					if getButtonState(name) == true then
+						pressed = true
+						break
+					end
+					
+					local vim = getVim()
+					if vim then
+						pcall(function()
+							vim:SendKeyEvent(true, Enum.KeyCode.E, false, game)
+						end)
+						sleep(1.4)
+						pcall(function()
+							vim:SendKeyEvent(false, Enum.KeyCode.E, false, game)
+						end)
+						sleep(0.7)
+					end
+					if getButtonState(name) == true then
+						pressed = true
+						break
+					end
+					sleep(0.3)
+				end
+				if not pressed then
+					return false, "Could not press the " .. name
+				end
+				sleep(0.3)
+			end
+		end
+		if not cfg.heavenAutoBuy then
+			return false, "Red crystal needs buying (auto-buy is off)"
+		end
+		ensureOxygen(35)
+		local coins = getCoins()
+		if coins and coins < RED_PRICE then
+			return false, string.format("Need %d C$ for the Red crystal (you have %d)", RED_PRICE, math.floor(coins))
+		end
+		
+		
+		
+		setHeavenStatus("Red Crystal", "Talking to Hiker #12 at the summit (250,000 C$)")
+		teleportTo(Vector3.new(19922, 1143, 5354))
+		sleep(1.2)
+		local world = Workspace:FindFirstChild("world")
+		local npcs = world and world:FindFirstChild("npcs")
+		local hiker
+		if npcs then
+			for _, c in ipairs(npcs:GetChildren()) do
+				if c.Name == "Hiker #12" then
+					local okp, pv = pcall(function()
+						return c:GetPivot().Position
+					end)
+					if okp and pv and (pv - Vector3.new(19922, 1138, 5357)).Magnitude < 35 then
+						hiker = c
+						break
+					end
+				end
+			end
+		end
+		if not hiker then
+			return false, "Hiker #12 not found at the summit"
+		end
+		local okH, hpv = pcall(function()
+			return hiker:GetPivot().Position
+		end)
+		if not okH or not hpv then
+			return false, "Hiker #12 position unknown"
+		end
+		teleportTo(hpv, Vector3.new(0, 3, 3.5))
+		sleep(1.0)
+		local pg = LocalPlayer:FindFirstChild("PlayerGui")
+		local char = LocalPlayer.Character
+		local function isDialogOpen()
+			return (pg and pg:FindFirstChild("options")) or (char and char:FindFirstChild("dialoglink"))
+		end
+		if not isDialogOpen() then
+			pressE()
+			sleep(1.2)
+		end
+		if not isDialogOpen() then
+			local dp = hiker:FindFirstChild("dialogprompt")
+			if dp and dp:IsA("ProximityPrompt") then
+				pcall(fireproximityprompt, dp)
+				sleep(0.8)
+			end
+			if not isDialogOpen() then
+				pressE()
+				sleep(1.0)
+			end
+		end
+		if isDialogOpen() then
+			local deadline = os.clock() + 40
+			local closed = 0
+			while running and heaven.running and os.clock() < deadline do
+				if countItem("Red Energy Crystal") >= 1 then
+					break
+				end
+				local list = dialogOptions()
+				local text = dialogTextFor(hiker)
+				if #list > 0 then
+					local pick = nil
+					local closePick = nil
+					local cont = nil
+					for _, o in ipairs(list) do
+						local t = o.text:lower()
+						if (t:find("pay") or t:find("buy") or t:find("purchase") or t:find("250")) and not t:find("steal") and not t:find("run") and not t:find("take") then
+							pick = o
+							break
+						end
+						if t:find("goodbye") or t:find("bye") or t:find("talked enough") or t:find("close") then
+							closePick = o
+						end
+						if o.text == '["..."]' or o.text == "..." then
+							cont = o
+						end
+					end
+					if pick then
+						pcall(function()
+							firesignal(pick.btn.MouseButton1Click)
+						end)
+						sleep(0.8)
+					elseif closePick then
+						pcall(function()
+							firesignal(closePick.btn.MouseButton1Click)
+						end)
+						sleep(0.6)
+					elseif cont then
+						pcall(function()
+							firesignal(cont.btn.MouseButton1Click)
+						end)
+						sleep(0.6)
+					else
+						break
+					end
+					closed = 0
+				elseif text ~= "" then
+					pressE()
+					sleep(0.4)
+					closed = 0
+				else
+					local dlink = LocalPlayer.Character and LocalPlayer.Character:FindFirstChild("dialoglink")
+					if not dlink then
+						closed += 1
+						if closed >= 3 then
+							break
+						end
+					end
+					sleep(0.45)
+				end
+			end
+		end
+		
+		do
+			local list = dialogOptions()
+			for _, o in ipairs(list) do
+				local t = o.text:lower()
+				if o.text == '["..."]' or o.text == "..." or t:find("say goodbye") or t:find("talked enough") then
+					pcall(function()
+						firesignal(o.btn.MouseButton1Click)
+					end)
+					break
+				end
+			end
+		end
+		sleep(0.8)
+		if countItem("Red Energy Crystal") >= 1 then
+			return true
+		end
+		
+		
+		setHeavenStatus("Red Crystal", "Trying the crystal display (250,000 C$)")
+		local inter = world and world:FindFirstChild("interactables")
+		local disp = inter and inter:FindFirstChild("Red Energy Crystal")
+		local prompt
+		if disp then
+			for _, d in ipairs(disp:GetDescendants()) do
+				if d:IsA("ProximityPrompt") then
+					prompt = d
+					break
+				end
+			end
+		end
+		if not prompt then
+			for _, d in ipairs(Workspace:GetDescendants()) do
+				if d:IsA("ProximityPrompt") and tostring(d.ObjectText):lower():find("red energy crystal") then
+					prompt = d
+					break
+				end
+			end
+		end
+		if not prompt then
+			return false, "Red crystal not received (dialog purchase failed)"
+		end
+		local pos = Vector3.new(19922, 1141, 5351)
+		if disp then
+			local okP, piv = pcall(function()
+				return disp:GetPivot().Position
+			end)
+			if okP and piv then
+				pos = piv
+			end
+		elseif prompt.Parent and prompt.Parent:IsA("BasePart") then
+			pos = prompt.Parent.Position
+		end
+		teleportTo(pos, Vector3.new(0, 3, 3))
+		sleep(1.0)
+		if not buyWithPrompt(prompt) then
+			return false, "Red crystal purchase failed (needs the 3 other crystals, the 5 buttons and 250,000 C$)"
+		end
+		sleep(1.0)
+		if countItem("Red Energy Crystal") >= 1 then
+			return true
+		end
+		return false, "Red crystal not received"
+	end
+
+	local function acquireCrystal(color)
+		if color == "Blue" then
+			return acquireBlue()
+		elseif color == "Green" then
+			return acquireGreen()
+		elseif color == "Yellow" then
+			return acquireYellow()
+		elseif color == "Red" then
+			return acquireRed()
+		end
+		return false, "Unknown crystal " .. tostring(color)
+	end
+
+	
+	
+	
+
+	local function placeAllShards()
+		ensureOxygen(35)
+		teleportTo(Vector3.new(19960, 1144, 5350))
+		sleep(1.2)
+		
+		local nfp, shards
+		local waitStart = os.clock()
+		while running and heaven.running and os.clock() - waitStart < 7 do
+			local north = getNorthMap()
+			nfp = north and north:FindFirstChild("NorthFinalPuzzle")
+			shards = nfp and nfp:FindFirstChild("Shards")
+			if shards then
+				break
+			end
+			
+			teleportTo(Vector3.new(19960, 1140, 5350))
+			sleep(0.4)
+		end
+		if not nfp then
+			return false, "North Final Puzzle not found at the peak"
+		end
+		if not shards then
+			return false, "Shards folder missing"
+		end
+		local state = getShardState() or {}
+		local placeRE = getNet("RE/NorthFinalPuzzleService/Place")
+		local center = Vector3.new(19960, 1137.5, 5350)
+		for _, color in ipairs(COLORS_ORDER) do
+			if not (running and heaven.running) then
+				return false, "Stopped"
+			end
+			if state[color] ~= true then
+				setHeavenStatus("Placing " .. color .. " shard", "Peak shrine")
+				local shard = shards:FindFirstChild(color)
+				local handle = shard and shard:FindFirstChild("handle")
+				local prompt = handle and handle:FindFirstChild("Prompt")
+				if handle and handle:IsA("BasePart") then
+					local dir = center - handle.Position
+					dir = Vector3.new(dir.X, 0, dir.Z)
+					if dir.Magnitude < 0.5 then
+						dir = Vector3.new(0, 0, 1)
+					end
+					local stand = handle.Position + dir.Unit * 4.5
+					teleportTo(stand, Vector3.new(0, 2.5, 0))
+					sleep(0.6)
+					if prompt and prompt.Parent then
+						pcall(fireproximityprompt, prompt)
+						sleep(0.7)
+					end
+					state = getShardState() or state
+					if state[color] ~= true and placeRE then
+						pcall(function()
+							placeRE:FireServer(color)
+						end)
+						sleep(0.7)
+						state = getShardState() or state
+					end
+					if state[color] ~= true then
+						return false, "Could not place the " .. color .. " shard (do you own the crystal?)"
+					end
+				end
+			end
+		end
+		return true
+	end
+
+	local function getHeavenRodDisplay()
+		local world = Workspace:FindFirstChild("world")
+		local inter = world and world:FindFirstChild("interactables")
+		local disp = inter and inter:FindFirstChild("Heaven's Rod")
+		if disp then
+			local prompt = disp:FindFirstChildWhichIsA("ProximityPrompt", true)
+			if prompt then
+				return prompt, disp
+			end
+		end
+		return nil, nil
+	end
+
+	local function findHeavenPrompt()
+		local prompt, disp = getHeavenRodDisplay()
+		if prompt then
+			return prompt, disp
+		end
+		for _, d in ipairs(Workspace:GetDescendants()) do
+			if d:IsA("ProximityPrompt") then
+				local s = (tostring(d.ObjectText) .. " " .. tostring(d.ActionText) .. " " .. d:GetFullName()):lower()
+				if s:find("heaven") then
+					return d, d.Parent
+				end
+			end
+		end
+		return nil, nil
+	end
+
+	local function isDoorOpen(doorName)
+		local rf = getNet("RF/GetDoorState")
+		if not rf then
+			return nil
+		end
+		local ok, res = pcall(function()
+			return rf:InvokeServer(doorName)
+		end)
+		if ok then
+			return res == true
+		end
+		return nil
+	end
+
+	
+	
+	local function useRopeToHeaven()
+		setHeavenStatus("Heaven's Path", "Climbing the rope at the peak")
+		teleportTo(Vector3.new(19990, 932, 5472))
+		sleep(1.0)
+		local rope
+		local waitStart = os.clock()
+		while running and heaven.running and not rope and os.clock() - waitStart < 6 do
+			local north = getNorthMap()
+			rope = north and north:FindFirstChild("RopeToFinalPuzzleRod")
+			if not rope then
+				sleep(0.3)
+			end
+		end
+		local ropePos = Vector3.new(19996.5, 905.2, 5496.9)
+		local prompt = nil
+		if rope and rope:IsA("BasePart") then
+			ropePos = rope.Position
+			prompt = rope:FindFirstChild("Prompt")
+		end
+		for _ = 1, 3 do
+			if not (running and heaven.running) then
+				return false
+			end
+			teleportTo(ropePos, Vector3.new(1, 0.5, 3))
+			sleep(0.9)
+			local _, _, hrp = getChar()
+			if hrp and (hrp.Position - ropePos).Magnitude > 7 then
+				teleportTo(ropePos, Vector3.new(1, 0.5, 3))
+				sleep(0.5)
+			end
+			if prompt and prompt.Parent then
+				pcall(fireproximityprompt, prompt)
+				sleep(0.9)
+			end
+			holdE(1.7)
+			sleep(1.6)
+			_, _, hrp = getChar()
+			if hrp and hrp.Position.Y < 100 then
+				return true
+			end
+			
+			holdE(1.7)
+			sleep(1.4)
+			_, _, hrp = getChar()
+			if hrp and hrp.Position.Y < 100 then
+				return true
+			end
+		end
+		return false
+	end
+
+	local function buyHeavenRod()
+		
+		setHeavenStatus("Heaven's Gate", "Waiting for the door to open")
+		local gateStart = os.clock()
+		while running and heaven.running and os.clock() - gateStart < 45 do
+			local open = isDoorOpen("NorthFinalPuzzleDoor")
+			if open == true then
+				break
+			end
+			if open == nil then
+				
+				sleep(10)
+				break
+			end
+			sleep(0.5)
+		end
+		if not (running and heaven.running) then
+			return false, "Stopped"
+		end
+		
+		local reached = useRopeToHeaven()
+		if not (running and heaven.running) then
+			return false, "Stopped"
+		end
+		if not reached then
+			setHeavenStatus("Heaven's Rod", "Heading up to the shop")
+			teleportTo(Vector3.new(20024, -466, 7144))
+			sleep(1.6)
+		end
+		
+		setHeavenStatus("Heaven's Rod", "Looking for the rod display")
+		local prompt, disp
+		local waitStart = os.clock()
+		while running and heaven.running and os.clock() - waitStart < 8 do
+			prompt, disp = findHeavenPrompt()
+			if prompt then
+				break
+			end
+			sleep(0.4)
+		end
+		if not prompt then
+			
+			teleportTo(Vector3.new(20024, -468, 7145))
+			sleep(1.5)
+			prompt, disp = findHeavenPrompt()
+		end
+		if not prompt then
+			return false, "Heaven's Rod shop not found"
+		end
+		local coins = getCoins()
+		if coins and coins < ROD_PRICE then
+			return false, string.format("Need %d C$ for the Heaven's Rod (you have %d)", ROD_PRICE, math.floor(coins))
+		end
+		
+		local pos = Vector3.new(20024, -468, 7145)
+		local parent = prompt.Parent
+		if disp then
+			local okP, piv = pcall(function()
+				return disp:GetPivot().Position
+			end)
+			if okP and piv then
+				pos = piv
+			end
+		end
+		if parent and parent:IsA("BasePart") then
+			pos = parent.Position
+		elseif parent then
+			local okP, piv = pcall(function()
+				return parent:GetPivot().Position
+			end)
+			if okP and piv then
+				pos = piv
+			end
+		end
+		teleportTo(pos, Vector3.new(0, 3, 3))
+		sleep(1.2)
+		
+		local prompt2, disp2 = findHeavenPrompt()
+		if prompt2 then
+			prompt = prompt2
+			disp = disp2 or disp
+		end
+		setHeavenStatus("Heaven's Rod", "Confirming purchase (800,000 C$)")
+		if not buyWithPrompt(prompt, 4.0) then
+			return false, "Purchase prompt did not open"
+		end
+		
+		
+		local tEnd = os.clock() + 8
+		while running and heaven.running and os.clock() < tEnd do
+			if ownsHeavenRod() then
+				return true
+			end
+			sleep(0.35)
+		end
+		if ownsHeavenRod() then
+			return true
+		end
+		return false, "Purchase not completed (check your C$ and level)"
+	end
+
+	
+	
+	
+
+	refreshHeavenProgress = function()
+		if not running then
+			return
+		end
+		task.spawn(function()
+			local owned = ownsHeavenRod()
+			local finished = readPuzzleFinished()
+			local st = getShardState() or {}
+			local crystalParts = {}
+			for _, color in ipairs(COLORS_ORDER) do
+				local got = countItem(color .. " Energy Crystal") >= 1
+				local placed = st[color] == true
+				local mark = placed and "placed" or (got and "owned" or "-")
+				crystalParts[#crystalParts + 1] = color .. ":" .. mark
+			end
+			local on = 0
+			for _, name in ipairs(BUTTON_NAMES) do
+				if getButtonState(name) == true then
+					on += 1
+				end
+			end
+			heaven.progress = { owned = owned, finished = finished }
+			heaven.progressText = string.format(
+				"Rod: %s  |  Gate: %s  |  %s  |  Buttons %d/5",
+				owned and "owned" or "no",
+				finished and "open" or "closed",
+				table.concat(crystalParts, "  "),
+				on
+			)
+			if not heaven.running then
+				heaven.status = "Idle"
+				heaven.detail = heaven.progressText
+				heaven.tone = "normal"
+			end
+		end)
+	end
+
+	local function finishHeaven(status, detail, tone)
+		heaven.running = false
+		cfg.heavenAutoEnabled = false
+		setToggleProgrammatic("heavenAutoEnabled", false)
+		heaven.status = status
+		heaven.detail = detail or ""
+		heaven.tone = tone or "normal"
+		log("[heaven] FINISH", status, detail or "")
+		hudSetMessage(status, detail, tone, 5)
+		notify("Heaven's Rod", status .. ((detail and detail ~= "") and (" - " .. detail) or ""), tone == "good" and "coins" or "triangle-alert", 5, false)
+	end
+
+	local function heavenLoop()
+		heaven.progress.owned = ownsHeavenRod()
+		if heaven.progress.owned then
+			finishHeaven("Already owned", "Heaven's Rod is already in your inventory", "good")
+			return
+		end
+		local finished = readPuzzleFinished()
+		local shardState = getShardState() or {}
+		if not finished then
+			for _, color in ipairs(COLORS_ORDER) do
+				if not (running and heaven.running) then
+					return
+				end
+				if shardState[color] ~= true and countItem(color .. " Energy Crystal") < 1 then
+					ensureOxygen(35)
+					if not (running and heaven.running) then
+						return
+					end
+					local okA, errA = acquireCrystal(color)
+					if not (running and heaven.running) then
+						return
+					end
+					if not okA then
+						leaveSafeOxygen()
+						if not (running and heaven.running) then
+							return
+						end
+						finishHeaven("Stopped", tostring(errA or ("Could not get the " .. color .. " crystal")), "bad")
+						return
+					end
+				end
+			end
+			local okPlace, errPlace = placeAllShards()
+			if not (running and heaven.running) then
+				return
+			end
+			if not okPlace then
+				leaveSafeOxygen()
+				if not (running and heaven.running) then
+					return
+				end
+				finishHeaven("Stopped", tostring(errPlace or "Could not place the shards"), "bad")
+				return
+			end
+			setHeavenStatus("Puzzle complete", "Gate opening - waiting for the door")
+			local t0 = os.clock()
+			while running and heaven.running and os.clock() - t0 < 16 do
+				if readPuzzleFinished() then
+					break
+				end
+				sleep(0.4)
+			end
+			sleep(1.0)
+		end
+		if not (running and heaven.running) then
+			return
+		end
+		if not cfg.heavenAutoBuy then
+			leaveSafeOxygen()
+			if not (running and heaven.running) then
+				return
+			end
+			finishHeaven("Puzzle done", "Auto-buy is off - climb the rope at the peak and buy the rod (800,000 C$)", "good")
+			return
+		end
+		local okBuy, errBuy = buyHeavenRod()
+		if not (running and heaven.running) then
+			return
+		end
+		if okBuy then
+			finishHeaven("Heaven's Rod bought!", "It is in your inventory - enjoy!", "good")
+		else
+			leaveSafeOxygen()
+			if not (running and heaven.running) then
+				return
+			end
+			finishHeaven("Rod not bought", tostring(errBuy or "unknown error"), "bad")
+		end
+	end
+
+	startHeavenAuto = function()
+		if not running or heaven.running then
+			return
+		end
+		if moneyFarm.running and stopMoneyFarm then
+			stopMoneyFarm("Stopped for Heaven's Rod automation", true)
+		end
+		if apollo.running and stopApolloAuto then
+			stopApolloAuto("Stopped for Heaven's Rod automation", true)
+		end
+		if fish.running then
+			stopAutoFish("Auto Fish stopped for Heaven's Rod automation")
+		end
+		if leverState.running then
+			stopLeverAuto()
+		end
+		heaven.running = true
+		cfg.heavenAutoEnabled = true
+		heaven.progressText = heaven.progressText or ""
+		setToggleProgrammatic("heavenAutoEnabled", true)
+		setHeavenStatus("Starting...", "Checking crystals and buttons")
+		task.spawn(heavenLoop)
+		notify("Heaven's Rod", "Automation started - watch the on-screen status.", "coins", 4, false)
+	end
+
+	stopHeavenAuto = function(silent)
+		local was = heaven.running
+		heaven.running = false
+		cfg.heavenAutoEnabled = false
+		setToggleProgrammatic("heavenAutoEnabled", false)
+		if was then
+			heaven.status = "Stopped"
+			heaven.detail = "Heaven's Rod automation is off"
+			heaven.tone = "normal"
+			if not silent then
+				
+				task.spawn(function()
+					local _, _, hrp = getChar()
+					if hrp and hrp.Position.Y > 0 then
+						local ox = getOxygen()
+						if ox and ox < 60 then
+							refillOxygen()
+						end
+					end
+				end)
+				notify("Heaven's Rod", "Automation stopped.", "circle-pause", 3, false)
+			end
+		end
+	end
+
+	
+	task.spawn(function()
+		local warned = false
+		while running do
+			local ok, err = pcall(function()
+				if heavenStatusPara then
+					local line = tostring(heaven.status or "Idle")
+					if heaven.detail and heaven.detail ~= "" then
+						line ..= "  -  " .. heaven.detail
+					end
+					if heaven.progressText and heaven.progressText ~= "" then
+						line ..= "\n" .. heaven.progressText
+					end
+					heavenStatusPara:SetDesc(line)
+				end
+			end)
+			if not ok and not warned then
+				warned = true
+				log("[heaven] status error:", err)
+			end
+			task.wait(0.4)
+		end
+	end)
+end
+
+
+
+
+
+
+do
+	local function ensureGuns()
+		if moduleState.guns then
+			return moduleState.guns
+		end
+		local shared = ReplicatedStorage:FindFirstChild("shared")
+		local modules = shared and shared:FindFirstChild("modules")
+		local library = modules and modules:FindFirstChild("library")
+		local module = library and library:FindFirstChild("harpoonGuns")
+		if not module then
+			return nil
+		end
+		local ok, guns = pcall(require, module)
+		if ok and type(guns) == "table" then
+			moduleState.guns = guns
+			return guns
+		end
+		return nil
+	end
+
+	local function detectOwnedHarpoons()
+		local guns = ensureGuns()
+		local list = {}
+		if not guns then
+			harpoonState.list = list
+			harpoonState.best = nil
+			harpoonState.equipped = nil
+			return list
+		end
+
+		local function scan(container, equipped)
+			if not container then
+				return
+			end
+			for _, tool in ipairs(container:GetChildren()) do
+				if tool:IsA("Tool") then
+					local data = guns[tool.Name]
+					if type(data) == "table" and type(data.Range) == "number" then
+						list[#list + 1] = {
+							tool = tool,
+							name = tool.Name,
+							range = data.Range,
+							power = tonumber(data.Power) or 0,
+							reload = tonumber(data.Reload) or 0,
+							equipped = equipped,
+						}
+					end
+				end
+			end
+		end
+
+		scan(LocalPlayer.Character, true)
+		scan(LocalPlayer:FindFirstChildOfClass("Backpack"), false)
+
+		local best, equippedEntry
+		for _, entry in ipairs(list) do
+			if entry.equipped and not equippedEntry then
+				equippedEntry = entry
+			end
+			local better = false
+			if not best then
+				better = true
+			elseif entry.range ~= best.range then
+				better = entry.range > best.range
+			elseif entry.equipped ~= best.equipped then
+				better = entry.equipped
+			elseif entry.reload ~= best.reload then
+				better = entry.reload < best.reload
+			elseif entry.power ~= best.power then
+				better = entry.power > best.power
+			else
+				better = entry.name < best.name
+			end
+			if better then
+				best = entry
+			end
+		end
+
+		harpoonState.list = list
+		harpoonState.best = best
+		harpoonState.equipped = equippedEntry
+		return list
+	end
+
+	updateHarpoonUI = function()
+		local best = harpoonState.best
+		if not best then
+			local desc = "No owned harpoon gun found. Equip one or keep it in your backpack, then press Refresh."
+			if harpoonInfoEsp then
+				harpoonInfoEsp:SetDesc(desc)
+			end
+			if harpoonInfoTab then
+				harpoonInfoTab:SetTitle("Best owned harpoon")
+				harpoonInfoTab:SetDesc(desc)
+			end
+			return
+		end
+		local rangeMode = cfg.espRangeAuto and "ESP range auto-follows this harpoon" or string.format("ESP range is manual (%dm)", cfg.espRangeDist)
+		local equipMode = cfg.autoUseBestHarpoon and "auto-catch equips highest range" or "auto-catch keeps your equipped harpoon"
+		local title = string.format("%s  -  range %s  |  power %s  |  reload %.2fs", best.name, tostring(best.range), tostring(best.power), best.reload)
+		local desc = string.format("%s  |  %s  |  %s", rangeMode, best.equipped and "currently equipped" or "in backpack", equipMode)
+		if harpoonInfoEsp then
+			harpoonInfoEsp:SetDesc(desc)
+		end
+		if harpoonInfoTab then
+			harpoonInfoTab:SetTitle(title)
+			harpoonInfoTab:SetDesc(desc)
+		end
+	end
+
+	syncHarpoonRange = function(force, quiet)
+		local previousBest = harpoonState.best
+		detectOwnedHarpoons()
+		updateHarpoonUI()
+		local best = harpoonState.best
+		if not best then
+			if force and not quiet then
+				notify("No harpoon found", "Equip a harpoon gun or keep one in your backpack.", "triangle-alert", 4, false)
+			end
+			return false
+		end
+		local changed = not previousBest or previousBest.name ~= best.name or previousBest.range ~= best.range
+		if force or cfg.espRangeAuto then
+			local clamped = math.clamp(math.floor(best.range + 0.5), 20, 500)
+			if cfg.espRangeDist ~= clamped then
+				cfg.espRangeDist = clamped
+				setSliderProgrammatic("espRangeDist", clamped)
+				scheduleSave()
+				if not quiet then
+					log(string.format("Harpoon range set to %dm (%s).", clamped, best.name))
+				end
+			elseif changed and not quiet then
+				log(string.format("Harpoon detected: %s (range %dm).", best.name, clamped))
+			end
+		end
+		return true
+	end
+
+	harpoonState.chooseForAutomation = function()
+		detectOwnedHarpoons()
+		updateHarpoonUI()
+		if cfg.autoUseBestHarpoon then
+			return harpoonState.best
+		end
+		return harpoonState.equipped or harpoonState.best
+	end
+end
+
+
+
+
+
+do
+	local function randRange(a, b)
+		if b < a then
+			a, b = b, a
+		end
+		return a + math.random() * (b - a)
+	end
+
+	local function ensureModules()
+		if not moduleState.net then
+			local packages = ReplicatedStorage:FindFirstChild("packages")
+			local netModule = packages and packages:FindFirstChild("Net")
+			if netModule then
+				local ok, net = pcall(require, netModule)
+				if ok and type(net) == "table" then
+					moduleState.net = net
+				end
+			end
+		end
+		if not moduleState.mgc then
+			local client = ReplicatedStorage:FindFirstChild("client")
+			local legacy = client and client:FindFirstChild("legacyControllers")
+			local mgModule = legacy and legacy:FindFirstChild("HarpoonMinigameController")
+			if mgModule then
+				local ok, mgc = pcall(require, mgModule)
+				if ok and type(mgc) == "table" then
+					moduleState.mgc = mgc
+				end
+			end
+		end
+		return moduleState.net ~= nil and moduleState.mgc ~= nil
+	end
+	moduleState.ensure = ensureModules
+
+	local function getFireRemote()
+		if moduleState.fireRemote then
+			return moduleState.fireRemote
+		end
+		if not moduleState.net then
+			return nil
+		end
+		local ok, rf = pcall(function()
+			return moduleState.net:RemoteFunction("HarpoonGun/Fire", -1)
+		end)
+		if ok and rf then
+			moduleState.fireRemote = rf
+			return rf
+		end
+		return nil
+	end
+
+	local function isAutoActive()
+		return running and auto.running and cfg.autoEnabled and cfg.autoClickEnabled
+	end
+
+	local function setAutoState(state, status)
+		if auto.state == state and auto.status == status then
+			return
+		end
+		auto.state = state
+		auto.status = status
+		if refreshStatusUI then
+			pcall(refreshStatusUI)
+		end
+	end
+
+	local function waitWhileAuto(seconds)
+		local started = os.clock()
+		while running and auto.running and os.clock() - started < seconds do
+			task.wait(0.05)
+		end
+	end
+
+	local function watchStatus()
+		if cfg.autoTargetRegular then
+			return "Watching for Grandpa + regular Horseshoe Crabs..."
+		end
+		return "Watching for Grandpa Horseshoe Crab..."
+	end
+
+	local function cooldownKey(hb, uid)
+		return uid or tostring(hb)
+	end
+
+	local function selectTarget()
+		if refreshESP then
+			refreshESP()
+		end
+		local char, _, hrp = getCharacterParts()
+		if not char then
+			return nil
+		end
+		local now = os.clock()
+		local best, bestEntry, bestUid, bestDist, bestPriority
+		for hb, e in pairs(tracked) do
+			if hb.Parent and hb:IsDescendantOf(Workspace) then
+				local eligible = e.isGrandpa or (cfg.autoTargetRegular and e.fishName == REGULAR_NAME)
+				if eligible then
+					local uid = getUid(hb)
+					local key = cooldownKey(hb, uid)
+					local untilTime = auto.cooldowns[key]
+					if untilTime and now >= untilTime then
+						auto.cooldowns[key] = nil
+						untilTime = nil
+					end
+					if not untilTime then
+						local dist = (hb.Position - hrp.Position).Magnitude
+						if dist <= cfg.autoMaxDistance then
+							local priority = e.isGrandpa and 0 or 1
+							if not best or priority < bestPriority or (priority == bestPriority and dist < bestDist) then
+								best, bestEntry, bestUid, bestDist, bestPriority = hb, e, uid, dist, priority
+							end
+						end
+					end
+				end
+			end
+		end
+		if best then
+			return { hb = best, entry = bestEntry, uid = bestUid, dist = bestDist }
+		end
+		return nil
+	end
+
+	local function isHarpoonBusy(char)
+		local mgc = moduleState.mgc
+		if mgc and mgc.ActiveMinigame then
+			return true
+		end
+		if not char then
+			return true
+		end
+		if char:GetAttribute("HarpoonMinigame") or char:GetAttribute("HarpoonMinigameActive") or char:GetAttribute("HarpoonHooked") then
+			return true
+		end
+		return false
+	end
+
+	local function waitUntilHarpoonIdle(timeout, shouldContinue)
+		local started = os.clock()
+		while running and shouldContinue() do
+			local char = LocalPlayer.Character
+			if char and not isHarpoonBusy(char) then
+				return true
+			end
+			if os.clock() - started >= timeout then
+				return false
+			end
+			task.wait(0.08)
+		end
+		return false
+	end
+
+	local function waitForReload(char, timeout, shouldContinue)
+		local started = os.clock()
+		while running and shouldContinue() do
+			local reloadUntil = char:GetAttribute("HarpoonReloadUntil")
+			if type(reloadUntil) ~= "number" or Workspace:GetServerTimeNow() >= reloadUntil + 0.05 then
+				return true
+			end
+			if os.clock() - started >= timeout then
+				return false
+			end
+			task.wait(0.05)
+		end
+		return false
+	end
+
+	local function makeRayParams()
+		local rp = RaycastParams.new()
+		rp.IgnoreWater = true
+		rp.ExcludeInstances = { LocalPlayer.Character }
+		return rp
+	end
+
+	local function findStandPosition(hb, range, humanize)
+		local char = LocalPlayer.Character
+		local hrp = char and char:FindFirstChild("HumanoidRootPart")
+		if not hrp then
+			return nil
+		end
+		local fishPos = hb.Position
+		local dirToPlayer = hrp.Position - fishPos
+		dirToPlayer = Vector3.new(dirToPlayer.X, 0, dirToPlayer.Z)
+		if dirToPlayer.Magnitude < 1 then
+			dirToPlayer = Vector3.new(1, 0, 0)
+		end
+		dirToPlayer = dirToPlayer.Unit
+
+		local baseDist = math.clamp(range * 0.45, 8, 36)
+		local distances = {
+			baseDist,
+			math.clamp(baseDist * 0.8, 6, 30),
+			math.clamp(baseDist * 0.6, 5, 24),
+			math.clamp(baseDist * 0.42, 5, 18),
+			math.clamp(baseDist * 1.15, 8, 40),
+		}
+		local angles = { 0, 30, -30, 60, -60, 90, -90, 120, -120, 150, -150, 180 }
+		local yOffsets = { 2, 1, 3, 4 }
+		local candidates = {}
+		local rp = makeRayParams()
+
+		for _, yBase in ipairs(yOffsets) do
+			for _, d in ipairs(distances) do
+				for _, ang in ipairs(angles) do
+					local jitter = humanize and math.random(-8, 8) or 0
+					local off = CFrame.Angles(0, math.rad(ang + jitter), 0) * dirToPlayer * d
+					local yOff = yBase + (humanize and (math.random() * 0.6 - 0.3) or 0)
+					local cand = Vector3.new(fishPos.X + off.X, fishPos.Y + yOff, fishPos.Z + off.Z)
+
+					local hit = Workspace:Raycast(cand, fishPos - cand, rp)
+					if hit and hit.Instance == hb then
+						local up = Workspace:Raycast(cand, Vector3.new(0, 8, 0), rp)
+						if not up then
+							if not humanize then
+								return cand
+							end
+							candidates[#candidates + 1] = cand
+						end
+					end
+				end
+			end
+		end
+
+		if #candidates == 0 then
+			return nil
+		end
+		return candidates[math.random(1, #candidates)]
+	end
+
+	local function moveCharacterTo(char, standPos, lookAt, instant, shouldContinue)
+		local hrp = char:FindFirstChild("HumanoidRootPart")
+		if not hrp or not hrp:IsA("BasePart") then
+			return false
+		end
+		local targetCF = CFrame.lookAt(standPos, lookAt)
+		if instant or cfg.autoTeleportMode == "Instant" then
+			hrp.AssemblyLinearVelocity = Vector3.zero
+			char:PivotTo(targetCF)
+			return true
+		end
+
+		local startCF = hrp.CFrame
+		local duration = cfg.autoHumanize and (0.16 + math.random() * 0.10) or 0.08
+		local steps = cfg.autoHumanize and 5 or 3
+		for i = 1, steps do
+			if not running or not shouldContinue() then
+				return false
+			end
+			local alpha = i / steps
+			local hrpNow = char:FindFirstChild("HumanoidRootPart")
+			if hrpNow then
+				hrpNow.AssemblyLinearVelocity = Vector3.zero
+			end
+			char:PivotTo(startCF:Lerp(targetCF, alpha))
+			task.wait(duration / steps)
+		end
+		local hrpNow = char:FindFirstChild("HumanoidRootPart")
+		if hrpNow then
+			hrpNow.AssemblyLinearVelocity = Vector3.zero
+		end
+		char:PivotTo(targetCF)
+		return true
+	end
+
+	local function castCursorRay(origin, dirUnit, maxDist, char)
+		local rp = RaycastParams.new()
+		rp.IgnoreWater = true
+		local exclude = { char }
+		local target = origin + dirUnit * maxDist
+		local result
+		for _ = 1, 4 do
+			rp.ExcludeInstances = exclude
+			local hit = Workspace:Raycast(origin, target - origin, rp)
+			if not hit then
+				result = nil
+				break
+			end
+			if hit.Instance:IsA("BasePart") and hit.Instance.CanCollide then
+				result = hit
+				break
+			end
+			if hit.Instance:HasTag("RoamingFishHitbox") or hit.Instance:HasTag("HarpoonTargetHitbox") then
+				result = hit
+				break
+			end
+			exclude[#exclude + 1] = hit.Instance
+		end
+		return result
+	end
+
+	local function restoreAfterAttempt(force)
+		if not auto.hasSaved then
+			return
+		end
+		local savedCF = auto.savedCF
+		local savedTool = auto.savedTool
+		local savedChar = auto.savedChar
+		auto.hasSaved = false
+		auto.savedCF = nil
+		auto.savedTool = nil
+		auto.savedChar = nil
+		if not (force or cfg.autoRestore) then
+			return
+		end
+		local char = savedChar
+		if not char or not char.Parent then
+			char = LocalPlayer.Character
+		end
+		if not char then
+			return
+		end
+		local hum = char:FindFirstChildOfClass("Humanoid")
+		local hrp = char:FindFirstChild("HumanoidRootPart")
+		if savedCF and hrp and hrp:IsA("BasePart") then
+			pcall(function()
+				hrp.AssemblyLinearVelocity = Vector3.zero
+				char:PivotTo(savedCF)
+			end)
+			task.wait(0.1)
+		end
+		if hum and hum.Health > 0 then
+			if savedTool and savedTool.Parent and savedTool:IsDescendantOf(LocalPlayer) then
+				local equipped = char:FindFirstChildOfClass("Tool")
+				if equipped ~= savedTool then
+					pcall(function()
+						hum:EquipTool(savedTool)
+					end)
+				end
+			elseif not savedTool then
+				pcall(function()
+					hum:UnequipTools()
+				end)
+			end
+		end
+	end
+
+	auto.restoreAfterAttempt = restoreAfterAttempt
+
+	local function failAttempt(reason, hb, uid)
+		stats.failed += 1
+		stats.lastFailReason = reason
+		auto.cooldowns[cooldownKey(hb, uid)] = os.clock() + cfg.autoFailCooldown
+		if refreshStatsUI then
+			pcall(refreshStatsUI)
+		end
+		restoreAfterAttempt(false)
+		setAutoState("COOLDOWN", string.format("%s - next attempt in %.1fs", reason, cfg.autoBetweenDelay))
+		log("Attempt failed:", reason)
+		waitWhileAuto(cfg.autoBetweenDelay)
+	end
+
+	local function waitForFight(hb, timeout)
+		local started = os.clock()
+		local seen = false
+		local sawActive = false
+		local lastProgress = 0
+		local lastMg = nil
+
+		while running and os.clock() - started < timeout do
+			local mgc = moduleState.mgc
+			local mg = mgc and mgc.ActiveMinigame
+			if mg then
+				seen = true
+				lastMg = mg
+				if mg.active then
+					sawActive = true
+				end
+				if type(mg.progress) == "number" and mg.progress > lastProgress then
+					lastProgress = mg.progress
+				end
+				if sawActive and not mg.active then
+					if type(mg.progress) == "number" then
+						lastProgress = math.max(lastProgress, mg.progress)
+					end
+					break
+				end
+			elseif seen then
+				break
+			else
+				
+				local char = LocalPlayer.Character
+				local hooked = char and char:GetAttribute("HarpoonHooked")
+				local mini = char and (char:GetAttribute("HarpoonMinigame") or char:GetAttribute("HarpoonMinigameActive"))
+				if os.clock() - started > 8 and not hooked and not mini then
+					break
+				end
+			end
+			task.wait(0.025)
+		end
+
+		local mgc = moduleState.mgc
+		local mg = mgc and mgc.ActiveMinigame
+		if mg and type(mg.progress) == "number" then
+			lastProgress = math.max(lastProgress, mg.progress)
+		end
+		if lastMg and type(lastMg.progress) == "number" then
+			lastProgress = math.max(lastProgress, lastMg.progress)
+		end
+
+		if lastProgress >= 99.5 then
+			task.wait(0.1)
+			return "won", lastProgress
+		end
+		if running and os.clock() - started >= timeout then
+			return "timeout", lastProgress
+		end
+		return "lost", lastProgress
+	end
+
+	local function runAttempt()
+		if not isAutoActive() then
+			return
+		end
+
+		local target = selectTarget()
+		if not target then
+			setAutoState("WAIT", watchStatus())
+			task.wait(0.15)
+			return
+		end
+
+		local hb, entry, uid = target.hb, target.entry, target.uid
+		stats.attempts += 1
+		if refreshStatsUI then
+			pcall(refreshStatsUI)
+		end
+		auto.targetName = entry.fishName
+		auto.targetUid = uid
+
+		
+		if not waitUntilHarpoonIdle(12, isAutoActive) then
+			if isAutoActive() then
+				setAutoState("WAIT", "Waiting for the current harpoon minigame to finish...")
+			end
+			task.wait(0.2)
+			return
+		end
+		if not isAutoActive() then
+			return
+		end
+
+		local char, hum, hrp = getCharacterParts()
+		if not char then
+			setAutoState("WAIT", "Character not ready...")
+			task.wait(0.3)
+			return
+		end
+		if not hb.Parent or not hb:IsDescendantOf(Workspace) then
+			return
+		end
+
+		local harpoon = harpoonState.chooseForAutomation()
+		if not harpoon then
+			notify("Auto-catch stopped", "No harpoon gun found in your character or backpack.", "triangle-alert", 5, false)
+			stopAutomation("No harpoon gun owned.")
+			return
+		end
+		auto.targetUid = getUid(hb) or uid
+		setAutoState("PREPARE", string.format("Equipping %s for %s", harpoon.name, entry.shortName))
+
+		
+		auto.savedCF = hrp.CFrame
+		auto.savedTool = char:FindFirstChildOfClass("Tool")
+		auto.savedChar = char
+		auto.hasSaved = true
+
+		local function abortAndRestore()
+			restoreAfterAttempt(false)
+		end
+
+		if harpoon.tool.Parent ~= char then
+			pcall(function()
+				hum:EquipTool(harpoon.tool)
+			end)
+		end
+		local equipDeadline = os.clock() + 4
+		local equippedOk = false
+		while os.clock() < equipDeadline do
+			if not isAutoActive() then
+				break
+			end
+			local handle = harpoon.tool.Parent == char and harpoon.tool:FindFirstChild("handle")
+			local muzzle = handle and handle:FindFirstChild("muzzle")
+			if muzzle and muzzle:IsA("Attachment") then
+				equippedOk = true
+				break
+			end
+			task.wait(0.05)
+		end
+		if not equippedOk then
+			if isAutoActive() then
+				failAttempt("Could not equip " .. harpoon.name, hb, auto.targetUid)
+			else
+				abortAndRestore()
+			end
+			return
+		end
+		if not isAutoActive() then
+			abortAndRestore()
+			return
+		end
+
+		if not waitForReload(char, 10, isAutoActive) then
+			if isAutoActive() then
+				failAttempt("Harpoon reload timed out", hb, auto.targetUid)
+			else
+				abortAndRestore()
+			end
+			return
+		end
+		if not isAutoActive() then
+			abortAndRestore()
+			return
+		end
+
+		local fired = false
+		local fireInfo = nil
+		local lastReason = "Target unavailable"
+		local targetUid = auto.targetUid
+
+		for moveTry = 1, 3 do
+			if not isAutoActive() then
+				break
+			end
+			if not hb.Parent or not hb:IsDescendantOf(Workspace) then
+				lastReason = "Target vanished"
+				break
+			end
+			targetUid = getUid(hb) or targetUid
+			if not targetUid then
+				lastReason = "Target has no UID"
+				break
+			end
+			auto.targetUid = targetUid
+
+			setAutoState("TELEPORT", string.format("Moving into range of %s (try %d/3)", entry.shortName, moveTry))
+			local standPos = findStandPosition(hb, harpoon.range, cfg.autoHumanize)
+			if not standPos then
+				lastReason = "No clear stand position"
+				continue
+			end
+			local moved = moveCharacterTo(char, standPos, hb.Position, cfg.autoTeleportMode == "Instant", isAutoActive)
+			if not moved then
+				break
+			end
+
+			if cfg.autoHumanize then
+				task.wait(0.05 + math.random() * 0.06)
+			else
+				task.wait(0.03)
+			end
+			if not isAutoActive() then
+				break
+			end
+			if not hb.Parent or not hb:IsDescendantOf(Workspace) then
+				lastReason = "Target vanished"
+				break
+			end
+
+			local handle = harpoon.tool.Parent == char and harpoon.tool:FindFirstChild("handle")
+			local muzzle = handle and handle:FindFirstChild("muzzle")
+			if not muzzle then
+				lastReason = "Harpoon muzzle missing"
+				break
+			end
+
+			
+			local fishPos = hb.Position
+			local hrpNow = char:FindFirstChild("HumanoidRootPart")
+			if hrpNow then
+				local look = Vector3.new(fishPos.X, hrpNow.Position.Y, fishPos.Z)
+				if (look - hrpNow.Position).Magnitude > 0.1 then
+					pcall(function()
+						hrpNow.CFrame = CFrame.lookAt(hrpNow.Position, look)
+					end)
+				end
+			end
+
+			local function computeAim()
+				local h = harpoon.tool.Parent == char and harpoon.tool:FindFirstChild("handle")
+				local m = h and h:FindFirstChild("muzzle")
+				if not m or not m:IsA("Attachment") then
+					return nil
+				end
+				local origin = m.WorldPosition
+				local targetPoint = hb:GetClosestPointOnSurface(origin)
+				local delta = targetPoint - origin
+				local rawDist = delta.Magnitude
+				if rawDist < 0.1 then
+					return nil
+				end
+				return origin, delta.Unit, rawDist + 0.5, rawDist
+			end
+
+			local origin, dir, dist, rawDist = computeAim()
+			if not origin then
+				lastReason = "Could not compute aim"
+				break
+			end
+			if rawDist > harpoon.range then
+				lastReason = "Target moved out of range"
+				continue
+			end
+
+			setAutoState("AIM", string.format("Lining up %s on %s", harpoon.name, entry.shortName))
+			local hitRes = castCursorRay(origin, dir, math.min(dist + 5, harpoon.range + 5), char)
+			if not hitRes or hitRes.Instance ~= hb then
+				lastReason = "Aim ray blocked or target moved"
+				continue
+			end
+
+			
+			local reaction = cfg.autoHumanize and randRange(cfg.autoReactionMin, cfg.autoReactionMax) or 0.02
+			local reactStart = os.clock()
+			while os.clock() - reactStart < reaction do
+				if not isAutoActive() then
+					break
+				end
+				task.wait(0.015)
+			end
+			if not isAutoActive() then
+				break
+			end
+			if not hb.Parent or not hb:IsDescendantOf(Workspace) then
+				lastReason = "Target vanished"
+				break
+			end
+
+			
+			if moduleState.mgc.ActiveMinigame or char:GetAttribute("HarpoonMinigame") or char:GetAttribute("HarpoonMinigameActive") or char:GetAttribute("HarpoonHooked") then
+				lastReason = "Harpoon busy"
+				break
+			end
+			local reloadUntil = char:GetAttribute("HarpoonReloadUntil")
+			if type(reloadUntil) == "number" and Workspace:GetServerTimeNow() < reloadUntil then
+				lastReason = "Still reloading"
+				break
+			end
+
+			
+			origin, dir, dist, rawDist = computeAim()
+			if not origin then
+				lastReason = "Harpoon muzzle missing"
+				break
+			end
+			if rawDist > harpoon.range then
+				lastReason = "Target moved out of range"
+				continue
+			end
+			hitRes = castCursorRay(origin, dir, math.min(dist + 5, harpoon.range + 5), char)
+			if not hitRes or hitRes.Instance ~= hb then
+				lastReason = "Aim ray blocked or target moved"
+				continue
+			end
+
+			local fireRemote = getFireRemote()
+			if not fireRemote then
+				lastReason = "HarpoonGun/Fire remote unavailable"
+				break
+			end
+
+			auto.lastFireAt = os.clock()
+			local tFire = os.clock()
+			local ok, res = pcall(function()
+				return fireRemote:InvokeServer(origin, dir, Workspace:GetServerTimeNow(), math.min(dist, harpoon.range), true, targetUid)
+			end)
+			log(string.format("Fire ok=%s res=%s in %.2fs (%s uid=%s)", tostring(ok), tostring(res), os.clock() - tFire, harpoon.name, tostring(targetUid)))
+			if ok and res == true then
+				fired = true
+				fireInfo = { at = tFire, harpoonName = harpoon.name }
+				break
+			else
+				lastReason = ok and ("Fire rejected (" .. tostring(res) .. ")") or ("Fire error: " .. tostring(res))
+				break
+			end
+		end
+
+		if not fired then
+			if not isAutoActive() then
+				abortAndRestore()
+				return
+			end
+			failAttempt(lastReason, hb, targetUid)
+			return
+		end
+
+		
+		setAutoState("FIGHT", string.format("Fighting %s with %s...", entry.shortName, harpoon.name))
+		local outcome, finalProgress = waitForFight(hb, 60)
+		log(string.format("Fight outcome=%s progress=%.1f", tostring(outcome), finalProgress or -1))
+
+		if not running then
+			return 
+		end
+
+		if outcome == "won" then
+			stats.caught += 1
+			stats.lastCatch = { name = entry.fishName, at = os.clock() }
+			if refreshStatsUI then
+				pcall(refreshStatsUI)
+			end
+			local seconds = os.clock() - ((fireInfo and fireInfo.at) or auto.lastFireAt)
+			notify(
+				"Caught " .. entry.fishName .. "!",
+				string.format("Landed in %.1fs with %s", seconds, (fireInfo and fireInfo.harpoonName) or harpoon.name),
+				"circle-check",
+				5,
+				false
+			)
+			if hb:IsDescendantOf(Workspace) then
+				auto.cooldowns[cooldownKey(hb, targetUid)] = os.clock() + cfg.autoFailCooldown
+			end
+			restoreAfterAttempt(false)
+			if isAutoActive() then
+				setAutoState("COOLDOWN", string.format("Caught %s! Looking for the next target...", entry.fishName))
+				waitWhileAuto(0.45)
+			end
+		else
+			stats.failed += 1
+			stats.lastFailReason = outcome == "timeout" and "Minigame timed out" or "Minigame lost"
+			if refreshStatsUI then
+				pcall(refreshStatsUI)
+			end
+			auto.cooldowns[cooldownKey(hb, targetUid)] = os.clock() + cfg.autoFailCooldown
+			restoreAfterAttempt(false)
+			if isAutoActive() then
+				setAutoState("COOLDOWN", string.format("Minigame %s - retrying other targets in %.1fs", outcome == "timeout" and "timed out" or "lost", cfg.autoBetweenDelay))
+				waitWhileAuto(cfg.autoBetweenDelay)
+			end
+		end
+	end
+
+	
+	task.spawn(function()
+		local clickAt = setmetatable({}, { __mode = "k" })
+		local lastMg = nil
+		while running do
+			local ok, err = pcall(function()
+				if not moduleState.mgc and moduleState.ensure then
+					moduleState.ensure()
+				end
+				local mgc = moduleState.mgc
+				local mg = mgc and mgc.ActiveMinigame
+				if mg ~= lastMg then
+					for k in pairs(clickAt) do
+						clickAt[k] = nil
+					end
+					lastMg = mg
+				end
+				if not cfg.autoClickEnabled or not mg or not mg.active then
+					return
+				end
+				local now = os.clock()
+				local buttons = mg.activeButtons
+				if type(buttons) ~= "table" then
+					return
+				end
+				for _, btn in ipairs(buttons) do
+					if type(btn) == "table" and not btn.removing and not btn.destroyed and (tonumber(btn.clicksRemaining) or 0) > 0 then
+						local nextAt = clickAt[btn]
+						if not nextAt then
+							local delay = cfg.autoHumanize and randRange(cfg.autoClickMin, cfg.autoClickMax) or 0.02
+							clickAt[btn] = now + delay
+						elseif now >= nextAt then
+							if moduleState.mgc.ActiveMinigame == mg and mg.active and not btn.removing and (tonumber(btn.clicksRemaining) or 0) > 0 then
+								local okClick = pcall(function()
+									btn:Click("player", "pointer")
+								end)
+								if okClick then
+									local minDelay = math.max(0.04, cfg.autoClickMin - 0.02)
+									local maxDelay = math.max(minDelay + 0.02, cfg.autoClickMax - 0.05)
+									clickAt[btn] = now + (cfg.autoHumanize and randRange(minDelay, maxDelay) or 0.02)
+								else
+									clickAt[btn] = now + 0.05
+								end
+							end
+						end
+					end
+				end
+			end)
+			if not ok then
+				log("Clicker error:", err)
+			end
+			task.wait(0.025)
+		end
+	end)
+
+	startAutomation = function()
+		if not running then
+			return
+		end
+		if not cfg.autoClickEnabled then
+			notify("Enable minigame auto-play first", "Auto-catch needs minigame auto-play to land fish.", "triangle-alert", 5, false)
+			setToggleProgrammatic("autoEnabled", false)
+			return
+		end
+		if not ensureModules() then
+			notify("Harpoon modules unavailable", "Could not load the game's harpoon Net / minigame controller.", "triangle-alert", 5, false)
+			setToggleProgrammatic("autoEnabled", false)
+			return
+		end
+		if auto.running then
+			return
+		end
+		auto.running = true
+		cfg.autoEnabled = true
+		setToggleProgrammatic("autoEnabled", true)
+		if refreshESP then
+			refreshESP()
+		end
+		local watch = cfg.autoTargetRegular and "Grandpa + regular Horseshoe Crabs" or "Grandpa Horseshoe Crab only"
+		notify("Auto-catch started", "Watching for " .. watch .. ".", "crosshair", 4, false)
+		if refreshStatusUI then
+			pcall(refreshStatusUI)
+		end
+		scheduleSave()
+	end
+
+	stopAutomation = function(reason)
+		auto.running = false
+		cfg.autoEnabled = false
+		setToggleProgrammatic("autoEnabled", false)
+		if auto.state == "FIGHT" then
+			setAutoState("FIGHT", "Stopping - finishing the current minigame...")
+		else
+			setAutoState("IDLE", reason or "Idle - automation is off.")
+		end
+		if refreshStatusUI then
+			pcall(refreshStatusUI)
+		end
+		scheduleSave()
+	end
+
+	
+	
+	task.spawn(function()
+		while running do
+			local ok, err = pcall(function()
+				if not auto.running or not cfg.autoEnabled then
+					if auto.state ~= "IDLE" then
+						setAutoState("IDLE", "Idle - automation is off.")
+					end
+					return
+				end
+				if not isAutoActive() then
+					stopAutomation("Minigame auto-play is required for auto-catch.")
+					return
+				end
+				if not ensureModules() then
+					setAutoState("WAIT", "Waiting for game harpoon modules...")
+					task.wait(0.5)
+					return
+				end
+				runAttempt()
+			end)
+			if not ok then
+				log("Automation loop error:", err)
+				pcall(restoreAfterAttempt, false)
+				setAutoState("COOLDOWN", "Recovered from an error - retrying...")
+				task.wait(0.5)
+			end
+			task.wait(0.05)
+		end
+	end)
+end
+
+
+
+
+
+do
+	
+	local stateLabels = {
+		WAIT = "Waiting",
+		PREPARE = "Preparing",
+		TELEPORT = "Moving",
+		AIM = "Aiming",
+		FIGHT = "Fighting",
+		COOLDOWN = "Cooldown",
+	}
+
+	refreshStatusUI = function()
+		if not running then
+			return
+		end
+		local text = auto.status or "Idle - automation is off."
+		local label = stateLabels[auto.state]
+		if label and string.sub(text, 1, #label) ~= label then
+			text = label .. " - " .. text
+		end
+		if overviewStatus then
+			overviewStatus:SetDesc(text)
+		end
+		if autoStatus then
+			autoStatus:SetDesc(text)
+		end
+	end
+
+	refreshStatsUI = function()
+		if not running then
+			return
+		end
+		local elapsed = formatDuration(os.clock() - stats.sessionStart)
+		local rate = stats.attempts > 0 and math.floor((stats.caught / stats.attempts) * 100 + 0.5) or 0
+		local text = string.format("Caught %d  |  Failed %d  |  Attempts %d  |  Success %d%%  |  Session %s", stats.caught, stats.failed, stats.attempts, rate, elapsed)
+		if stats.lastCatch then
+			text ..= "  |  Last catch: " .. tostring(stats.lastCatch.name)
+		end
+		if overviewStats then
+			overviewStats:SetDesc(text)
+		end
+		if autoStats then
+			autoStats:SetDesc(text)
+		end
+	end
+
+	refreshDetectedUI = function()
+		if not running then
+			return
+		end
+		local grandpas, regulars = 0, 0
+		local nearest = math.huge
+		local origin
+		local char = LocalPlayer.Character
+		local hrp = char and char:FindFirstChild("HumanoidRootPart")
+		local cam = Workspace.CurrentCamera
+		if hrp then
+			origin = hrp.Position
+		elseif cam then
+			origin = cam.CFrame.Position
+		end
+		for _, e in pairs(tracked) do
+			if e.hitbox and e.hitbox.Parent then
+				if e.isGrandpa then
+					grandpas += 1
+				else
+					regulars += 1
+				end
+				if origin then
+					local d = (e.hitbox.Position - origin).Magnitude
+					if d < nearest then
+						nearest = d
+					end
+				end
+			end
+		end
+		local nearestText = nearest < math.huge and formatDistance(nearest) or "-"
+		local espRegulars = cfg.espIncludeRegular and regulars or 0
+		local text = string.format("Grandpa %d  |  Regular tracked %d  |  In ESP %d  |  Nearest %s", grandpas, regulars, grandpas + espRegulars, nearestText)
+		if overviewDetected then
+			overviewDetected:SetDesc(text)
+		end
+		if espTracked then
+			espTracked:SetDesc(text)
+		end
+	end
+
+	
+	applyMenuKey = function()
+		local name = cfg.menuKey
+		local ok, keyCode = pcall(function()
+			return Enum.KeyCode[name]
+		end)
+		if not ok or typeof(keyCode) ~= "EnumItem" then
+			name = "RightShift"
+			keyCode = Enum.KeyCode.RightShift
+			cfg.menuKey = name
+		end
+		if Window then
+			pcall(function()
+				Window:SetToggleKey(keyCode)
+			end)
+		end
+		if heroPara then
+			heroPara:SetDesc("Auto Fish, teleport to players, Forsaken Shores levers, Grandpa Crab ESP + harpoon automation.\nPress " .. name .. " to open or close this menu. Unload lives in Settings.")
+		end
+		if controlsPara then
+			controlsPara:SetDesc(name .. " opens and closes the window. Drag the title bar to move it. The close (x) button only closes the window; use Unload below to stop the script cleanly.")
+		end
+	end
+
+	
+	local function readElementValue(info)
+		local ok, value = pcall(function()
+			return info.el.Value
+		end)
+		if not ok then
+			return nil
+		end
+		if info.kind == "slider" then
+			if type(value) == "table" then
+				return tonumber(value.Default)
+			end
+			return tonumber(value)
+		end
+		return value
+	end
+
+	local function syncConfigFromElements()
+		suppress += 1
+		for flag, info in pairs(elements) do
+			local value = readElementValue(info)
+			local default = DEFAULTS[flag]
+			if value ~= nil then
+				if info.kind == "slider" then
+					value = tonumber(value) or default
+					value = math.clamp(value, info.min, info.max)
+					cfg[flag] = value
+				elseif type(value) == type(default) then
+					cfg[flag] = value
+				end
+			end
+		end
+		suppress -= 1
+
+		
+		if not COLOR_BY_NAME[cfg.espColor] then
+			cfg.espColor = DEFAULTS.espColor
+		end
+		if cfg.autoTeleportMode ~= "Instant" and cfg.autoTeleportMode ~= "Smooth" then
+			cfg.autoTeleportMode = DEFAULTS.autoTeleportMode
+		end
+		cfg.espRangeDist = math.clamp(tonumber(cfg.espRangeDist) or DEFAULTS.espRangeDist, 20, 500)
+		cfg.espMaxDist = math.clamp(tonumber(cfg.espMaxDist) or DEFAULTS.espMaxDist, 100, 5000)
+		cfg.espTextSize = math.clamp(tonumber(cfg.espTextSize) or DEFAULTS.espTextSize, 10, 28)
+		cfg.autoMaxDistance = math.clamp(tonumber(cfg.autoMaxDistance) or DEFAULTS.autoMaxDistance, 50, 1000)
+		cfg.autoReactionMin = math.clamp(tonumber(cfg.autoReactionMin) or DEFAULTS.autoReactionMin, 0.04, 0.60)
+		cfg.autoReactionMax = math.clamp(tonumber(cfg.autoReactionMax) or DEFAULTS.autoReactionMax, cfg.autoReactionMin, 0.90)
+		cfg.autoClickMin = math.clamp(tonumber(cfg.autoClickMin) or DEFAULTS.autoClickMin, 0.04, 0.40)
+		cfg.autoClickMax = math.clamp(tonumber(cfg.autoClickMax) or DEFAULTS.autoClickMax, cfg.autoClickMin, 0.60)
+		cfg.autoBetweenDelay = math.clamp(tonumber(cfg.autoBetweenDelay) or DEFAULTS.autoBetweenDelay, 0.2, 3.0)
+		cfg.autoFailCooldown = math.clamp(tonumber(cfg.autoFailCooldown) or DEFAULTS.autoFailCooldown, 2, 30)
+		if cfg.fishPreset ~= "Legit" and cfg.fishPreset ~= "Blatant (risky)" then
+			cfg.fishPreset = DEFAULTS.fishPreset
+		end
+		cfg.fishCastPower = math.clamp(tonumber(cfg.fishCastPower) or DEFAULTS.fishCastPower, 40, 100)
+		cfg.fishCastDelay = math.clamp(tonumber(cfg.fishCastDelay) or DEFAULTS.fishCastDelay, 0.3, 5.0)
+		if type(cfg.menuKey) ~= "string" then
+			cfg.menuKey = DEFAULTS.menuKey
+		end
+
+		
+		for flag, info in pairs(elements) do
+			if flag ~= "autoEnabled" then
+				if info.kind == "slider" then
+					local v = cfg[flag]
+					if type(v) == "number" and readElementValue(info) ~= v then
+						setSliderProgrammatic(flag, v)
+					end
+				elseif info.kind == "toggle" then
+					if info.el.Value ~= cfg[flag] then
+						setToggleProgrammatic(flag, cfg[flag])
+					end
+				elseif info.kind == "dropdown" then
+					if info.el.Value ~= cfg[flag] then
+						suppress += 1
+						pcall(function()
+							info.el:Select(cfg[flag])
+						end)
+						suppress -= 1
+					end
+				elseif info.kind == "keybind" then
+					if info.el.Value ~= cfg[flag] then
+						pcall(function()
+							info.el:Set(cfg[flag])
+						end)
+					end
+				end
+			end
+		end
+	end
+
+	local function applyRuntimeFromConfig()
+		grandpaColor = COLOR_BY_NAME[cfg.espColor] or COLOR_PRESETS[1].color
+		applyMenuKey()
+		if elements.menuKey then
+			elements.menuKey.lastValue = cfg.menuKey
+		end
+		if auto.running and not cfg.autoClickEnabled then
+			stopAutomation("Idle - automation is off.")
+		elseif not auto.running and cfg.autoEnabled then
+			cfg.autoEnabled = false
+			setToggleProgrammatic("autoEnabled", false)
+		end
+		
+		if not fish.running and cfg.fishEnabled then
+			cfg.fishEnabled = false
+			setToggleProgrammatic("fishEnabled", false)
+		end
+		if not leverState.running and cfg.leverAutoEnabled then
+			cfg.leverAutoEnabled = false
+			setToggleProgrammatic("leverAutoEnabled", false)
+		end
+		if not heaven.running and cfg.heavenAutoEnabled then
+			cfg.heavenAutoEnabled = false
+			setToggleProgrammatic("heavenAutoEnabled", false)
+		end
+		if not moneyFarm.running then
+			for _, flag in ipairs({ "moneyFarmDepths", "moneyFarmLivingGarden", "moneyFarmCastaway" }) do
+				if cfg[flag] then
+					cfg[flag] = false
+					setToggleProgrammatic(flag, false)
+				end
+			end
+		end
+		if not apollo.running and cfg.apolloAutoEnabled then
+			cfg.apolloAutoEnabled = false
+			setToggleProgrammatic("apolloAutoEnabled", false)
+		end
+		if refreshESP then
+			refreshESP()
+		end
+		syncHarpoonRange(cfg.espRangeAuto == true, false)
+		if refreshStatsUI then
+			refreshStatsUI()
+		end
+		if refreshDetectedUI then
+			refreshDetectedUI()
+		end
+		if refreshStatusUI then
+			refreshStatusUI()
+		end
+	end
+
+	local saveToken = 0
+
+	saveConfigNow = function()
+		if not configObj then
+			return false
+		end
+		local ok, err = pcall(function()
+			configObj:Save()
+		end)
+		if not ok then
+			log("Config save failed:", err)
+			return false
+		end
+		return true
+	end
+
+	scheduleSave = function()
+		if not running or not configObj then
+			return
+		end
+		saveToken += 1
+		local token = saveToken
+		task.delay(0.6, function()
+			if not running or token ~= saveToken then
+				return
+			end
+			saveConfigNow()
+		end)
+	end
+
+	reloadConfigFromDisk = function()
+		if not configObj then
+			notify("Config unavailable", "Config manager is not available in this environment.", "triangle-alert", 4, false)
+			return
+		end
+		if type(isfile) == "function" and not isfile(configObj.Path) then
+			notify("No saved config", "Press Save config now first to create the file.", "triangle-alert", 4, false)
+			return
+		end
+		configLoading = true
+		local ok, result, err = pcall(function()
+			return configObj:Load()
+		end)
+		task.wait(0.25)
+		configLoading = false
+		if not ok or result == false then
+			local msg = tostring(ok and (err or result) or result)
+			notify("Load failed", msg, "triangle-alert", 5, false)
+			return
+		end
+		syncConfigFromElements()
+		applyRuntimeFromConfig()
+		notify("Config loaded", "Saved settings were applied.", "folder-open", 3, false)
+	end
+
+	resetConfigDefaults = function()
+		if auto.running or cfg.autoEnabled then
+			stopAutomation("Idle - automation is off.")
+		end
+		if fish.running then
+			stopAutoFish("Auto Fish is off.")
+		end
+		if leverState.running then
+			stopLeverAuto()
+		end
+		if heaven.running and stopHeavenAuto then
+			stopHeavenAuto(true)
+		end
+		if moneyFarm.running and stopMoneyFarm then
+			stopMoneyFarm("Defaults restored", true)
+		end
+		if apollo.running and stopApolloAuto then
+			stopApolloAuto("Defaults restored", true)
+		end
+		suppress += 1
+		for flag, info in pairs(elements) do
+			local default = DEFAULTS[flag]
+			cfg[flag] = default
+			if info.kind == "slider" then
+				setSliderProgrammatic(flag, default)
+			elseif info.kind == "dropdown" then
+				pcall(function()
+					info.el:Select(default)
+				end)
+			elseif info.kind == "keybind" then
+				pcall(function()
+					info.el:Set(default)
+				end)
+			elseif info.kind == "toggle" then
+				setToggleProgrammatic(flag, default)
+			end
+		end
+		suppress -= 1
+		applyRuntimeFromConfig()
+		saveConfigNow()
+		notify("Defaults restored", "Every setting is back to its default value.", "rotate-ccw", 3, false)
+	end
+
+	
+	
+	
+	configLoading = true
+	if Window.ConfigManager then
+		local okCfg, cfgResult = pcall(function()
+			return Window.ConfigManager:CreateConfig(CONFIG_NAME, true)
+		end)
+		if okCfg and cfgResult then
+			configObj = cfgResult
+			if configInfo then
+				configInfo:SetDesc("Auto-save: on  |  File: " .. tostring(configObj.Path))
+			end
+		else
+			configLoading = false
+			if configInfo then
+				configInfo:SetDesc("Config manager unavailable: " .. tostring(cfgResult))
+			end
+		end
+	else
+		configLoading = false
+		if configInfo then
+			configInfo:SetDesc("Config manager unavailable (executor lacks file access).")
+		end
+	end
+
+	
+	api.Unload = function()
+		if not running then
+			return
+		end
+		running = false
+		auto.running = false
+		cfg.autoEnabled = false
+		
+		if configObj then
+			pcall(function()
+				configObj:Save()
+			end)
+		end
+		
+		if apollo.running and stopApolloAuto then
+			pcall(stopApolloAuto, "Unloaded", true)
+		end
+		if moneyFarm.running and stopMoneyFarm then
+			pcall(stopMoneyFarm, "Unloaded", true)
+		end
+		if fish.running and stopAutoFish then
+			pcall(stopAutoFish, "Unloaded")
+		end
+		if leverState.running and stopLeverAuto then
+			pcall(stopLeverAuto)
+		end
+		if heaven.running and stopHeavenAuto then
+			pcall(stopHeavenAuto, true)
+		end
+		if leverState.moved and leverState.savedCF then
+			local char = LocalPlayer.Character
+			if char and char.Parent then
+				pcall(function()
+					char:PivotTo(leverState.savedCF)
+				end)
+			end
+			leverState.moved = false
+		end
+		if hudDestroy then
+			pcall(hudDestroy)
+		end
+		
+		if auto.restoreAfterAttempt then
+			pcall(auto.restoreAfterAttempt, true)
+		end
+		
+		if moduleState.cleanupESP then
+			pcall(moduleState.cleanupESP)
+		end
+		
+		for _, conn in ipairs(connections) do
+			pcall(function()
+				conn:Disconnect()
+			end)
+		end
+		table.clear(connections)
+		table.clear(auto.cooldowns)
+		
+		local win = Window
+		Window = nil
+		if win then
+			pcall(function()
+				win:Destroy()
+			end)
+		end
+		if loader then
+			local ld = loader
+			loader = nil
+			pcall(function()
+				ld:Destroy()
+			end)
+		end
+		if genv[SCRIPT_KEY] == api then
+			genv[SCRIPT_KEY] = nil
+		end
+		log("Unloaded.")
+	end
+
+	api.Refresh = function()
+		if refreshESP then
+			refreshESP()
+		end
+		if refreshDetectedUI then
+			refreshDetectedUI()
+		end
+	end
+	api.Start = function()
+		startAutomation()
+	end
+	api.Stop = function()
+		stopAutomation()
+	end
+	api.Toggle = function()
+		if auto.running then
+			stopAutomation()
+		else
+			startAutomation()
+		end
+	end
+	api.StartFish = function()
+		if moneyFarm.running and stopMoneyFarm then
+			stopMoneyFarm("Auto Fish started manually", true)
+		end
+		if apollo.running and stopApolloAuto then
+			stopApolloAuto("Auto Fish started manually", true)
+		end
+		startAutoFish()
+	end
+	api.StopFish = function()
+		if moneyFarm.running and stopMoneyFarm then
+			stopMoneyFarm("Auto Fish stopped")
+		elseif apollo.running and stopApolloAuto then
+			stopApolloAuto("Auto Fish stopped")
+		else
+			stopAutoFish()
+		end
+	end
+	api.ToggleFish = function()
+		if moneyFarm.running and stopMoneyFarm then
+			stopMoneyFarm("Auto Fish stopped")
+		elseif apollo.running and stopApolloAuto then
+			stopApolloAuto("Auto Fish stopped")
+		elseif fish.running then
+			stopAutoFish()
+		else
+			startAutoFish()
+		end
+	end
+	api.StartLevers = function()
+		startLeverAuto()
+	end
+	api.StopLevers = function()
+		stopLeverAuto()
+	end
+	api.TeleportTo = function(player)
+		teleportToPlayer(player)
+	end
+	api.StartHeaven = function()
+		startHeavenAuto()
+	end
+	api.StopHeaven = function()
+		stopHeavenAuto()
+	end
+	api.RefreshHeaven = function()
+		refreshHeavenProgress()
+	end
+	api.StartMoneyFarm = function(method)
+		startMoneyFarm(method or "living")
+	end
+	api.StopMoneyFarm = function()
+		stopMoneyFarm()
+	end
+	api.StartApollo = function()
+		startApolloAuto()
+	end
+	api.StopApollo = function()
+		stopApolloAuto()
+	end
+	api.RefreshApollo = function()
+		refreshApolloProgress()
+	end
+	api.LeverTargets = function()
+		return leverEspState.list
+	end
+	api.SaveConfig = function()
+		return saveConfigNow()
+	end
+	api.LoadConfig = reloadConfigFromDisk
+	api.ResetConfig = resetConfigDefaults
+	api.Config = cfg
+	api.State = auto
+	api.Stats = stats
+	api.Fish = fish
+	api.FishStats = fishStats
+	api.Heaven = heaven
+	api.MoneyFarm = moneyFarm
+	api.Apollo = apollo
+	api.Elements = elements
+	api.Window = Window
+	api.Version = "1.5.0"
+	genv[SCRIPT_KEY] = api
+
+	
+	applyMenuKey()
+	if elements.menuKey then
+		elements.menuKey.lastValue = cfg.menuKey
+	end
+	refreshESP()
+	initialScanDone = true
+	syncHarpoonRange(false, true)
+	updateHarpoonUI()
+	refreshDetectedUI()
+	refreshStatusUI()
+	refreshStatsUI()
+	if createHUD then
+		pcall(createHUD)
+	end
+	if refreshPlayerList then
+		pcall(refreshPlayerList, true)
+	end
+	if refreshLeverTargets then
+		pcall(refreshLeverTargets, true)
+	end
+
+	
+	task.spawn(function()
+		if moduleState.ensure then
+			moduleState.ensure()
+		end
+	end)
+
+	
+	connections[#connections + 1] = LocalPlayer.CharacterAdded:Connect(function()
+		task.delay(0.75, function()
+			if not running then
+				return
+			end
+			refreshESP()
+			syncHarpoonRange(false, true)
+			updateHarpoonUI()
+			refreshDetectedUI()
+		end)
+	end)
+
+	
+	if configObj then
+		task.delay(0.9, function()
+			if not running then
+				configLoading = false
+				return
+			end
+			syncConfigFromElements()
+			configLoading = false
+			applyRuntimeFromConfig()
+			log("Config ready:", tostring(configObj.Path))
+		end)
+	else
+		configLoading = false
+	end
+
+	
+	task.spawn(function()
+		local lastStatus = 0
+		local lastDetected = 0
+		local lastHarpoon = 0
+		local lastPlayers = os.clock()
+		local lastLevers = 0
+		local lastRescan = os.clock()
+		while running do
+			task.wait(0.5)
+			if running then
+				local now = os.clock()
+
+				
+				local info = elements.menuKey
+				if info and info.kind == "keybind" then
+					local value = info.el.Value
+					if type(value) == "string" and value ~= info.lastValue then
+						local okK, keyCode = pcall(function()
+							return Enum.KeyCode[value]
+						end)
+						if okK and typeof(keyCode) == "EnumItem" then
+							info.lastValue = value
+							cfg.menuKey = value
+							applyMenuKey()
+							scheduleSave()
+						else
+							pcall(function()
+								info.el:Set(info.lastValue)
+							end)
+							notify("Key not supported", "Choose a keyboard key for the menu toggle.", "triangle-alert", 4, false)
+						end
+					end
+				end
+
+				if now - lastStatus >= 0.5 then
+					lastStatus = now
+					refreshStatusUI()
+					refreshStatsUI()
+				end
+				if now - lastDetected >= 1.0 then
+					lastDetected = now
+					refreshDetectedUI()
+				end
+				if now - lastHarpoon >= 1.0 then
+					lastHarpoon = now
+					syncHarpoonRange(false, true)
+					updateHarpoonUI()
+				end
+				if now - lastRescan >= 4.0 then
+					lastRescan = now
+					refreshESP()
+				end
+				if now - lastLevers >= 1.5 then
+					lastLevers = now
+					if refreshLeverTargets then
+						pcall(refreshLeverTargets, false)
+					end
+				end
+				if now - lastPlayers >= 4.0 then
+					lastPlayers = now
+					if refreshPlayerList then
+						pcall(refreshPlayerList, false)
+					end
+				end
+			end
+		end
+	end)
+
+	
+	if loader then
+		loader:SetStage(0.97, "Ready")
+		local waitStart = os.clock()
+		while loader and loader.alive and loader:GetProgress() < 0.95 and os.clock() - waitStart < 0.9 do
+			task.wait(0.03)
+		end
+		if loader then
+			loader:SetStage(1.0, "Loaded  ·  enjoy!")
+		end
+		task.wait(0.25)
+		local ld = loader
+		loader = nil
+		if ld then
+			ld:FadeOut(0.45)
+		end
+	end
+
+	log("Loaded. Press RightShift to toggle the menu; Unload is in Settings.")
+end

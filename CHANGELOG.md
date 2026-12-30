@@ -4,6 +4,11 @@ All notable changes to the Lunarium Roblox script hub are listed here.
 
 ## 2026-12-30
 
+### Hub 1.4.0 — Fisch + WindUI mirror
+- Added the Fisch hub (`games/fisch.lua`, PlaceId `16732694052`) and the standalone Grandpa Horseshoe Crab ESP script (`games/grandpa_horseshoe_esp.lua`) to the repository and to the hub registry.
+- Mirrored WindUI (`windui/main.lua`, `windui/icons.lua`) in the repository; all scripts now load WindUI from the GitHub Pages mirror.
+- New Fisch landing page, updated sitemap and docs.
+
 ### Hub 1.3.0 — GitHub Pages
 - Moved the hub loader and website to GitHub Pages (`mixutin.github.io/lunarium-roblox-luas`).
 - New loadstring: `loadstring(game:HttpGet("https://mixutin.github.io/lunarium-roblox-luas/hub.lua"))()`
