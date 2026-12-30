@@ -221,6 +221,9 @@ local moneyFarm = {
 	prevCastDelay = nil,
 	prevAutoEquip = nil,
 	selling = false,
+	knownInv = {},
+	samples = {},
+	rateLabel = "...",
 }
 local apollo = {
 	running = false,
@@ -1040,7 +1043,7 @@ end)
 local okWindow, windowResult = pcall(function()
 	return WindUI:CreateWindow({
 		Title = "lunarium.space",
-		Author = "lunarium.space",
+		Author = "Fisch",
 		Folder = "lunarium",
 		Icon = "moon",
 		Theme = "Lunarium Blue",
@@ -1484,7 +1487,7 @@ local moneySection = moneyTab:Section({
 	BoxBorder = true,
 	Opened = true,
 })
-addToggle(moneySection, "moneyAutoSell", "Auto-sell fish", "Sells everything not favourited automatically and counts the C$ you actually receive")
+addToggle(moneySection, "moneyAutoSell", "Auto-sell fish", "Sells every fish you catch during the farm (including rare expensive ones) and counts the C$ you actually receive. Fish already in your inventory are never sold.")
 addToggle(moneySection, "moneyUseTotems", "Use owned luck totems", "Pops the method's luck totems at the spot when they are in your backpack (consumes them)")
 moneyStatusPara = moneySection:Paragraph({ Title = "Status", Desc = "Idle - Money Farm is off." })
 moneyStatsPara = moneySection:Paragraph({ Title = "Live stats", Desc = "Earned 0 C$  |  0 C$/hour  |  0 sales  |  0 catches  |  Session 0s" })
@@ -1511,8 +1514,8 @@ local function addMoneyMethod(flag, methodId, title, desc)
 	end)
 end
 addMoneyMethod("moneyFarmLivingGarden", "living", "Living Garden", "Top late-game money spot - Living Garden pond with Northstar Borealis + Clearcast totems (when owned) and auto-sell")
-addMoneyMethod("moneyFarmCastaway", "castaway", "Castaway Cliffs", "Cliff pond fishing with auto-sell")
-addMoneyMethod("moneyFarmDepths", "depths", "The Depths", "Deep cave pool fishing with auto-sell")
+addMoneyMethod("moneyFarmCastaway", "castaway", "Castaway Cliffs", "Cliff pond fishing with auto-sell (low-value spot, Living Garden pays far more)")
+addMoneyMethod("moneyFarmDepths", "depths", "The Depths", "Deep cave pool fishing with auto-sell (low-value spot, Living Garden pays far more)")
 
 local moneyHelp = moneyTab:Section({ Title = "Info", Icon = "info", Opened = false })
 moneyHelp:Paragraph({
@@ -1521,7 +1524,11 @@ moneyHelp:Paragraph({
 })
 moneyHelp:Paragraph({
 	Title = "Auto-sell",
-	Desc = "After catches the farm sells every fish that is not favourited. Favourite the fish you want to keep first.",
+	Desc = "The farm sells only the fish it catches during the session - including rare and expensive ones such as Petal Ray, Orchid Anglerfish, Garden Crab and Flower Guardian. Fish that were already in your inventory (favourited or not) are never touched, and the last catch is flushed when you stop.",
+})
+moneyHelp:Paragraph({
+	Title = "Rate",
+	Desc = "C$ per hour is a rolling 60 second window over the C$ you actually received, so it settles after the first minute instead of showing inflated numbers.",
 })
 moneyHelp:Paragraph({
 	Title = "Totems",
@@ -3741,6 +3748,57 @@ do
 		return true, delta, after
 	end
 
+	local function getInventoryTable()
+		local ok, dc = pcall(function()
+			return require(ReplicatedStorage.client.legacyControllers.DataController)
+		end)
+		if ok and type(dc) == "table" and dc.InventoryReplicator and dc.InventoryReplicator.Data then
+			return dc.InventoryReplicator.Data.Inventory
+		end
+		return nil
+	end
+
+	local function inventoryKeys()
+		local set = {}
+		local inv = getInventoryTable()
+		if inv then
+			for k in pairs(inv) do
+				set[k] = true
+			end
+		end
+		return set
+	end
+
+	local fishLibCache = nil
+	local function isFishName(name)
+		if fishLibCache == nil then
+			local ok, lib = pcall(function()
+				return require(ReplicatedStorage.shared.modules.library)
+			end)
+			fishLibCache = (ok and type(lib) == "table" and type(lib.fish) == "table") and lib.fish or false
+		end
+		return fishLibCache and fishLibCache[name] ~= nil or false
+	end
+
+	
+	
+	local function countUnsoldFish()
+		local inv = getInventoryTable()
+		if not inv then
+			return 0
+		end
+		local n = 0
+		for k, v in pairs(inv) do
+			if not moneyFarm.knownInv[k] and type(v) == "table" and type(v.name) == "string" then
+				local fav = type(v.sub) == "table" and v.sub.Favourited == true
+				if not fav and isFishName(v.name) then
+					n += 1
+				end
+			end
+		end
+		return n
+	end
+
 	local function getEquippedRodTool()
 		local char = LocalPlayer.Character
 		if not char then
@@ -3790,71 +3848,103 @@ do
 	local function popTotem(name)
 		local tool = findToolByName(name)
 		if not tool then
-			return false
+			return false, "not in backpack"
 		end
 		local char = LocalPlayer.Character
 		local hum = char and char:FindFirstChildOfClass("Humanoid")
 		if not hum then
-			return false
+			return false, "no character"
 		end
 		if tool.Parent ~= char then
 			pcall(function()
 				hum:UnequipTools()
 			end)
 			task.wait(0.25)
-			pcall(function()
-				hum:EquipTool(tool)
-			end)
-			task.wait(0.8)
-			if tool.Parent ~= char then
+			for _ = 1, 3 do
+				if tool.Parent == nil then
+					break
+				end
 				pcall(function()
 					hum:EquipTool(tool)
 				end)
-				task.wait(0.6)
+				local waited = 0
+				while tool.Parent ~= char and waited < 0.5 and tool.Parent ~= nil do
+					task.wait(0.05)
+					waited += 0.05
+				end
+				if tool.Parent == char then
+					break
+				end
+				task.wait(0.2)
 			end
 		end
 		if tool.Parent ~= char then
-			return false
-		end
-		
-		pcall(function()
-			tool:Activate()
-		end)
-		task.wait(0.7)
-		if tool.Parent == nil then
-			return true
+			return false, "could not equip"
 		end
 		local vim = nil
 		pcall(function()
 			vim = game:GetService("VirtualInputManager")
 		end)
-		if vim then
-			local okv, vp = pcall(function()
-				return Workspace.CurrentCamera.ViewportSize
-			end)
-			if not okv or not vp then
-				vp = Vector2.new(1280, 720)
+		for _ = 1, 2 do
+			if tool.Parent == nil then
+				break
 			end
-			local cx, cy = vp.X / 2, vp.Y / 2
 			pcall(function()
-				vim:SendMouseMoveEvent(cx, cy, game)
-				task.wait(0.06)
-				vim:SendMouseButtonEvent(cx, cy, 0, true, game, 1)
-				task.wait(0.12)
-				vim:SendMouseButtonEvent(cx, cy, 0, false, game, 1)
+				tool:Activate()
+			end)
+			task.wait(0.25)
+			if tool.Parent == nil then
+				break
+			end
+			if vim then
+				local okv, vp = pcall(function()
+					return Workspace.CurrentCamera.ViewportSize
+				end)
+				if not okv or not vp then
+					vp = Vector2.new(1280, 720)
+				end
+				local cx, cy = vp.X / 2, vp.Y / 2
+				pcall(function()
+					vim:SendMouseMoveEvent(cx, cy, game)
+					task.wait(0.08)
+					vim:SendMouseButtonEvent(cx, cy, 0, true, game, 1)
+					task.wait(0.12)
+					vim:SendMouseButtonEvent(cx, cy, 0, false, game, 1)
+				end)
+				task.wait(0.7)
+			end
+		end
+		local consumed = tool.Parent == nil
+		if not consumed and tool.Parent == char then
+			pcall(function()
+				hum:UnequipTools()
 			end)
 		end
-		task.wait(0.9)
-		return tool.Parent == nil
+		if consumed then
+			return true, "used"
+		end
+		return false, "not consumed"
 	end
 
 	local function refreshMoneyStatsText()
 		local elapsed = moneyFarm.running and (os.clock() - moneyFarm.sessionStart) or (moneyFarm.lastElapsed or 0)
-		if elapsed > 0 then
-			moneyFarm.rateNow = moneyFarm.earned / elapsed * 3600
+		
+		local now = os.clock()
+		local samples = moneyFarm.samples or {}
+		local windowSum = 0
+		for i = #samples, 1, -1 do
+			if now - samples[i].t > 60 then
+				table.remove(samples, i)
+			else
+				windowSum += samples[i].d
+			end
+		end
+		if elapsed >= 12 then
+			moneyFarm.rateNow = windowSum / math.min(elapsed, 60) * 3600
 		else
 			moneyFarm.rateNow = 0
 		end
+		moneyFarm.rateLabel = elapsed >= 12 and (formatMoney(moneyFarm.rateNow) .. " C$/hr") or "sampling..."
 		local catches = moneyFarm.running and (fishStats.caught - moneyFarm.catchesStart) or moneyFarm.catches
 		if catches < 0 then
 			catches = 0
@@ -3865,9 +3955,9 @@ do
 		local coinsText = moneyFarm.coinsNow and (formatMoney(moneyFarm.coinsNow) .. " C$") or "-"
 		local lastText = moneyFarm.sales > 0 and ("+" .. formatMoney(moneyFarm.lastSale) .. " C$") or "-"
 		moneyFarm.statsText = string.format(
-			"Earned: %s C$  |  Rate: %s C$/hour  |  Sales: %d  |  Catches: %d  |  Avg/catch: %s C$  |  Last sale: %s  |  Session: %s  |  Coins: %s",
+			"Earned: %s C$  |  Rate (60s): %s  |  Sales: %d  |  Catches: %d  |  Avg/catch: %s C$  |  Last sale: %s  |  Session: %s  |  Coins: %s",
 			formatMoney(moneyFarm.earned),
-			formatMoney(moneyFarm.rateNow),
+			moneyFarm.rateLabel or "...",
 			moneyFarm.sales,
 			catches,
 			formatMoney(avg),
@@ -3891,19 +3981,26 @@ do
 					catches = 0
 				end
 				moneyFarm.catches = catches
-				if cfg.moneyAutoSell and catches > moneyFarm.soldCatchMark and os.clock() >= (moneyFarm.nextSellAt or 0) then
-					local now = os.clock()
+				
+				
+				local newFish = countUnsoldFish()
+				local now = os.clock()
+				if cfg.moneyAutoSell and (newFish > 0 or catches > moneyFarm.soldCatchMark) and now >= (moneyFarm.nextSellAt or 0) then
 					local sold, delta, after = sellAllNow()
 					if sold then
-						moneyFarm.sales += 1
-						moneyFarm.lastSale = delta
-						moneyFarm.lastSaleAt = now
-						moneyFarm.earned += delta
+						if delta > 0 then
+							moneyFarm.sales += 1
+							moneyFarm.lastSale = delta
+							moneyFarm.lastSaleAt = now
+							moneyFarm.earned += delta
+							moneyFarm.samples[#moneyFarm.samples + 1] = { t = now, d = delta }
+							moneyFarm.tone = "good"
+							mlog("sold +" .. tostring(delta), "sales=" .. moneyFarm.sales, "earned=" .. moneyFarm.earned, "catches=" .. catches)
+						end
 						moneyFarm.soldCatchMark = catches
-						moneyFarm.nextSellAt = os.clock() + 0.7
+						moneyFarm.knownInv = inventoryKeys()
+						moneyFarm.nextSellAt = os.clock() + 0.45
 						moneyFarm.coinsNow = after or readCoins()
-						moneyFarm.tone = delta > 0 and "good" or "normal"
-						mlog("sold +" .. tostring(delta), "sales=" .. moneyFarm.sales, "earned=" .. moneyFarm.earned, "catches=" .. catches)
 					else
 						moneyFarm.nextSellAt = now + 1.0
 					end
@@ -3913,8 +4010,8 @@ do
 				refreshMoneyStatsText()
 				local elapsed = os.clock() - moneyFarm.sessionStart
 				moneyFarm.hudDetail = string.format(
-					"%s C$/hr  ·  %s C$ earned  ·  %d fish  ·  %d sales  ·  %s",
-					formatMoney(moneyFarm.rateNow),
+					"%s  ·  %s C$ earned  ·  %d fish  ·  %d sales  ·  %s",
+					moneyFarm.rateLabel or "...",
 					formatMoney(moneyFarm.earned),
 					catches,
 					moneyFarm.sales,
@@ -3929,7 +4026,7 @@ do
 			if not okLoop then
 				mlog("loop error:", errLoop)
 			end
-			task.wait(0.25)
+			task.wait(0.18)
 		end
 	end
 
@@ -3987,6 +4084,9 @@ do
 		moneyFarm.rateNow = 0
 		moneyFarm.selling = false
 		moneyFarm.coinsNow = nil
+		moneyFarm.samples = {}
+		moneyFarm.rateLabel = "..."
+		moneyFarm.knownInv = inventoryKeys()
 		refreshMoneyStatsText()
 		stopAllMoneyToggles(methodKey)
 		cfg[method.flag] = true
@@ -4027,8 +4127,8 @@ do
 							moneyFarm.status = "Using " .. totemName
 							moneyFarm.detail = method.name
 							moneyFarm.hudDetail = "Using " .. totemName
-							local used = popTotem(totemName)
-							mlog("totem", totemName, used and "used" or "not used")
+							local used, why = popTotem(totemName)
+							mlog("totem", totemName, used and "used" or ("not used (" .. tostring(why) .. ")"))
 							task.wait(0.6)
 						end
 					end
@@ -4087,6 +4187,24 @@ do
 			stopAutoFish(silent and "Money Farm stopped" or (reason or "Money Farm stopped"))
 		end
 		resetFishingRod()
+		
+		
+		if cfg.moneyAutoSell then
+			local unsold = countUnsoldFish()
+			if unsold > 0 then
+				local sold, delta = sellAllNow()
+				if sold and delta > 0 then
+					moneyFarm.sales += 1
+					moneyFarm.lastSale = delta
+					moneyFarm.lastSaleAt = os.clock()
+					moneyFarm.earned += delta
+					moneyFarm.samples[#moneyFarm.samples + 1] = { t = os.clock(), d = delta }
+					moneyFarm.coinsNow = readCoins()
+					mlog("final flush sold +" .. tostring(delta), "leftover fish=" .. tostring(unsold))
+				end
+			end
+		end
+		moneyFarm.knownInv = inventoryKeys()
 		if moneyFarm.prevPreset then
 			setDropdownProgrammatic("fishPreset", moneyFarm.prevPreset)
 			moneyFarm.prevPreset = nil
