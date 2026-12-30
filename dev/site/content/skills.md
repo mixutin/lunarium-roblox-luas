@@ -1,36 +1,70 @@
 # OpenCode skills
 
-We build these scripts with an AI coding agent (**OpenCode**) and a set of **agent skills** — markdown instructions plus helper scripts that teach the agent how to use tools safely and consistently. Our custom skills are published in this repository under [`dev/skills/`](https://github.com/mixutin/lunarium-roblox-luas/tree/main/dev/skills) so anyone can copy them into their own AI workflow and make AI scripts too.
+We build these scripts with an AI coding agent (**OpenCode**) and a set of **agent skills** — markdown instructions plus helper scripts that teach the agent how to research games, build hubs and automate safely. All of our skills are published in this repository under [`dev/skills/`](https://github.com/mixutin/lunarium-roblox-luas/tree/main/dev/skills) so anyone can copy them into their own AI workflow and make AI scripts too.
 
 ## Published skills
+
+### `roblox-game-decompilation`
+
+*Decompile games, inspect remotes, verify payloads and write technical docs.*
+
+Files: `dev/skills/roblox-game-decompilation/SKILL.md`, `references/lua-expert-api.md`, `references/remote-probing.md`, `references/documentation-template.md`, `scripts/volt_dump_scripts.luau`, `scripts/batch_decompile.py`
+
+What it teaches the agent:
+
+- **Recon** a game read-only: PlaceId, remotes, replicated `Shared` modules, player attributes, folders, GUIs, workspace containers
+- **Catalog and dump client scripts** with `getscriptbytecode` + `base64` + `writefile` into the Volt workspace
+- **Batch decompile** bytecode with the `lua.expert` API (parallel Python script), and inspect small closures with `getconnections` / `getconstants` / `getupvalues` / `string.dump`
+- **Verify live**: probe skeleton with tagged prints, fake input tables for `firesignal`, `getconnections` handler calls, `fireproximityprompt`, streaming/model-load retries
+- **Common validation rules** (`TooSoon`, proximity-required upgrades, tool-in-character checks, BackpackFull)
+- **Write decompilation docs** from a template — mechanics, payload formats, timings, formulas — without redistributing game source code
+
+### `lunarium-hub-development`
+
+*Build and publish Lunarium-style hub scripts.*
+
+Files: `dev/skills/lunarium-hub-development/SKILL.md`, `references/windui-top-tabs.md`, `references/publish-pipeline.md`, `scripts/publish_github.mjs`
+
+What it teaches the agent:
+
+- Hub script architecture (single Luau file, WindUI mirror, per-game config name, public API, instant startup)
+- **WindUI wide window + horizontally scrollable top tabs** layout surgery (full code + pitfalls)
+- **Config policy**: active start/stop toggles never saved, never auto-started; passive default-on exception handling
+- **Publish pipeline**: comment stripping, mapping source → repo files, compile checks, no "AI" mentions, hub registry entry, docs/changelog updates
+- **Raw GitHub caching gotchas** and testing via commit-SHA URLs, loading the real hub loadstring, live probes
+- GitBook-style docs generator, cache-busted assets (`?v=<hash>`), GitHub Pages build verification, issue board
+
+### `roblox-automation-patterns`
+
+*Reliable Roblox automation and AFK progression loops.*
+
+Files: `dev/skills/roblox-automation-patterns/SKILL.md`, `references/knife-for-animals.md`, `references/fisch.md`, `references/gakuran.md`, `scripts/automation-snippets.luau`
+
+What it teaches the agent:
+
+- When and how to use **direct remote protocols** instead of cinematic UI paths (stand still, skip animations/cutscenes)
+- **Notifications from result events** (rarity, mutation, size, $/s, new, auto-sold) + native Roblox toast for rare catches
+- **Adaptive cooldowns** using server result reasons (`TooSoon` backoff) and single pending requests
+- **Target selection**, tool re-equip handling, proximity-sensitive upgrades and treadmill tap offers
+- **Inventory-safe selling** (session-only inventory diffing in Fisch; sell-worst-pets + auto-sell rarities in Knife For Animals)
+- **AFK loop orchestration**: progression sweep → train phase → catch phase, with clean stop paths
+- Concrete recipes for Knife For Animals (remotes, AFK loop, upgrades), Fisch (rod states, money farm, Nuke math, Forgotten Fang crafting) and Gakuran (combat locks, parry timing, evade i-frames)
 
 ### `volt-cli`
 
 Files: `dev/skills/volt-cli/SKILL.md`, `references/commands.md`, `scripts/volt-run.ps1`
 
-Teaches the agent how to drive the Volt CLI on Windows:
-
-- Check service/login state and list connected Roblox clients (`volt clients --json`)
-- Send Luau scripts to a client (`volt run --client <id> script.luau`)
-- Read and follow logs (`volt logs --client <id> --tail N --json`)
-- Launch, relaunch and stop tracked accounts; inspect updates and settings
-- Run scripts through the helper wrapper `scripts/volt-run.ps1`
+Drive the Volt CLI on Windows: check service/login, list clients, run scripts with `volt run`, read logs with `volt logs`, launch/relaunch/stop accounts, inspect settings, Volt Files, MCP and updates.
 
 ### `volt-roblox-script-dev`
 
 Files: `dev/skills/volt-roblox-script-dev/SKILL.md`, `references/drawing-and-esp.md`, `references/dump-analysis.md`, `references/fisch-roaming-fish.md`, `references/volt-cli.md`, `scripts/diag-template.luau`, `scripts/run-and-log.ps1`
 
-Teaches the agent how to develop, test and debug Roblox Luau scripts with Volt:
-
-- Writing clean executor scripts (ESP with `Drawing`, diagnostics, safe `pcall` boundaries, clean unload and connection cleanup)
-- Sending scripts with `volt run`, waiting, filtering JSON logs by tag
-- Dumping and analysing game scripts, base64 bytecode and decompilation
-- Diagnostic templates and run-and-log helpers
-- Lessons learned from Fisch research (roaming fish / hitbox scanning)
+Develop, test and debug Roblox Luau scripts with Volt: clean executor scripts, Drawing ESP patterns, diagnostics, dump analysis, run-and-log helpers and lessons from Fisch research.
 
 ## How to use them
 
-Copy a skill folder into your project's `.opencode/skills/` directory (or your global OpenCode skills folder). OpenCode automatically offers matching skills to the agent when a task fits. Example:
+Copy the skill folders into your project's `.opencode/skills/` directory (or your global OpenCode skills folder). OpenCode automatically offers matching skills to the agent when a task fits:
 
 ```powershell
 git clone https://github.com/mixutin/lunarium-roblox-luas
@@ -38,24 +72,20 @@ mkdir .opencode\skills -Force
 Copy-Item "lunarium-roblox-luas\dev\skills\*" ".opencode\skills\" -Recurse -Force
 ```
 
-Everything under `dev/skills/` is licensed **0BSD** — free to copy, edit and redistribute, with or without attribution.
+Our workspace uses these exact skills under `.opencode/skills/` while building Lunarium. Everything under `dev/skills/` is licensed **0BSD** — free to copy, edit and redistribute, with or without attribution.
 
 ## Other skills used in this workflow
 
-Alongside our custom Volt skills, the OpenCode environment provides general skills that we use while building Lunarium, including:
-
-- **Roblox development suite:** `roblox-game`, `roblox-luau`, `roblox-architecture`, `roblox-networking`, `roblox-security`, `roblox-performance`, `roblox-testing`, `roblox-ui`, `roblox-user-interfaces`, `roblox-vfx`, `roblox-animation`, `roblox-audio`, `roblox-camera`, `roblox-data`, `roblox-datastores`, `roblox-npc-ai`, `roblox-physics`, `roblox-tooling`, `roblox-rojo`, `roblox-open-cloud`, `roblox-mcp`, `roblox-studio-mcp`, `roblox-publish-checklist`, `roblox-monetization`, `roblox-gamepasses`, `roblox-analytics`, `roblox-growth`, `roblox-text`, `roblox-building`, etc.
-- **Tooling skills:** `browser` (in-app browser), `opencode` (how OpenCode works and how to extend it), `video-editing`, and `report` (issue reporting).
-
-The two custom skills we wrote and use every day on this project are the ones shipped in `dev/skills/`.
+Alongside our custom skills, the OpenCode environment provides general skills we use while building Lunarium, including the Roblox development suite (`roblox-game`, `roblox-luau`, `roblox-architecture`, `roblox-networking`, `roblox-security`, `roblox-performance`, `roblox-testing`, `roblox-ui`, `roblox-user-interfaces`, `roblox-vfx`, `roblox-animation`, `roblox-audio`, `roblox-camera`, `roblox-data`, `roblox-datastores`, `roblox-npc-ai`, `roblox-physics`, `roblox-tooling`, `roblox-rojo`, `roblox-open-cloud`, `roblox-mcp`, `roblox-studio-mcp`, `roblox-publish-checklist`, `roblox-monetization`, `roblox-gamepasses`, `roblox-analytics`, `roblox-growth`, `roblox-text`, `roblox-building`, etc.) plus `browser`, `opencode`, `video-editing` and `report`.
 
 ## Making your own AI scripts
 
 With the published skills + tools you can set up an agent to:
 
-1. Inspect a game's replicated modules and dump client scripts.
-2. Decompile and read specific controllers for remote names and payloads.
-3. Run probes live in Volt and read tagged logs.
-4. Build a WindUI hub script, compile-check it, publish it comment-stripped and test it live.
+1. Recon a game's replicated modules and dump client scripts.
+2. Batch decompile controllers and find remote names/payloads.
+3. Probe live in Volt and read tagged logs.
+4. Build a WindUI hub script, publish it comment-stripped and test it live.
+5. Apply proven automation patterns (notifications, adaptive cooldowns, AFK loops) and write docs.
 
-That is exactly the workflow described in [How we make the scripts](/dev/) and the [Blog](/blog/).
+That is exactly the workflow described in [How we make the scripts](/dev/), the [Decompilation guide](/dev/decompiling/) and the [Blog](/blog/).

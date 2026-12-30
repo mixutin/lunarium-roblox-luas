@@ -4,6 +4,12 @@ All notable changes to the Lunarium Roblox script hub are listed here.
 
 ## 2026-12-30
 
+### New OpenCode skills — decompilation, hub development, automation patterns
+- `roblox-game-decompilation`: full research workflow (recon, script catalog, `getscriptbytecode` dump, batch decompile with lua.expert, replicated module inspection, live remote probing, documentation templates, ethics) with `volt_dump_scripts.luau` and `batch_decompile.py`.
+- `lunarium-hub-development`: hub architecture, WindUI wide window + scrollable top tabs layout surgery, config policy, comment-stripped publish pipeline, raw GitHub caching / SHA live reload, docs site generator and GitHub Pages verification, with `publish_github.mjs`.
+- `roblox-automation-patterns`: direct remote protocols, result-event notifications, adaptive cooldowns, treadmill/upgrade/proximity handling, inventory-safe selling, AFK progression loop orchestration, game recipes for Knife For Animals, Fisch and Gakuran, plus automation snippets.
+- Published in `dev/skills/` and installed in the workspace `.opencode/skills/` so OpenCode can use them directly.
+
 ### Community board — game requests & feature suggestions
 - Added a **Requests & suggestions board** at `/board/`, powered by GitHub Issues: live open requests from the repository, filters for game requests / feature suggestions, 👍 vote counts, comments, status labels and refresh/caching.
 - Added GitHub issue forms: `.github/ISSUE_TEMPLATE/game-request.yml` (`game-request` label) and `feature-suggestion.yml` (`feature-suggestion` label), plus board status labels `accepted`, `in-progress`, `completed`, `declined`.

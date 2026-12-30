@@ -5,7 +5,7 @@ These are markdown copies of the development documentation rendered on the docs 
 - `development.md` — How we make the scripts
 - `decompiling.md` — Decompilation guide
 - `tools.md` — Tools & probes
-- `skills.md` — OpenCode skills
+- `skills.md` — OpenCode skills (decompilation, hub development, automation patterns, volt-cli, volt-roblox-script-dev)
 - `board.md` — Requests & suggestions board (GitHub Issues)
 - `contributing.md` — Contributing guidelines
 - `blog.md` — How we made the scripts (and everything else)

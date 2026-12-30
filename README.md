@@ -60,7 +60,7 @@ Everything we use to build, research and test the scripts is open source in this
 - **[Decompilation guide](https://mixutin.github.io/lunarium-roblox-luas/dev/decompiling/)** — how we dump client scripts, inspect remotes and document game mechanics without redistributing game code
 - **[Decompiled game docs](https://mixutin.github.io/lunarium-roblox-luas/dev/decompiled/)** — technical write-ups for [Knife For Animals](https://mixutin.github.io/lunarium-roblox-luas/dev/decompiled/knifeforanimals/), [Fisch](https://mixutin.github.io/lunarium-roblox-luas/dev/decompiled/fisch/) and [Gakuran](https://mixutin.github.io/lunarium-roblox-luas/dev/decompiled/gakuran/)
 - **[Tools](https://mixutin.github.io/lunarium-roblox-luas/dev/tools/)** — `publish_github.mjs`, script dumper, batch decompiler, probe scripts
-- **[OpenCode skills](https://mixutin.github.io/lunarium-roblox-luas/dev/skills/)** — our AI agent skills for Volt and Roblox script development, free to copy into your own AI workflow
+- **[OpenCode skills](https://mixutin.github.io/lunarium-roblox-luas/dev/skills/)** — our AI agent skills: `roblox-game-decompilation`, `lunarium-hub-development`, `roblox-automation-patterns`, `volt-cli`, `volt-roblox-script-dev` — free to copy into your own AI workflow
 - **[Blog: how we made everything](BLOG.md)** — the full story and engineering notes
 
 ## Features
@@ -89,7 +89,7 @@ windui/icons.lua                 WindUI icons mirror
 docs/                            GitBook-style documentation site (GitHub Pages)
 docs/assets/                     logo, banner, social-preview and site assets
 dev/                             open-source development tools, decompile pipeline, probes
-dev/skills/                      our OpenCode skills (volt-cli, volt-roblox-script-dev)
+dev/skills/                      our OpenCode skills (decompilation, hub dev, automation patterns, volt-cli, volt-roblox-script-dev)
 dev/docs/                        decompilation & engineering documentation (source markdown)
 dev/tools/                       publish script, script dumper, batch decompiler
 dev/probes/                      live research probes used for game documentation

@@ -4,6 +4,12 @@ All notable changes to Lunarium. The canonical file is [`CHANGELOG.md`](https://
 
 ## 2026-12-30
 
+### New OpenCode skills
+- Added `roblox-game-decompilation` (research workflow, script dump, batch decompile, live probing, doc templates + helper scripts).
+- Added `lunarium-hub-development` (hub architecture, WindUI top-tabs surgery, config policy, publish pipeline, docs generator + `publish_github.mjs`).
+- Added `roblox-automation-patterns` (direct remotes, notifications, adaptive cooldowns, inventory safety, AFK loops, game recipes for Knife For Animals / Fisch / Gakuran + snippets).
+- All skills published in `dev/skills/` under 0BSD and installed in the workspace `.opencode/skills/`.
+
 ### Community board — game requests & feature suggestions
 - New [Requests & suggestions board](/board/) powered by GitHub Issues: submits via ready-made GitHub forms (`game-request`, `feature-suggestion`), live open-request list, filters, 👍 vote counts, comments, status labels (`accepted`, `in-progress`, `completed`, `declined`), refresh and caching.
 - Issue templates added in `.github/ISSUE_TEMPLATE/`.
