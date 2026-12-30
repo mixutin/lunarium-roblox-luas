@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gakuran — technical notes | Lunarium Docs</title>
+<meta name="description" content="Gakuran combat model notes: victim-confirmed hits, BlockAck, CombatActionToken lockout, parry window, evade i-frames and automation design.">
+<meta name="robots" content="index, follow">
+<meta name="author" content="lunarium">
+<link rel="canonical" href="https://mixutin.github.io/lunarium-roblox-luas/dev/decompiled/gakuran/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Lunarium Docs">
+<meta property="og:title" content="Gakuran — technical notes | Lunarium Docs">
+<meta property="og:description" content="Gakuran combat model notes: victim-confirmed hits, BlockAck, CombatActionToken lockout, parry window, evade i-frames and automation design.">
+<meta property="og:url" content="https://mixutin.github.io/lunarium-roblox-luas/dev/decompiled/gakuran/">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%232563eb'/%3E%3Ctext x='32' y='45' font-size='40' font-family='Arial' font-weight='bold' text-anchor='middle' fill='white'%3El%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="../../../assets/style.css">
+<script>(function(){try{var t=localStorage.getItem('lunarium-theme');if(t)document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Gakuran — technical notes","description":"Gakuran combat model notes: victim-confirmed hits, BlockAck, CombatActionToken lockout, parry window, evade i-frames and automation design.","url":"https://mixutin.github.io/lunarium-roblox-luas/dev/decompiled/gakuran/","isPartOf":{"@type":"WebSite","name":"Lunarium Docs","url":"https://mixutin.github.io/lunarium-roblox-luas/"},"license":"https://opensource.org/license/0bsd"}</script>
+</head>
+<body>
+<header class="topbar">
+  <button class="icon-btn menu-btn" id="menuBtn" aria-label="Open navigation"><span></span><span></span><span></span></button>
+  <a class="brand" href="../../../"><span class="brand-mark">l</span><span class="brand-name">lunarium</span><span class="brand-badge">docs</span></a>
+  <div class="search-wrap"><input id="navSearch" type="search" placeholder="Search documentation..." autocomplete="off" aria-label="Search documentation"><kbd>/</kbd></div>
+  <div class="topbar-actions">
+    <a class="top-link" href="https://github.com/mixutin/lunarium-roblox-luas" target="_blank" rel="noopener">GitHub</a>
+    <button class="icon-btn" id="themeBtn" aria-label="Toggle dark mode" title="Toggle light / dark">◐</button>
+  </div>
+</header>
+<div class="layout">
+  <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+  <aside class="sidebar" id="sidebar">
+    <nav class="nav" aria-label="Documentation">
+      <div class="nav-section"><div class="nav-title">Getting started</div><a class="nav-link" href="../../../" data-nav>Introduction</a></div>
+<div class="nav-section"><div class="nav-title">Scripts</div><a class="nav-link" href="../../../knifeforanimals/" data-nav>Knife For Animals</a>
+<a class="nav-link" href="../../../fisch/" data-nav>Fisch</a>
+<a class="nav-link" href="../../../gakuran/" data-nav>Gakuran</a>
+<a class="nav-link" href="../../../rivals/" data-nav>Rivals</a>
+<a class="nav-link" href="../../../killstreak/" data-nav>Killstreak</a>
+<a class="nav-link" href="../../../sabersim/" data-nav>Saber Simulator</a></div>
+<div class="nav-section"><div class="nav-title">Development</div><a class="nav-link" href="../../../dev/" data-nav>How we make the scripts</a>
+<a class="nav-link" href="../../../dev/decompiling/" data-nav>Decompiling games</a>
+<a class="nav-link" href="../../../dev/decompiled/" data-nav>Decompiled game docs</a>
+<a class="nav-link" href="../../../dev/decompiled/knifeforanimals/" data-nav>Knife For Animals internals</a>
+<a class="nav-link" href="../../../dev/decompiled/fisch/" data-nav>Fisch internals</a>
+<a class="nav-link active" href="../../../dev/decompiled/gakuran/" data-nav>Gakuran internals</a>
+<a class="nav-link" href="../../../dev/tools/" data-nav>Tools &amp; probes</a>
+<a class="nav-link" href="../../../dev/skills/" data-nav>OpenCode skills</a>
+<a class="nav-link" href="../../../blog/" data-nav>Blog</a></div>
+<div class="nav-section"><div class="nav-title">Project</div><a class="nav-link" href="../../../changelog/" data-nav>Changelog</a>
+<a class="nav-link" href="../../../contributing/" data-nav>Contributing</a>
+<a class="nav-link" href="../../../disclaimer/" data-nav>Disclaimer &amp; License</a></div>
+      <div class="no-results" id="noResults" hidden>No matching pages</div>
+    </nav>
+    <div class="sidebar-foot">Free software under <strong>0BSD</strong> · copy anything</div>
+  </aside>
+  <main class="main">
+    <div class="content-wrap">
+      <article class="markdown">
+<h1 id="gakuran-technical-notes">Gakuran — technical notes<a class="anchor" href="#gakuran-technical-notes" aria-hidden="true">#</a></h1>
+<p><strong>Game:</strong> Gakuran · <strong>PlaceId:</strong> <code>128736949265057</code> · Lunarium Gakuran hub 1.0.0 research notes.</p>
+<p>These notes describe the combat model we observed and how the Gakuran script's automation is designed around it. They were written alongside the script for learning and documentation.</p>
+<h2 id="combat-model">Combat model<a class="anchor" href="#combat-model" aria-hidden="true">#</a></h2>
+<ul><li><strong>Victim-confirmed hits:</strong> the victim's client scans <code>workspace.Hitboxes</code> itself and reports being hit; hit registration is not taken from the attacker's word alone.</li><li><strong>Block validation:</strong> the server validates blocks with <code>BlockAck</code> equal to the block token the client sent. A block only counts if the acknowledgement matches.</li><li><strong>Attack lockout:</strong> a <code>CombatActionToken</code> attribute increments on every accepted M1/M2. During the lockout (about <strong>0.6 s</strong>) block and evade actions are rejected. The script reads the token and waits for the lock to clear before trying to parry or evade.</li><li><strong>Block cooldown:</strong> <strong>0.5 s</strong> after <code>Deactivated</code> specified in <code>CombatRemoteLimits</code>.</li><li><strong>Parry window:</strong> <strong>0.125 s</strong>. Rage Parry can skip facing checks and treats only hard CC/parry/calm as unsafe to swing.</li><li><strong>Evasive i-frames:</strong> Evasive grants <code>IFRAMES</code> for <strong>0.3 s</strong> only when idle; it is rejected during attack lock or while blocking. Auto Evade therefore checks lock and block state and has a cooldown-fallback scheduled via <code>evadeAt</code>.</li><li><strong>Rate limits:</strong> <code>ServerMinInterval</code> and sustained-action tables live in <code>CombatRemoteLimits</code>.</li><li><strong>M2:</strong> the server sets an <code>M2Cooldown</code> attribute; Auto M2 uses a 0.5 s cadence and skips when the attribute is active.</li></ul>
+<h2 id="automation-design-gakuran-100">Automation design (Gakuran 1.0.0)<a class="anchor" href="#automation-design-gakuran-100" aria-hidden="true">#</a></h2>
+<div class="table-wrap"><table><thead><tr><th>Feature</th><th>How it works</th></tr></thead><tbody><tr><td>ESP</td><td>Targets cached for 0.45 s, 15 Hz updates, nearest 12 cap, change-only <code>Drawing</code> writes, raycast visibility with a per-frame budget</td></tr><tr><td>Auto Parry</td><td>Starts blocking <code>parryLeadMs</code> (default 40 ms) before the hit lands, holds for lead + 90 ms, releases on parry broadcast, retries when on cooldown, reads local <code>Blocking</code> attribute and clears it</td></tr><tr><td>Rage Parry</td><td>Skips the facing check and only considers hard CC/parry/calm as unsafe</td></tr><tr><td>Hitbox Guard</td><td>Watches incoming hitboxes and reacts before hits register</td></tr><tr><td>Auto Evade</td><td>Uses <code>Evasive</code> when idle and safe; if locked, schedules a fallback evade as soon as the lock expires</td></tr><tr><td>Anti-stun</td><td>Clears <code>Stunned</code>, <code>CantAnything</code>, <code>Parried</code>, <code>Ragdoll</code>, <code>Guarantee…</code> etc. and restores <code>WalkSpeed = 16</code> and Humanoid state</td></tr><tr><td>Auto Attack (kill aura)</td><td>Sends M1 attempts only when the combat token lock is not active</td></tr><tr><td>Auto M2</td><td>0.5 s cadence, skipped while <code>M2Cooldown</code> is set</td></tr><tr><td>Target Rage orbit</td><td>30 Hz CFrame writes around the target, auto-picks nearest player when no target is locked, removes your character from classroom seats first</td></tr><tr><td>Lock-on</td><td>Faces the target with hysteresis (only turns when facing dot &lt; 0.995)</td></tr><tr><td>Retreat &amp; Return</td><td>Teleports to last safe CFrame + 3 studs or + 400 into the sky and holds CFrame every frame (Anchored did not replicate after teleports); returns when HP% crosses the return threshold or max wait expires</td></tr><tr><td>Auto Revive</td><td>Calls <code>Remotes.Revive</code>, then <code>KnockedGiveUp</code> variants (no-arg, <code>0</code>, <code>(0.01, true)</code>), with the exact flow verified live where possible</td></tr><tr><td>Auto Equip</td><td>Equips the configured weapon when missing</td></tr><tr><td>Movement</td><td>WalkSpeed, JumpPower, InfiniteJump, Fly, Teleport to player</td></tr><tr><td>Presets</td><td>Legit (safe), Semi-legit, Rage, Rage parry, Panic — plus <code>getgenv().LunariumSpace.Preset(&quot;Rage parry&quot;)</code></td></tr></tbody></table></div>
+<h2 id="performance-notes">Performance notes<a class="anchor" href="#performance-notes" aria-hidden="true">#</a></h2>
+<ul><li>Local frame rate measured 106–120 FPS with every feature enabled.</li><li>Lag spikes also occurred with all features off; they traced to shared server / Wi-Fi streaming hitches (teleports force area streaming), not to the script.</li><li>Cloudflare was not involved in gameplay.</li></ul>
+<h2 id="using-the-script">Using the script<a class="anchor" href="#using-the-script" aria-hidden="true">#</a></h2>
+<pre><code class="language-lua">loadstring(game:HttpGet(&quot;https://raw.githubusercontent.com/mixutin/lunarium-roblox-luas/main/hub.lua&quot;))()</code></pre>
+<p>See the <a href="../../../gakuran/">Gakuran script page</a> for the feature overview. Use at your own risk; not responsible for bans; educational purposes only.</p>
+      </article>
+      <nav class="pager">
+    <a class="pager-prev" href="../../../dev/decompiled/fisch/"><span>Previous</span><strong>Fisch — technical notes</strong></a>
+    <a class="pager-next" href="../../../dev/tools/"><span>Next</span><strong>Tools &amp; probes</strong></a>
+  </nav>
+      <footer class="site-footer">
+        <span>lunarium · free &amp; open source under 0BSD · tested on <a href="https://projectfrost.live/" target="_blank" rel="noopener">Project Frost</a> (free) and <a href="https://volt.rs/" target="_blank" rel="noopener">Volt</a> (paid)</span>
+        <span>Use at your own risk — not responsible for bans. Educational purposes and learning only.</span>
+      </footer>
+    </div>
+    <aside class="toc"><div class="toc-title">On this page</div><a href="#combat-model">Combat model</a><a href="#automation-design-gakuran-100">Automation design (Gakuran 1.0.0)</a><a href="#performance-notes">Performance notes</a><a href="#using-the-script">Using the script</a></aside>
+  </main>
+</div>
+<script src="../../../assets/app.js"></script>
+</body>
+</html>

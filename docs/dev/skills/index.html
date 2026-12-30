@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OpenCode skills | Lunarium Docs</title>
+<meta name="description" content="Our OpenCode AI agent skills for Volt and Roblox script development, published under 0BSD so you can make AI scripts too.">
+<meta name="robots" content="index, follow">
+<meta name="author" content="lunarium">
+<link rel="canonical" href="https://mixutin.github.io/lunarium-roblox-luas/dev/skills/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Lunarium Docs">
+<meta property="og:title" content="OpenCode skills | Lunarium Docs">
+<meta property="og:description" content="Our OpenCode AI agent skills for Volt and Roblox script development, published under 0BSD so you can make AI scripts too.">
+<meta property="og:url" content="https://mixutin.github.io/lunarium-roblox-luas/dev/skills/">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%232563eb'/%3E%3Ctext x='32' y='45' font-size='40' font-family='Arial' font-weight='bold' text-anchor='middle' fill='white'%3El%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="../../assets/style.css">
+<script>(function(){try{var t=localStorage.getItem('lunarium-theme');if(t)document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"OpenCode skills","description":"Our OpenCode AI agent skills for Volt and Roblox script development, published under 0BSD so you can make AI scripts too.","url":"https://mixutin.github.io/lunarium-roblox-luas/dev/skills/","isPartOf":{"@type":"WebSite","name":"Lunarium Docs","url":"https://mixutin.github.io/lunarium-roblox-luas/"},"license":"https://opensource.org/license/0bsd"}</script>
+</head>
+<body>
+<header class="topbar">
+  <button class="icon-btn menu-btn" id="menuBtn" aria-label="Open navigation"><span></span><span></span><span></span></button>
+  <a class="brand" href="../../"><span class="brand-mark">l</span><span class="brand-name">lunarium</span><span class="brand-badge">docs</span></a>
+  <div class="search-wrap"><input id="navSearch" type="search" placeholder="Search documentation..." autocomplete="off" aria-label="Search documentation"><kbd>/</kbd></div>
+  <div class="topbar-actions">
+    <a class="top-link" href="https://github.com/mixutin/lunarium-roblox-luas" target="_blank" rel="noopener">GitHub</a>
+    <button class="icon-btn" id="themeBtn" aria-label="Toggle dark mode" title="Toggle light / dark">◐</button>
+  </div>
+</header>
+<div class="layout">
+  <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+  <aside class="sidebar" id="sidebar">
+    <nav class="nav" aria-label="Documentation">
+      <div class="nav-section"><div class="nav-title">Getting started</div><a class="nav-link" href="../../" data-nav>Introduction</a></div>
+<div class="nav-section"><div class="nav-title">Scripts</div><a class="nav-link" href="../../knifeforanimals/" data-nav>Knife For Animals</a>
+<a class="nav-link" href="../../fisch/" data-nav>Fisch</a>
+<a class="nav-link" href="../../gakuran/" data-nav>Gakuran</a>
+<a class="nav-link" href="../../rivals/" data-nav>Rivals</a>
+<a class="nav-link" href="../../killstreak/" data-nav>Killstreak</a>
+<a class="nav-link" href="../../sabersim/" data-nav>Saber Simulator</a></div>
+<div class="nav-section"><div class="nav-title">Development</div><a class="nav-link" href="../../dev/" data-nav>How we make the scripts</a>
+<a class="nav-link" href="../../dev/decompiling/" data-nav>Decompiling games</a>
+<a class="nav-link" href="../../dev/decompiled/" data-nav>Decompiled game docs</a>
+<a class="nav-link" href="../../dev/decompiled/knifeforanimals/" data-nav>Knife For Animals internals</a>
+<a class="nav-link" href="../../dev/decompiled/fisch/" data-nav>Fisch internals</a>
+<a class="nav-link" href="../../dev/decompiled/gakuran/" data-nav>Gakuran internals</a>
+<a class="nav-link" href="../../dev/tools/" data-nav>Tools &amp; probes</a>
+<a class="nav-link active" href="../../dev/skills/" data-nav>OpenCode skills</a>
+<a class="nav-link" href="../../blog/" data-nav>Blog</a></div>
+<div class="nav-section"><div class="nav-title">Project</div><a class="nav-link" href="../../changelog/" data-nav>Changelog</a>
+<a class="nav-link" href="../../contributing/" data-nav>Contributing</a>
+<a class="nav-link" href="../../disclaimer/" data-nav>Disclaimer &amp; License</a></div>
+      <div class="no-results" id="noResults" hidden>No matching pages</div>
+    </nav>
+    <div class="sidebar-foot">Free software under <strong>0BSD</strong> · copy anything</div>
+  </aside>
+  <main class="main">
+    <div class="content-wrap">
+      <article class="markdown">
+<h1 id="opencode-skills">OpenCode skills<a class="anchor" href="#opencode-skills" aria-hidden="true">#</a></h1>
+<p>We build these scripts with an AI coding agent (<strong>OpenCode</strong>) and a set of <strong>agent skills</strong> — markdown instructions plus helper scripts that teach the agent how to use tools safely and consistently. Our custom skills are published in this repository under <a href="https://github.com/mixutin/lunarium-roblox-luas/tree/main/dev/skills" target="_blank" rel="noopener"><code>dev/skills/</code></a> so anyone can copy them into their own AI workflow and make AI scripts too.</p>
+<h2 id="published-skills">Published skills<a class="anchor" href="#published-skills" aria-hidden="true">#</a></h2>
+<h3 id="volt-cli"><code>volt-cli</code><a class="anchor" href="#volt-cli" aria-hidden="true">#</a></h3>
+<p>Files: <code>dev/skills/volt-cli/SKILL.md</code>, <code>references/commands.md</code>, <code>scripts/volt-run.ps1</code></p>
+<p>Teaches the agent how to drive the Volt CLI on Windows:</p>
+<ul><li>Check service/login state and list connected Roblox clients (<code>volt clients --json</code>)</li><li>Send Luau scripts to a client (<code>volt run --client &lt;id&gt; script.luau</code>)</li><li>Read and follow logs (<code>volt logs --client &lt;id&gt; --tail N --json</code>)</li><li>Launch, relaunch and stop tracked accounts; inspect updates and settings</li><li>Run scripts through the helper wrapper <code>scripts/volt-run.ps1</code></li></ul>
+<h3 id="volt-roblox-script-dev"><code>volt-roblox-script-dev</code><a class="anchor" href="#volt-roblox-script-dev" aria-hidden="true">#</a></h3>
+<p>Files: <code>dev/skills/volt-roblox-script-dev/SKILL.md</code>, <code>references/drawing-and-esp.md</code>, <code>references/dump-analysis.md</code>, <code>references/fisch-roaming-fish.md</code>, <code>references/volt-cli.md</code>, <code>scripts/diag-template.luau</code>, <code>scripts/run-and-log.ps1</code></p>
+<p>Teaches the agent how to develop, test and debug Roblox Luau scripts with Volt:</p>
+<ul><li>Writing clean executor scripts (ESP with <code>Drawing</code>, diagnostics, safe <code>pcall</code> boundaries, clean unload and connection cleanup)</li><li>Sending scripts with <code>volt run</code>, waiting, filtering JSON logs by tag</li><li>Dumping and analysing game scripts, base64 bytecode and decompilation</li><li>Diagnostic templates and run-and-log helpers</li><li>Lessons learned from Fisch research (roaming fish / hitbox scanning)</li></ul>
+<h2 id="how-to-use-them">How to use them<a class="anchor" href="#how-to-use-them" aria-hidden="true">#</a></h2>
+<p>Copy a skill folder into your project's <code>.opencode/skills/</code> directory (or your global OpenCode skills folder). OpenCode automatically offers matching skills to the agent when a task fits. Example:</p>
+<pre><code class="language-powershell">git clone https://github.com/mixutin/lunarium-roblox-luas
+mkdir .opencode\skills -Force
+Copy-Item &quot;lunarium-roblox-luas\dev\skills\*&quot; &quot;.opencode\skills\&quot; -Recurse -Force</code></pre>
+<p>Everything under <code>dev/skills/</code> is licensed <strong>0BSD</strong> — free to copy, edit and redistribute, with or without attribution.</p>
+<h2 id="other-skills-used-in-this-workflow">Other skills used in this workflow<a class="anchor" href="#other-skills-used-in-this-workflow" aria-hidden="true">#</a></h2>
+<p>Alongside our custom Volt skills, the OpenCode environment provides general skills that we use while building Lunarium, including:</p>
+<ul><li><strong>Roblox development suite:</strong> <code>roblox-game</code>, <code>roblox-luau</code>, <code>roblox-architecture</code>, <code>roblox-networking</code>, <code>roblox-security</code>, <code>roblox-performance</code>, <code>roblox-testing</code>, <code>roblox-ui</code>, <code>roblox-user-interfaces</code>, <code>roblox-vfx</code>, <code>roblox-animation</code>, <code>roblox-audio</code>, <code>roblox-camera</code>, <code>roblox-data</code>, <code>roblox-datastores</code>, <code>roblox-npc-ai</code>, <code>roblox-physics</code>, <code>roblox-tooling</code>, <code>roblox-rojo</code>, <code>roblox-open-cloud</code>, <code>roblox-mcp</code>, <code>roblox-studio-mcp</code>, <code>roblox-publish-checklist</code>, <code>roblox-monetization</code>, <code>roblox-gamepasses</code>, <code>roblox-analytics</code>, <code>roblox-growth</code>, <code>roblox-text</code>, <code>roblox-building</code>, etc.</li><li><strong>Tooling skills:</strong> <code>browser</code> (in-app browser), <code>opencode</code> (how OpenCode works and how to extend it), <code>video-editing</code>, and <code>report</code> (issue reporting).</li></ul>
+<p>The two custom skills we wrote and use every day on this project are the ones shipped in <code>dev/skills/</code>.</p>
+<h2 id="making-your-own-ai-scripts">Making your own AI scripts<a class="anchor" href="#making-your-own-ai-scripts" aria-hidden="true">#</a></h2>
+<p>With the published skills + tools you can set up an agent to:</p>
+<ol><li>Inspect a game's replicated modules and dump client scripts.</li><li>Decompile and read specific controllers for remote names and payloads.</li><li>Run probes live in Volt and read tagged logs.</li><li>Build a WindUI hub script, compile-check it, publish it comment-stripped and test it live.</li></ol>
+<p>That is exactly the workflow described in <a href="../../dev/">How we make the scripts</a> and the <a href="../../blog/">Blog</a>.</p>
+      </article>
+      <nav class="pager">
+    <a class="pager-prev" href="../../dev/tools/"><span>Previous</span><strong>Tools &amp; probes</strong></a>
+    <a class="pager-next" href="../../blog/"><span>Next</span><strong>Blog — how we made everything</strong></a>
+  </nav>
+      <footer class="site-footer">
+        <span>lunarium · free &amp; open source under 0BSD · tested on <a href="https://projectfrost.live/" target="_blank" rel="noopener">Project Frost</a> (free) and <a href="https://volt.rs/" target="_blank" rel="noopener">Volt</a> (paid)</span>
+        <span>Use at your own risk — not responsible for bans. Educational purposes and learning only.</span>
+      </footer>
+    </div>
+    <aside class="toc"><div class="toc-title">On this page</div><a href="#published-skills">Published skills</a><a href="#how-to-use-them">How to use them</a><a href="#other-skills-used-in-this-workflow">Other skills used in this workflow</a><a href="#making-your-own-ai-scripts">Making your own AI scripts</a></aside>
+  </main>
+</div>
+<script src="../../assets/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Blog — how we made everything | Lunarium Docs</title>
+<meta name="description" content="How we built the Lunarium Roblox script hub: WindUI top tabs, Fisch nuke math, Knife For Animals research, decompilation pipeline, open-source tools and skills.">
+<meta name="robots" content="index, follow">
+<meta name="author" content="lunarium">
+<link rel="canonical" href="https://mixutin.github.io/lunarium-roblox-luas/blog/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Lunarium Docs">
+<meta property="og:title" content="Blog — how we made everything | Lunarium Docs">
+<meta property="og:description" content="How we built the Lunarium Roblox script hub: WindUI top tabs, Fisch nuke math, Knife For Animals research, decompilation pipeline, open-source tools and skills.">
+<meta property="og:url" content="https://mixutin.github.io/lunarium-roblox-luas/blog/">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%232563eb'/%3E%3Ctext x='32' y='45' font-size='40' font-family='Arial' font-weight='bold' text-anchor='middle' fill='white'%3El%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="../assets/style.css">
+<script>(function(){try{var t=localStorage.getItem('lunarium-theme');if(t)document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Blog — how we made everything","description":"How we built the Lunarium Roblox script hub: WindUI top tabs, Fisch nuke math, Knife For Animals research, decompilation pipeline, open-source tools and skills.","url":"https://mixutin.github.io/lunarium-roblox-luas/blog/","isPartOf":{"@type":"WebSite","name":"Lunarium Docs","url":"https://mixutin.github.io/lunarium-roblox-luas/"},"license":"https://opensource.org/license/0bsd"}</script>
+</head>
+<body>
+<header class="topbar">
+  <button class="icon-btn menu-btn" id="menuBtn" aria-label="Open navigation"><span></span><span></span><span></span></button>
+  <a class="brand" href="../"><span class="brand-mark">l</span><span class="brand-name">lunarium</span><span class="brand-badge">docs</span></a>
+  <div class="search-wrap"><input id="navSearch" type="search" placeholder="Search documentation..." autocomplete="off" aria-label="Search documentation"><kbd>/</kbd></div>
+  <div class="topbar-actions">
+    <a class="top-link" href="https://github.com/mixutin/lunarium-roblox-luas" target="_blank" rel="noopener">GitHub</a>
+    <button class="icon-btn" id="themeBtn" aria-label="Toggle dark mode" title="Toggle light / dark">◐</button>
+  </div>
+</header>
+<div class="layout">
+  <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+  <aside class="sidebar" id="sidebar">
+    <nav class="nav" aria-label="Documentation">
+      <div class="nav-section"><div class="nav-title">Getting started</div><a class="nav-link" href="../" data-nav>Introduction</a></div>
+<div class="nav-section"><div class="nav-title">Scripts</div><a class="nav-link" href="../knifeforanimals/" data-nav>Knife For Animals</a>
+<a class="nav-link" href="../fisch/" data-nav>Fisch</a>
+<a class="nav-link" href="../gakuran/" data-nav>Gakuran</a>
+<a class="nav-link" href="../rivals/" data-nav>Rivals</a>
+<a class="nav-link" href="../killstreak/" data-nav>Killstreak</a>
+<a class="nav-link" href="../sabersim/" data-nav>Saber Simulator</a></div>
+<div class="nav-section"><div class="nav-title">Development</div><a class="nav-link" href="../dev/" data-nav>How we make the scripts</a>
+<a class="nav-link" href="../dev/decompiling/" data-nav>Decompiling games</a>
+<a class="nav-link" href="../dev/decompiled/" data-nav>Decompiled game docs</a>
+<a class="nav-link" href="../dev/decompiled/knifeforanimals/" data-nav>Knife For Animals internals</a>
+<a class="nav-link" href="../dev/decompiled/fisch/" data-nav>Fisch internals</a>
+<a class="nav-link" href="../dev/decompiled/gakuran/" data-nav>Gakuran internals</a>
+<a class="nav-link" href="../dev/tools/" data-nav>Tools &amp; probes</a>
+<a class="nav-link" href="../dev/skills/" data-nav>OpenCode skills</a>
+<a class="nav-link active" href="../blog/" data-nav>Blog</a></div>
+<div class="nav-section"><div class="nav-title">Project</div><a class="nav-link" href="../changelog/" data-nav>Changelog</a>
+<a class="nav-link" href="../contributing/" data-nav>Contributing</a>
+<a class="nav-link" href="../disclaimer/" data-nav>Disclaimer &amp; License</a></div>
+      <div class="no-results" id="noResults" hidden>No matching pages</div>
+    </nav>
+    <div class="sidebar-foot">Free software under <strong>0BSD</strong> · copy anything</div>
+  </aside>
+  <main class="main">
+    <div class="content-wrap">
+      <article class="markdown">
+<h1 id="how-we-made-the-lunarium-scripts-and-everything-else">How we made the Lunarium scripts (and everything else)<a class="anchor" href="#how-we-made-the-lunarium-scripts-and-everything-else" aria-hidden="true">#</a></h1>
+<p><em>A behind-the-scenes blog about building a multi-game Roblox script hub, researching games with decompilation and live probes, and open-sourcing every tool we use.</em></p>
+<h2 id="where-it-started">Where it started<a class="anchor" href="#where-it-started" aria-hidden="true">#</a></h2>
+<p>Lunarium began as a small collection of Roblox scripts shared with friends: a Fisch automation hub, a Gakuran combat suite, Rivals and Killstreak aim tools, and a tiny Saber Simulator helper. They all shared the same idea — a clean <a href="https://github.com/Footagesus/WindUI" target="_blank" rel="noopener">WindUI</a> menu with a blue dark theme, instant startup (no loading animation), per-game saved config, and public API functions under <code>getgenv().LunariumSpace</code>.</p>
+<p>At first the hub and games were served from a Cloudflare worker. Later we moved everything to <strong>GitHub</strong>:</p>
+<ul><li>Scripts and the WindUI mirror load straight from <code>raw.githubusercontent.com</code>, so an update is live the moment it is pushed.</li><li>The docs and website are served by <strong>GitHub Pages</strong> from the <code>docs/</code> folder.</li><li>Every change is a public commit. The repository is the product.</li></ul>
+<p>The loadstring became:</p>
+<pre><code class="language-lua">loadstring(game:HttpGet(&quot;https://raw.githubusercontent.com/mixutin/lunarium-roblox-luas/main/hub.lua&quot;))()</code></pre>
+<p><code>hub.lua</code> looks at <code>game.PlaceId</code>, picks the matching file under <code>games/</code>, downloads it with a cache-busting timestamp and runs it.</p>
+<h2 id="making-the-menu-feel-modern-top-scrollable-tabs">Making the menu feel modern: top scrollable tabs<a class="anchor" href="#making-the-menu-feel-modern-top-scrollable-tabs" aria-hidden="true">#</a></h2>
+<p>WindUI puts tabs in a vertical left sidebar (<code>SideBar</code> inside <code>SideBarContainer</code>), and its <code>MainBar</code> shrinks to leave 200 px for that sidebar. As we added more tabs (especially after adding a Rods tab and a Nuke tab to Fisch), the sidebar got crowded and the content area felt narrow.</p>
+<p>Instead of forking WindUI, we did layout surgery from the script after <code>CreateWindow</code>:</p>
+<ol><li>Hide <code>SideBarContainer</code>, keep it in memory so WindUI's own references never break.</li><li>Expand <code>MainBar</code> to the full window width and subtract only the top bar plus a 42 px tab strip.</li><li>Reparent the old <code>SideBar</code> ScrollingFrame under the top bar, turn it horizontal (<code>ScrollingDirection = X</code>, <code>AutomaticCanvasSize = X</code>) and rename it <code>TopTabs</code>.</li><li>Flip the inner frame's <code>UIListLayout</code> to horizontal and give every tab button a compact fixed width (<code>58 + title length × 7.8</code>, clamped 86–196 px) instead of 100% width.</li><li>Add <code>&lt;</code> and <code>&gt;</code> arrow buttons that scroll the strip by 190 px, plus a thin scrollbar, mouse drag and touch scrolling.</li></ol>
+<p>WindUI's <code>Window:Tab</code> still parents new tabs into <code>SideBar.Frame</code> and <code>Window:SelectTab(index)</code> still works unchanged. We just call <code>Window:SelectTab(1)</code> after building the tabs so Overview opens by default. The window was widened from 620×540 to <strong>760×580</strong>.</p>
+<h2 id="fisch-money-rods-and-a-nuke-minigame">Fisch: money, rods and a nuke minigame<a class="anchor" href="#fisch-money-rods-and-a-nuke-minigame" aria-hidden="true">#</a></h2>
+<h3 id="money-farm">Money Farm<a class="anchor" href="#money-farm" aria-hidden="true">#</a></h3>
+<p>We mapped the fishing flow by probing live:</p>
+<ul><li>Cast with <code>RF/FishingRod/Cast:InvokeServer(power, true)</code>.</li><li>The rod tool's <code>values.state</code> child tracks the state machine (3 = equipped, 4 = casting, 5 = waiting, 6 = shake, 7 = hooked, 8 = reeling, 9 = landed).</li><li>Reset stuck casts with <code>RE/FishingRod/Reset:FireServer()</code>.</li><li>Read coins from <code>legacyLocalPlayerData.fetch().Stats.coins</code>.</li><li>Sell with <code>events.SellAll:InvokeServer()</code>.</li></ul>
+<p>The tricky part was not selling the player's old fish. <code>InventoryReplicator.Data.Inventory</code> is a map of unique keys to <code>{name, sub = {Stack, Weight, Mutation, Favourited, ...}}</code>. We snapshot the keys when the farm starts and only count new entries that are real fish names from the shared library. Old inventory (over a thousand fish worth millions) stays untouched, while every new catch — even a 75,892 C$ Orchid Anglerfish — is sold. The C$/hour rate uses a rolling 60-second window so the first minute is not misleading.</p>
+<h3 id="the-nuke-minigame">The Nuke minigame<a class="anchor" href="#the-nuke-minigame" aria-hidden="true">#</a></h3>
+<p>Fisch added Nuke items and a &quot;Balance The Nuke!&quot; minigame. The client controller bytecode was 11 KB; we uploaded it to a decompiler and got readable Luau. The core logic is beautifully simple:</p>
+<ul><li>Hidden angle <code>n2</code>, clamped to <code>[-30, 30]</code>. Pointer rotation is <code>-90 + 180 * (n2 + 30) / 60</code>, which simplifies to <strong><code>3 × n2</code></strong>.</li><li>Q / Left subtracts 5 from the angle, E / Right adds 5.</li><li>A drift tick starts with a 0.2 s interval and speed 0.22, then the interval clamps down to 0.001 s and the speed grows by <code>0.01 × dt</code> per tick. Every tick pushes the angle by <code>sign(angle) × speed</code> — so it accelerates away from zero.</li><li>If the angle reaches ±30, you fail (&quot;You've triggered the Nuke!&quot; and a remote fires). Survive <strong>10 seconds</strong> and the Nuke is stored in your inventory.</li></ul>
+<p>Our auto-balance runs every frame while <code>PlayerGui.NukeMinigame.Enabled</code> is true: when <code>Pointer.Rotation &gt; 12</code> it presses Left; when <code>&lt; -12</code> it presses Right, by calling the button's <code>Activated</code> connection with a fake <code>MouseButton1</code> input. We tested it live by starting a local minigame: it finished in 10.1 s, 97 presses, maximum pointer angle 12.9°, camera restored. The toggle is <strong>on by default</strong> as requested.</p>
+<h3 id="rod-of-the-forgotten-fang">Rod of the Forgotten Fang<a class="anchor" href="#rod-of-the-forgotten-fang" aria-hidden="true">#</a></h3>
+<p>We wanted &quot;auto-get&quot; for a rod that does not exist in a shop. The recipe module gave the answer: <strong>Meg's Fang ×2, Meg's Spine ×2, Lunar Thread ×1, 500,000 C$, level 450, craft once</strong>. The fish library showed both Meg parts are rare Mythical catches in <code>Ancient Isle Ocean</code> (and <code>Livyatan Hunt</code>).</p>
+<p>Next we needed a fishing spot. The zone part <code>Workspace.zones.fishing[&quot;Ancient Isle Ocean&quot;]</code> sits at <code>(5927, 98, 311)</code> with size <code>(1109, 57, 1509)</code>. We raycast inside the box, tested several ground points, and found a shore spot at <code>(5565, 128.5, -195)</code> facing outward. Fishing there produced Ancient Isle Ocean fish and, in the very first live test of the automation, two Meg's Fangs within three catches.</p>
+<p>The crafting UI lives under <code>PlayerGui.hud.safezone.crafting</code>: recipe buttons under <code>items.Rods</code>, material counts like <code>0/2</code> under <code>preview.list</code>, and a <code>Craft</code> button. The automation opens the anvil prompt, clicks the rod button via <code>firesignal(target.Activated)</code>, checks the preview counts, clicks Craft, and confirms ownership with <code>SharedDataHelper.indexNewFormat(player, {&quot;Rods&quot;, &quot;Rod Of The Forgotten Fang&quot;})</code>. It also waits for the <code>RodCrafting</code> model to stream in — our first live test failed because the bench had not loaded yet.</p>
+<h3 id="moving-all-rod-content-together">Moving all rod content together<a class="anchor" href="#moving-all-rod-content-together" aria-hidden="true">#</a></h3>
+<p>The UI restructure collected Rod of the Forgotten Fang, Auto-equip rod, Heaven's Rod and Apollo's Song of Light / Sunshot into one <strong>Rods</strong> tab, leaving Auto Fish focused on fishing. Verdant Oath and Ruinous Oath are noted as planned. We documented what we found: Verdant Oath's prompt <code>&quot;View [12,500,000 C$]&quot;</code> at <code>(-2168, -320, -3047)</code>, Ruinous Oath's Legendary rod entry and Chapel/Passage of Oaths locations.</p>
+<h2 id="knife-for-animals-the-biggest-research-project-yet">Knife For Animals: the biggest research project yet<a class="anchor" href="#knife-for-animals-the-biggest-research-project-yet" aria-hidden="true">#</a></h2>
+<p>The newest game is <strong>Knife For Animals</strong> (PlaceId <code>103535523451445</code>). Players throw knives from a deck at animals wandering a sea lane, catch them, place them in pens for income per second, train Throw Level on a treadmill for more range, buy better baits/knives and upgrade their base.</p>
+<p>The game is large: 216 animals, 19 areas, 50 baits, egg hatching, fusion, quests, playtime gifts, daily rewards, events. We needed to understand it quickly, so we built a repeatable pipeline.</p>
+<h3 id="step-1-dump-all-client-scripts">Step 1: dump all client scripts<a class="anchor" href="#step-1-dump-all-client-scripts" aria-hidden="true">#</a></h3>
+<p>Volt exposes <code>getscriptbytecode(script)</code> and <code>writefile</code>. A probe walked <code>PlayerScripts.Client.Controllers</code> and <code>ReplicatedStorage.Shared.Game</code>, dumped every controller and shared module as base64 into the Volt workspace, and wrote a catalog of 1,417 script instances. The game's client logic lives in 529 controllers under <code>PlayerScripts.Client.Controllers</code> — names like <code>KnifeController</code>, <code>TreadmillTapController</code>, <code>ProgressionController</code>, <code>BaitShopController</code>, <code>ToolbarController</code>, <code>SettingsController</code>, <code>PlaytimeController</code>.</p>
+<h3 id="step-2-batch-decompile-what-we-need">Step 2: batch decompile what we need<a class="anchor" href="#step-2-batch-decompile-what-we-need" aria-hidden="true">#</a></h3>
+<p>A Python script decoded the <code>.b64</code> files and sent them to the <a href="https://lua.expert" target="_blank" rel="noopener">lua.expert</a> decompiler API with four parallel workers. About 50 controllers and shared modules came back as readable Luau in under four seconds. We published the pipeline as <code>dev/tools/volt_dump_scripts.luau</code> and <code>dev/tools/batch_decompile.py</code>.</p>
+<h3 id="step-3-live-probes">Step 3: live probes<a class="anchor" href="#step-3-live-probes" aria-hidden="true">#</a></h3>
+<p>Reading code answers &quot;what is possible&quot;; probes answer &quot;what does the server accept&quot;. We numbered our probes and ran them with <code>volt run --client &lt;id&gt;</code>, filtering tagged output from <code>volt logs --json</code>.</p>
+<p>Some discoveries from probes:</p>
+<ul><li><strong>Attributes on the player</strong> pack a ton of state: <code>ThrowLevel</code>, <code>ThrowXp</code>, <code>ThrowXpNext</code>, <code>ThrowPower</code>, <code>TreadmillLevel</code>, <code>TreadmillStepReward</code>, <code>TreadmillTapOffer</code>, <code>TreadmillTapOfferEndsAt</code>, <code>PetCapacity</code>, <code>EquippedPetCount</code>, <code>PetCapacityUpgradeCost</code>, <code>EquippedBait</code>, <code>BackpackFull</code>, <code>OnTreadmill</code>.</li><li><strong>Equipped pets</strong> are in <code>LocalPlayer.EquippedPets</code> (StringValues with <code>DisplayName</code>, <code>IncomePerSecond</code>, <code>Rarity</code>, <code>SellValue</code>, <code>WeightKg</code>, <code>MutationIds</code>); unplaced pets live in <code>LocalPlayer.PetInventory</code>.</li><li><strong><code>require(Shared.Game.Data).client()</code></strong> returns the entire save snapshot: <code>coins</code>, <code>foodsOwned</code>, <code>equippedFood</code>, <code>settings</code> (including <code>skipFilms</code> and <code>autoSell</code>), <code>throwLevel</code>, <code>treadmillLevel</code>, <code>dailyRewards</code>, <code>playtime</code> and more.</li></ul>
+<h3 id="step-4-skipping-animations-standing-still">Step 4: skipping animations &amp; standing still<a class="anchor" href="#step-4-skipping-animations-standing-still" aria-hidden="true">#</a></h3>
+<p>The official <code>AutoThrow</code> gamepass path uses <code>KnifeStage.enterNow()</code> — the camera moves to a cinematic aiming stage, the character points the knife, the throw plays, and catches can trigger films. We tried something simpler: send the throw remote directly.</p>
+<pre><code class="language-lua">KnifeThrow:FireServer(&quot;throw&quot;, {
+    id = animal.id,
+    from = head.Position + camera.CFrame:VectorToWorldSpace(Vector3.new(0.6, -0.5, -1.5)),
+    to = FieldController.aimPoint(animal),
+})</code></pre>
+<p>It worked. The server accepted direct throws while we were standing on the deck, sent back the broadcast echo and <code>CatchResult {caught=true, speciesId=..., rarity=..., income=..., ...}</code>, and added the pet to <code>PetInventory</code>.</p>
+<p>Then the probe showed <code>{caught=false, reason=&quot;TooSoon&quot;}</code> on every second throw. Testing gaps showed the cooldown after a successful catch is around 3.2 seconds. Our Auto Farm starts at 3.25 s and adds +0.2 s whenever <code>TooSoon</code> arrives. No aiming stage, no camera movement, no cutscenes (we also enable the game's own <code>skipFilms</code> setting), no Continue prompt — just a character standing on the deck and a stream of notifications.</p>
+<h3 id="step-5-notifications-that-tell-you-what-you-got">Step 5: notifications that tell you what you got<a class="anchor" href="#step-5-notifications-that-tell-you-what-you-got" aria-hidden="true">#</a></h3>
+<p><code>CatchResult</code> has everything: species, rarity, <code>income</code> (after mutation and size multipliers), <code>mutationName</code>, <code>size</code>, <code>isNew</code>, <code>autoSold</code>, <code>oneIn</code> and more. Every catch produces a WindUI notification:</p>
+<ul><li>title: <code>Epic catch</code> / <code>Rare NEW catch!</code></li><li>body: <code>[GALAXY] Koala - $2,979/s - BIG</code></li></ul>
+<p>Plus a native Roblox toast for Epic+ or new species. In our first 16-second live Auto Farm test, the script caught five animals — including a <code>Shoebill Rare $266K/s Rainbow</code> and a <code>BostonTerrier Uncommon $74K/s Rainbow</code> — while the character stayed at the exact same coordinates (<code>20.5, 7, -24.5</code>).</p>
+<h3 id="step-6-auto-train">Step 6: auto train<a class="anchor" href="#step-6-auto-train" aria-hidden="true">#</a></h3>
+<p>Probe 11 teleported the character to <code>(-33, 5.2, -79)</code> — the training circle in front of the base treadmill — and <code>OnTreadmill</code> instantly became true. Throw XP poured in: Throw Level jumped from 6 to 10 in seconds, and a single playtime XP reward later gave 36 million XP. We also saw <code>TreadmillTapOffer</code> appear (a numeric token with an expiry timestamp). Firing <code>TreadmillTap:FireServer(offer)</code> claimed it, and <code>ExitTreadmill:FireServer()</code> hopped back off.</p>
+<h3 id="step-7-auto-upgrades-knives-and-pets">Step 7: auto upgrades, knives and pets<a class="anchor" href="#step-7-auto-upgrades-knives-and-pets" aria-hidden="true">#</a></h3>
+<ul><li><strong>Knives/baits:</strong> <code>BaitAction:InvokeServer(&quot;Buy&quot;, id)</code> and <code>(&quot;Equip&quot;, id)</code> work from anywhere. The shared <code>Bait</code> module even exposes <code>bestToBuy(save)</code> which picks the highest-priced affordable bait upgrade. Buying a bait unlocks its matching knife. In a live probe we bought <code>Shrimp</code> (Camo Knife, ×1.4 multiplier), and our idle progression loop later bought <code>Cherries</code> (Flip Knife, ×2) automatically.</li><li><strong>Treadmill upgrade:</strong> the first attempt from the deck failed silently. Teleporting next to the base <code>TreadmillSign.UpgradeButton.ButtonTop</code> and firing <code>ProgressionAction:FireServer(&quot;UpgradeTreadmill&quot;)</code> worked: level 1 → 2 for 45 coins, step reward 12,000 → 28,000. Our script now always visits the sign before upgrading. The same pattern works for the Base sign (<code>UpgradeBase</code>, +1 pen slot, costs 36M+).</li><li><strong>Equip Best:</strong> <code>PetEquipmentAction:FireServer(&quot;EquipBest&quot;)</code> moved all four backpack pets into free pen slots (7/10 → 10/10) and picked the high-income ones. The script triggers it after catches and on a timer.</li><li><strong>Selling:</strong> <code>SettingsAction:FireServer(&quot;autoSell&quot;, &quot;Common&quot;, true)</code> enables the game's own auto-sell for that rarity; we enable Common and Uncommon. For overflow, <code>SellInventoryItems:InvokeServer({storageIds})</code> sells chosen backpack pets — our script sorts by income and only sells the worst pets when the backpack is ~65% of the 250 limit.</li><li><strong>Rewards:</strong> <code>PlaytimeGifts.state(snapshot, serverTime)</code> lists ready gifts; <code>PlaytimeAction:InvokeServer(&quot;Claim&quot;, seconds)</code> claims them (we saw cash, an Animal, Lucky Casts and 36M XP). <code>DailyRewardAction:InvokeServer(&quot;Claim&quot;)</code> handles the daily reward.</li></ul>
+<h3 id="step-8-the-full-afk-loop">Step 8: the Full AFK Loop<a class="anchor" href="#step-8-the-full-afk-loop" aria-hidden="true">#</a></h3>
+<p>With all the pieces working individually, the AFK loop just cycles them:</p>
+<ol><li><strong>Progression sweep:</strong> claim rewards, Equip Best, sell worst pets if needed, upgrade pet capacity / treadmill / base when affordable, buy the best affordable bait/knife.</li><li><strong>Training phase:</strong> teleport to the treadmill circle, claim tap boosts, train for <code>afkTrainSeconds</code> (default 30 s), then exit.</li><li><strong>Catch phase:</strong> teleport to the deck, catch the highest base-income reachable animal for <code>afkCatchSeconds</code> (default 45 s) with notifications, then loop back.</li></ol>
+<p>A live 32-second test with shortened phases showed it cycling cleanly: train 10 s (Throw Level 64 → 70, two tap boosts), catch 12 s (three catches), train again to level 75, then stop and exit the treadmill. Meanwhile the idle progression loop had already upgraded the treadmill to level 7, claimed playtime rewards up to millions of coins, and bought the Cherries knife — all while we were writing the docs for it.</p>
+<h2 id="open-sourcing-everything">Open sourcing everything<a class="anchor" href="#open-sourcing-everything" aria-hidden="true">#</a></h2>
+<p>We think the tooling and knowledge are as valuable as the scripts, so we published all of it under the <strong>0BSD license</strong>:</p>
+<ul><li><strong>Scripts</strong> (<code>games/*.lua</code>, <code>hub.lua</code>) and the WindUI mirror</li><li><strong>Development tools</strong> (<code>dev/tools/</code>): publish pipeline, dumper, Volt script dumper, batch decompiler</li><li><strong>Probes</strong> (<code>dev/probes/</code>): every research script we wrote for Fisch and Knife For Animals</li><li><strong>OpenCode skills</strong> (<code>dev/skills/</code>): the Volt CLI and Roblox script dev skills our AI agent uses</li><li><strong>Documentation</strong>: this site, the decompiled game notes for Knife For Animals, Fisch and Gakuran, and the full development workflow</li></ul>
+<p><strong>0BSD means you can copy our scripts and features into your own work, with or without attribution.</strong> We switched from MIT to 0BSD because we want people to be able to take any feature — the top-tab WindUI layout, the Nuke auto-balance, the direct throw loop, the AFK cycle, our AI skills — and build their own scripts or AI tooling without worrying about notices.</p>
+<h2 id="what-we-learned">What we learned<a class="anchor" href="#what-we-learned" aria-hidden="true">#</a></h2>
+<ul><li><strong>Research before code.</strong> Reading the game's own config modules and controllers turned guesses into exact numbers (values, cooldowns, payload formats).</li><li><strong>Probes catch what code doesn't tell you.</strong> The decompiled code showed the aiming stage; probing showed the server happily accepts direct throws. The code showed the upgrade remote; probing showed it needs proximity to the sign.</li><li><strong>Decompile for docs, verify live.</strong> Decompiled output is best treated as documentation. Always confirm with a controlled live test before building automation.</li><li><strong>Keep automation honest and safe.</strong> Active toggles never auto-start from config; risky presets are labelled; everything performs normal game actions with delays. And still: use at your own risk, not responsible for bans, educational purposes only.</li><li><strong>Document everything.</strong> The screenshots we can't show are replaced by reproducible steps, payloads and numbers in the docs.</li></ul>
+<h2 id="links">Links<a class="anchor" href="#links" aria-hidden="true">#</a></h2>
+<ul><li>Repository: https://github.com/mixutin/lunarium-roblox-luas</li><li>Docs site: https://mixutin.github.io/lunarium-roblox-luas/</li><li>Tested on: <a href="https://projectfrost.live/" target="_blank" rel="noopener">Project Frost</a> (free) and <a href="https://volt.rs/" target="_blank" rel="noopener">Volt</a> (paid)</li></ul>
+<p><em>Thanks for reading — now go copy something and make it yours (0BSD).</em></p>
+      </article>
+      <nav class="pager">
+    <a class="pager-prev" href="../dev/skills/"><span>Previous</span><strong>OpenCode skills</strong></a>
+    <a class="pager-next" href="../changelog/"><span>Next</span><strong>Changelog</strong></a>
+  </nav>
+      <footer class="site-footer">
+        <span>lunarium · free &amp; open source under 0BSD · tested on <a href="https://projectfrost.live/" target="_blank" rel="noopener">Project Frost</a> (free) and <a href="https://volt.rs/" target="_blank" rel="noopener">Volt</a> (paid)</span>
+        <span>Use at your own risk — not responsible for bans. Educational purposes and learning only.</span>
+      </footer>
+    </div>
+    <aside class="toc"><div class="toc-title">On this page</div><a href="#where-it-started">Where it started</a><a href="#making-the-menu-feel-modern-top-scrollable-tabs">Making the menu feel modern: top scrollable tabs</a><a href="#fisch-money-rods-and-a-nuke-minigame">Fisch: money, rods and a nuke minigame</a><a href="#knife-for-animals-the-biggest-research-project-yet">Knife For Animals: the biggest research project yet</a><a href="#open-sourcing-everything">Open sourcing everything</a><a href="#what-we-learned">What we learned</a><a href="#links">Links</a></aside>
+  </main>
+</div>
+<script src="../assets/app.js"></script>
+</body>
+</html>

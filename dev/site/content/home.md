@@ -1,0 +1,46 @@
+# Lunarium
+
+**Free, open-source Roblox scripts — and free software you can copy.**
+
+Lunarium is a multi-game Roblox script hub with loadstring scripts for **Knife For Animals**, **Fisch**, **Gakuran**, **Rivals**, **Killstreak** and **Saber Simulator**. Every script opens instantly with a WindUI menu, wider window and a horizontally scrollable tab bar at the top. No key system, no ads, no waiting.
+
+> **You are free to copy our scripts and features into your own work.** Everything is released under the **0BSD license** — copy, modify, redistribute or build your own tools from it, with or without attribution.
+
+**Tested on:** [Project Frost](https://projectfrost.live/) (free) and [Volt](https://volt.rs/) (paid).
+
+## Loadstring
+
+```lua
+loadstring(game:HttpGet("https://raw.githubusercontent.com/mixutin/lunarium-roblox-luas/main/hub.lua"))()
+```
+
+Run it in any supported game. The hub reads your game's `PlaceId` and downloads the matching script from `raw.githubusercontent.com`. Press `RightShift` to open or close the menu.
+
+## Supported games
+
+| Game | Place IDs | Script | What it does |
+| --- | --- | --- | --- |
+| **Knife For Animals** | `103535523451445` | `games/knifeforanimals.lua` | Auto Farm with rarity + $/s notifications, skips animations, Auto Train, Auto Equip Best, Auto Buy Knives, Auto Upgrades, reward claims and a Full AFK Loop |
+| **Fisch** | `16732694052` | `games/fisch.lua` | Auto Fish, Money Farm, Grandpa Crab ESP + harpoon, Rods tab (Forgotten Fang auto-get, Heaven's Rod, Apollo), Nuke auto-balance (on by default), teleport, levers |
+| **Gakuran** | `128736949265057` | `games/gakuran.lua` | ESP, Auto Parry, Rage Parry, Auto Evade, anti-stun, Auto Attack, Target Rage orbit, lock-on, retreat & return, revive, fly |
+| **Rivals** | `17625359962`, `117398147513099` | `games/rivals.lua` | ESP, silent aim, auto shoot, wallbang, Anti-Katana, gun mods, presets |
+| **Killstreak** | `138485390344924` | `games/killstreak.lua` | ESP, aim assist, silent aim, rage tools, presets |
+| **Saber Simulator** | `3823781113` | `games/sabersim.lua` | Auto swing, auto sell, instant sell |
+
+## Explore the docs
+
+- **Script docs:** [Knife For Animals](/knifeforanimals/) · [Fisch](/fisch/) · [Gakuran](/gakuran/) · [Rivals](/rivals/) · [Killstreak](/killstreak/) · [Saber Simulator](/sabersim/)
+- **Development:** [How we make the scripts](/dev/) · [Decompilation guide](/dev/decompiling/) · [Decompiled game docs](/dev/decompiled/) · [Tools](/dev/tools/) · [OpenCode skills](/dev/skills/)
+- **Project:** [Blog — how we made everything](/blog/) · [Changelog](/changelog/) · [Contributing](/contributing/) · [Disclaimer](/disclaimer/)
+
+## Why Lunarium?
+
+- **Free software (0BSD):** copy any script, feature, dev tool or skill into your own project. No attribution required.
+- **No loading screens:** scripts run instantly and open the menu right away.
+- **Clean WindUI:** blue dark theme, wide window, scrollable tabs across the top with arrow buttons.
+- **Config per game:** settings persist between sessions while active automation never starts by itself.
+- **Open development:** all tools, decompile documentation, probe scripts and OpenCode skills live in the [GitHub repository](https://github.com/mixutin/lunarium-roblox-luas).
+
+## Disclaimer
+
+**Use at your own risk. We are not responsible for bans or any account penalties.** These scripts are made for **educational purposes and learning only**. Using scripts in Roblox may violate Roblox's Terms of Service and the rules of the games you play. You are solely responsible for how you use them. See [Disclaimer](/disclaimer/).

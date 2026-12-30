@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tools &amp; probes | Lunarium Docs</title>
+<meta name="description" content="Open-source Lunarium development tools: publish_github.mjs, dumper.lua, volt_dump_scripts.luau, batch_decompile.py and research probes.">
+<meta name="robots" content="index, follow">
+<meta name="author" content="lunarium">
+<link rel="canonical" href="https://mixutin.github.io/lunarium-roblox-luas/dev/tools/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Lunarium Docs">
+<meta property="og:title" content="Tools &amp; probes | Lunarium Docs">
+<meta property="og:description" content="Open-source Lunarium development tools: publish_github.mjs, dumper.lua, volt_dump_scripts.luau, batch_decompile.py and research probes.">
+<meta property="og:url" content="https://mixutin.github.io/lunarium-roblox-luas/dev/tools/">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%232563eb'/%3E%3Ctext x='32' y='45' font-size='40' font-family='Arial' font-weight='bold' text-anchor='middle' fill='white'%3El%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="../../assets/style.css">
+<script>(function(){try{var t=localStorage.getItem('lunarium-theme');if(t)document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Tools & probes","description":"Open-source Lunarium development tools: publish_github.mjs, dumper.lua, volt_dump_scripts.luau, batch_decompile.py and research probes.","url":"https://mixutin.github.io/lunarium-roblox-luas/dev/tools/","isPartOf":{"@type":"WebSite","name":"Lunarium Docs","url":"https://mixutin.github.io/lunarium-roblox-luas/"},"license":"https://opensource.org/license/0bsd"}</script>
+</head>
+<body>
+<header class="topbar">
+  <button class="icon-btn menu-btn" id="menuBtn" aria-label="Open navigation"><span></span><span></span><span></span></button>
+  <a class="brand" href="../../"><span class="brand-mark">l</span><span class="brand-name">lunarium</span><span class="brand-badge">docs</span></a>
+  <div class="search-wrap"><input id="navSearch" type="search" placeholder="Search documentation..." autocomplete="off" aria-label="Search documentation"><kbd>/</kbd></div>
+  <div class="topbar-actions">
+    <a class="top-link" href="https://github.com/mixutin/lunarium-roblox-luas" target="_blank" rel="noopener">GitHub</a>
+    <button class="icon-btn" id="themeBtn" aria-label="Toggle dark mode" title="Toggle light / dark">◐</button>
+  </div>
+</header>
+<div class="layout">
+  <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+  <aside class="sidebar" id="sidebar">
+    <nav class="nav" aria-label="Documentation">
+      <div class="nav-section"><div class="nav-title">Getting started</div><a class="nav-link" href="../../" data-nav>Introduction</a></div>
+<div class="nav-section"><div class="nav-title">Scripts</div><a class="nav-link" href="../../knifeforanimals/" data-nav>Knife For Animals</a>
+<a class="nav-link" href="../../fisch/" data-nav>Fisch</a>
+<a class="nav-link" href="../../gakuran/" data-nav>Gakuran</a>
+<a class="nav-link" href="../../rivals/" data-nav>Rivals</a>
+<a class="nav-link" href="../../killstreak/" data-nav>Killstreak</a>
+<a class="nav-link" href="../../sabersim/" data-nav>Saber Simulator</a></div>
+<div class="nav-section"><div class="nav-title">Development</div><a class="nav-link" href="../../dev/" data-nav>How we make the scripts</a>
+<a class="nav-link" href="../../dev/decompiling/" data-nav>Decompiling games</a>
+<a class="nav-link" href="../../dev/decompiled/" data-nav>Decompiled game docs</a>
+<a class="nav-link" href="../../dev/decompiled/knifeforanimals/" data-nav>Knife For Animals internals</a>
+<a class="nav-link" href="../../dev/decompiled/fisch/" data-nav>Fisch internals</a>
+<a class="nav-link" href="../../dev/decompiled/gakuran/" data-nav>Gakuran internals</a>
+<a class="nav-link active" href="../../dev/tools/" data-nav>Tools &amp; probes</a>
+<a class="nav-link" href="../../dev/skills/" data-nav>OpenCode skills</a>
+<a class="nav-link" href="../../blog/" data-nav>Blog</a></div>
+<div class="nav-section"><div class="nav-title">Project</div><a class="nav-link" href="../../changelog/" data-nav>Changelog</a>
+<a class="nav-link" href="../../contributing/" data-nav>Contributing</a>
+<a class="nav-link" href="../../disclaimer/" data-nav>Disclaimer &amp; License</a></div>
+      <div class="no-results" id="noResults" hidden>No matching pages</div>
+    </nav>
+    <div class="sidebar-foot">Free software under <strong>0BSD</strong> · copy anything</div>
+  </aside>
+  <main class="main">
+    <div class="content-wrap">
+      <article class="markdown">
+<h1 id="tools-probes">Tools &amp; probes<a class="anchor" href="#tools-probes" aria-hidden="true">#</a></h1>
+<p>Everything we use to build, publish, dump, decompile and test the scripts is in this repository under <code>dev/</code>. All of it is free under <strong>0BSD</strong> — use it, modify it, ship it.</p>
+<h2 id="publishing">Publishing<a class="anchor" href="#publishing" aria-hidden="true">#</a></h2>
+<div class="table-wrap"><table><thead><tr><th>File</th><th>What it does</th></tr></thead><tbody><tr><td><code>dev/tools/publish_github.mjs</code></td><td>Builds the published repo files: reads each Luau source, strips all comments (including long-bracket headers) while preserving strings, writes <code>hub.lua</code> / <code>games/*.lua</code> and compile-checks them. Run <code>node publish_github.mjs</code> from your source workspace, then commit + push.</td></tr></tbody></table></div>
+<p>The source of truth lives in a separate development folder; the repo contains the comment-free published scripts. In the generator mapping, <code>games/knifeforanimals.lua</code> is built from <code>lunarium.knifeanimals.luau</code>, <code>games/fisch.lua</code> from <code>lunarium.space.luau</code>, and so on.</p>
+<h2 id="dumping-decompiling">Dumping &amp; decompiling<a class="anchor" href="#dumping-decompiling" aria-hidden="true">#</a></h2>
+<div class="table-wrap"><table><thead><tr><th>File</th><th>What it does</th></tr></thead><tbody><tr><td><code>dev/tools/dumper.lua</code></td><td>Standalone game dumper config (tree, properties, attributes, tags, bytecode, strings, assets). Run with a compatible executor to produce a <code>volt_game_dumps</code> folder.</td></tr><tr><td><code>dev/tools/volt_dump_scripts.luau</code></td><td>Runs live via <code>volt run --client &lt;id&gt; dev/tools/volt_dump_scripts.luau</code>. Dumps selected <code>Shared.Game</code> modules and client controllers with <code>getscriptbytecode</code>, encodes them in base64 and writes <code>kfa_*.b64</code> to the Volt workspace. Edit <code>WANT_SHARED</code> / <code>WANT_CONTROLLERS</code> for your target game.</td></tr><tr><td><code>dev/tools/batch_decompile.py</code></td><td>Reads <code>kfa_*.b64</code> from the Volt workspace, decodes to <code>.luac</code>, sends them to <code>https://api.lua.expert/decompile</code> with a thread pool and saves readable <code>.luau</code> files.</td></tr></tbody></table></div>
+<pre><code class="language-powershell"># 1. In the Roblox client (via Volt):
+volt run --client 12345 dev/tools/volt_dump_scripts.luau
+
+# 2. On your PC:
+python dev/tools/batch_decompile.py `
+  --workspace &quot;C:\Users\you\AppData\Local\Volt\workspace&quot; `
+  --out &quot;C:\Users\you\AppData\Local\Temp\kfa_src&quot;</code></pre>
+<p>See the <a href="../../dev/decompiling/">Decompilation guide</a> for the full workflow and ethics notes.</p>
+<h2 id="probe-scripts">Probe scripts<a class="anchor" href="#probe-scripts" aria-hidden="true">#</a></h2>
+<p><code>dev/probes/</code> contains the probe scripts we wrote during research, including:</p>
+<ul><li><strong>Knife For Animals:</strong> <code>kfa_probe1.luau</code> … <code>kfa_probe18.luau</code> (game info, remotes, attributes, HUD, equipping, treadmill, bench/crafting UI, direct throw tests, CatchResult + EquipBest, upgrades + auto-sell) and the dump scripts <code>kfa_dump.luau</code>, <code>kfa_dump2.luau</code>.</li><li><strong>Fisch:</strong> <code>fisch_probe_*.luau</code> (fishing rod, money farm, inventory/sell, Apollo, Heaven's Rod, Grandpa Crab ESP, nuke minigame, Ruinous Oath, Rod of the Forgotten Fang recipe/crafting bench, fishing spot and zone probing) and loaders (<code>fisch_load.luau</code>, <code>fisch_unload.luau</code>, <code>fisch_reset.luau</code>).</li></ul>
+<p>Probes print tagged lines (for example <code>[kf17]</code>, <code>[ru5]</code>, <code>[nk9]</code>) so results can be filtered from <code>volt logs --json</code>. Some probes are exploratory and reference specific player names or coordinates from the test session; they are shared as learning material.</p>
+<h2 id="notes">Notes<a class="anchor" href="#notes" aria-hidden="true">#</a></h2>
+<p><code>dev/notes/</code> keeps longer research notes such as <code>FISCH_RESUME_NOTES.md</code> (Fisch API facts, money spots, rod state, etc.) and <code>SABER_SIMULATOR_NOTES.md</code>.</p>
+<h2 id="testing">Testing<a class="anchor" href="#testing" aria-hidden="true">#</a></h2>
+<ul><li><strong>Project Frost</strong> — free executor: https://projectfrost.live/</li><li><strong>Volt</strong> — paid executor with CLI, workspace files, script dumping and logs: https://volt.rs/</li></ul>
+<p>Typical loop:</p>
+<pre><code class="language-powershell">volt clients --json
+volt run --client &lt;id&gt; &lt;probe.luau&gt;
+volt logs --client &lt;id&gt; --tail 500 --json | ConvertFrom-Json</code></pre>
+<p>We compile-check every source and published Lua file with <code>luau-compile</code> before committing. Load published scripts with <code>loadstring(game:HttpGet(&quot;https://raw.githubusercontent.com/mixutin/lunarium-roblox-luas/main/hub.lua&quot;))()</code>.</p>
+      </article>
+      <nav class="pager">
+    <a class="pager-prev" href="../../dev/decompiled/gakuran/"><span>Previous</span><strong>Gakuran — technical notes</strong></a>
+    <a class="pager-next" href="../../dev/skills/"><span>Next</span><strong>OpenCode skills</strong></a>
+  </nav>
+      <footer class="site-footer">
+        <span>lunarium · free &amp; open source under 0BSD · tested on <a href="https://projectfrost.live/" target="_blank" rel="noopener">Project Frost</a> (free) and <a href="https://volt.rs/" target="_blank" rel="noopener">Volt</a> (paid)</span>
+        <span>Use at your own risk — not responsible for bans. Educational purposes and learning only.</span>
+      </footer>
+    </div>
+    <aside class="toc"><div class="toc-title">On this page</div><a href="#publishing">Publishing</a><a href="#dumping-decompiling">Dumping &amp; decompiling</a><a href="#probe-scripts">Probe scripts</a><a href="#notes">Notes</a><a href="#testing">Testing</a></aside>
+  </main>
+</div>
+<script src="../../assets/app.js"></script>
+</body>
+</html>

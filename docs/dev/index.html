@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How we make the scripts | Lunarium Docs</title>
+<meta name="description" content="How Lunarium scripts are researched, built, styled with top scrollable WindUI tabs, published comment-free to GitHub raw and tested on Project Frost and Volt.">
+<meta name="robots" content="index, follow">
+<meta name="author" content="lunarium">
+<link rel="canonical" href="https://mixutin.github.io/lunarium-roblox-luas/dev/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Lunarium Docs">
+<meta property="og:title" content="How we make the scripts | Lunarium Docs">
+<meta property="og:description" content="How Lunarium scripts are researched, built, styled with top scrollable WindUI tabs, published comment-free to GitHub raw and tested on Project Frost and Volt.">
+<meta property="og:url" content="https://mixutin.github.io/lunarium-roblox-luas/dev/">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%232563eb'/%3E%3Ctext x='32' y='45' font-size='40' font-family='Arial' font-weight='bold' text-anchor='middle' fill='white'%3El%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="../assets/style.css">
+<script>(function(){try{var t=localStorage.getItem('lunarium-theme');if(t)document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"How we make the scripts","description":"How Lunarium scripts are researched, built, styled with top scrollable WindUI tabs, published comment-free to GitHub raw and tested on Project Frost and Volt.","url":"https://mixutin.github.io/lunarium-roblox-luas/dev/","isPartOf":{"@type":"WebSite","name":"Lunarium Docs","url":"https://mixutin.github.io/lunarium-roblox-luas/"},"license":"https://opensource.org/license/0bsd"}</script>
+</head>
+<body>
+<header class="topbar">
+  <button class="icon-btn menu-btn" id="menuBtn" aria-label="Open navigation"><span></span><span></span><span></span></button>
+  <a class="brand" href="../"><span class="brand-mark">l</span><span class="brand-name">lunarium</span><span class="brand-badge">docs</span></a>
+  <div class="search-wrap"><input id="navSearch" type="search" placeholder="Search documentation..." autocomplete="off" aria-label="Search documentation"><kbd>/</kbd></div>
+  <div class="topbar-actions">
+    <a class="top-link" href="https://github.com/mixutin/lunarium-roblox-luas" target="_blank" rel="noopener">GitHub</a>
+    <button class="icon-btn" id="themeBtn" aria-label="Toggle dark mode" title="Toggle light / dark">◐</button>
+  </div>
+</header>
+<div class="layout">
+  <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+  <aside class="sidebar" id="sidebar">
+    <nav class="nav" aria-label="Documentation">
+      <div class="nav-section"><div class="nav-title">Getting started</div><a class="nav-link" href="../" data-nav>Introduction</a></div>
+<div class="nav-section"><div class="nav-title">Scripts</div><a class="nav-link" href="../knifeforanimals/" data-nav>Knife For Animals</a>
+<a class="nav-link" href="../fisch/" data-nav>Fisch</a>
+<a class="nav-link" href="../gakuran/" data-nav>Gakuran</a>
+<a class="nav-link" href="../rivals/" data-nav>Rivals</a>
+<a class="nav-link" href="../killstreak/" data-nav>Killstreak</a>
+<a class="nav-link" href="../sabersim/" data-nav>Saber Simulator</a></div>
+<div class="nav-section"><div class="nav-title">Development</div><a class="nav-link active" href="../dev/" data-nav>How we make the scripts</a>
+<a class="nav-link" href="../dev/decompiling/" data-nav>Decompiling games</a>
+<a class="nav-link" href="../dev/decompiled/" data-nav>Decompiled game docs</a>
+<a class="nav-link" href="../dev/decompiled/knifeforanimals/" data-nav>Knife For Animals internals</a>
+<a class="nav-link" href="../dev/decompiled/fisch/" data-nav>Fisch internals</a>
+<a class="nav-link" href="../dev/decompiled/gakuran/" data-nav>Gakuran internals</a>
+<a class="nav-link" href="../dev/tools/" data-nav>Tools &amp; probes</a>
+<a class="nav-link" href="../dev/skills/" data-nav>OpenCode skills</a>
+<a class="nav-link" href="../blog/" data-nav>Blog</a></div>
+<div class="nav-section"><div class="nav-title">Project</div><a class="nav-link" href="../changelog/" data-nav>Changelog</a>
+<a class="nav-link" href="../contributing/" data-nav>Contributing</a>
+<a class="nav-link" href="../disclaimer/" data-nav>Disclaimer &amp; License</a></div>
+      <div class="no-results" id="noResults" hidden>No matching pages</div>
+    </nav>
+    <div class="sidebar-foot">Free software under <strong>0BSD</strong> · copy anything</div>
+  </aside>
+  <main class="main">
+    <div class="content-wrap">
+      <article class="markdown">
+<h1 id="how-we-make-the-scripts">How we make the scripts<a class="anchor" href="#how-we-make-the-scripts" aria-hidden="true">#</a></h1>
+<p>This page explains the whole pipeline behind Lunarium: how a script goes from an idea to a published, tested hub script, and which tools and conventions we use. Everything described here is open source in this repository and free to copy under <strong>0BSD</strong>.</p>
+<h2 id="1-research-first">1. Research first<a class="anchor" href="#1-research-first" aria-hidden="true">#</a></h2>
+<p>Before writing code we learn how the game actually works, using only what a normal client can see:</p>
+<ol><li><strong>Read replicated config modules.</strong> Many Roblox games ship their data as <code>ModuleScript</code>s under <code>ReplicatedStorage.Shared</code>. In Knife For Animals, <code>Shared.Game.ContentConfig</code> contains all 216 animals, 50 baits, knife catalog, upgrade costs, catch rules and progression tables. We require those modules live in the client to read exact values instead of guessing.</li><li><strong>Dump client scripts for documentation.</strong> We dump the bytecode of the controllers that handle the systems we need (for example <code>KnifeController</code>, <code>TreadmillTapController</code>, <code>ShopController</code>) and decompile them into readable Luau for study. See <a href="../dev/decompiling/">Decompiling</a> and the <a href="../dev/decompiled/knifeforanimals/">Knife For Animals technical doc</a>.</li><li><strong>Probe the live game.</strong> We write small Luau probes (<code>dev/probes/</code>) and run them with Volt (<code>volt run --client &lt;id&gt; probe.luau</code>), reading output from <code>volt logs</code>. Probes inspect attributes, workspaces, GUIs, remote payloads and test actions one at a time.</li><li><strong>Write it down.</strong> Every finding becomes a markdown doc in <code>dev/docs/</code>. The docs are published on this site so other developers can learn from them.</li></ol>
+<h2 id="2-architecture-of-a-lunarium-script">2. Architecture of a Lunarium script<a class="anchor" href="#2-architecture-of-a-lunarium-script" aria-hidden="true">#</a></h2>
+<p>Every game script follows the same structure:</p>
+<ul><li><strong>Single Luau file</strong>, no external dependencies except the mirrored <strong>WindUI</strong> library (<code>windui/main.lua</code>, <code>windui/icons.lua</code>) loaded from <code>raw.githubusercontent.com</code>.</li><li><strong>Instant startup:</strong> no loading animation. The menu appears as soon as WindUI is ready.</li><li><strong>Wider window + top scrollable tabs:</strong> after <code>WindUI:CreateWindow</code>, a layout function moves the old sidebar <code>ScrollingFrame</code> under the top bar, flips it to horizontal scrolling, hides the sidebar container, widens <code>MainBar</code> to the full window width and compacts every tab button. Two arrow buttons scroll the strip by 190 px. This keeps WindUI's own tab selection and container logic untouched.</li><li><strong>Blue dark theme (&quot;Lunarium Blue&quot;)</strong> with panel, element and accent colors.</li><li><strong>Sections and paragraphs</strong> for live status. Every script updates status paragraphs from its own loop instead of touching UI from workers.</li><li><strong>Config</strong> through WindUI's <code>ConfigManager</code>, with a per-game config name so Fisch and Knife For Animals do not share flags.</li><li><strong>Active toggles are never saved.</strong> Start/stop toggles are created with <code>noFlag = true</code>, and on config load/apply they are forced off. The one intentional exception is the user-requested <code>nukeAutoBalance</code> toggle in Fisch, which defaults to on because it is a passive guard that only runs while the Nuke minigame is active.</li><li><strong>Public API:</strong> every script exposes helpers and live state on <code>getgenv().LunariumSpace</code> (e.g. <code>StartFarm</code>, <code>StopFarm</code>, <code>StartAFK</code>, <code>StartForgottenFang</code>).</li></ul>
+<h2 id="3-publishing-pipeline">3. Publishing pipeline<a class="anchor" href="#3-publishing-pipeline" aria-hidden="true">#</a></h2>
+<p>The source of truth lives in the development workspace (<code>OJBS-OPENCODE/*.luau</code>). <code>dev/tools/publish_github.mjs</code> does four things:</p>
+<ol><li>Reads each source file.</li><li>Strips all Lua comments (including long-bracket comments and header blocks) while preserving strings.</li><li>Writes the comment-free file into the public repository (<code>hub.lua</code>, <code>games/*.lua</code>).</li><li>We compile-check the published file with <code>luau-compile</code>, commit and push to <code>main</code>.</li></ol>
+<p>All published scripts are loaded from <code>raw.githubusercontent.com/mixutin/lunarium-roblox-luas/main/...</code>:</p>
+<pre><code class="language-lua">loadstring(game:HttpGet(&quot;https://raw.githubusercontent.com/mixutin/lunarium-roblox-luas/main/hub.lua&quot;))()</code></pre>
+<p><code>hub.lua</code> maps <code>PlaceId</code> to a script path under <code>games/</code> and fetches it with a cache-busting query. GitHub Pages serves only the documentation website from <code>docs/</code>.</p>
+<h2 id="4-the-hub-loader-hublua">4. The hub loader (<code>hub.lua</code>)<a class="anchor" href="#4-the-hub-loader-hublua" aria-hidden="true">#</a></h2>
+<ul><li>Keeps a <code>GAMES</code> table mapping each supported <code>PlaceId</code> to a display name and repository path.</li><li>Cleans up a previous hub instance (<code>getgenv().LunariumHub.Destroy</code>) and stores metadata (<code>Supported</code>, <code>Game</code>, <code>NoLoader = true</code>).</li><li>Downloads the matching script with <code>game:HttpGet(BASE_URL .. path .. &quot;?v=&quot; .. os.time())</code>, compiles it with <code>loadstring</code> and runs it in <code>pcall</code>.</li><li>Adding a game is just one new entry in <code>GAMES</code> plus the script file and a docs page.</li></ul>
+<h2 id="5-testing-workflow">5. Testing workflow<a class="anchor" href="#5-testing-workflow" aria-hidden="true">#</a></h2>
+<p>We test everything live in a real Roblox client with <strong>Volt</strong> (<code>https://volt.rs/</code>, paid) and the scripts are also tested/used with <strong>Project Frost</strong> (<code>https://projectfrost.live/</code>, free):</p>
+<ul><li><code>volt clients --json</code> lists connected clients and IDs.</li><li><code>volt run --client &lt;id&gt; probe.luau</code> runs a probe in the game.</li><li><code>volt logs --client &lt;id&gt; --tail N --json</code> returns game logs as JSON; probes print tags like <code>[kfa]</code> or <code>[kf13]</code> so we can filter.</li><li>For iterative testing we load a script by direct raw URL (or a commit-SHA URL to bypass raw CDN caching) with a tiny loader probe, call the public API, wait, and inspect state and logs.</li><li>Every published script is compile-checked with <code>luau-compile</code> before pushing.</li></ul>
+<h2 id="6-research-feature-examples">6. Research → feature examples<a class="anchor" href="#6-research-feature-examples" aria-hidden="true">#</a></h2>
+<h3 id="knife-for-animals">Knife For Animals<a class="anchor" href="#knife-for-animals" aria-hidden="true">#</a></h3>
+<ul><li>Read <code>ContentConfig</code> for animals, baits, progression tables and catch rules.</li><li>Decompiled the client controllers to learn the remote names and payloads: <code>KnifeThrow:FireServer(&quot;throw&quot;, {id, from, to})</code>, <code>CatchResult.OnClientEvent</code>, <code>BaitAction:InvokeServer(&quot;Buy&quot;/&quot;Equip&quot;, baitId)</code>, <code>PetEquipmentAction:FireServer(&quot;EquipBest&quot;/&quot;Upgrade&quot;/&quot;SellAll&quot;)</code>, <code>SellInventoryItems:InvokeServer(ids)</code>, <code>ProgressionAction:FireServer(&quot;UpgradeTreadmill&quot;/&quot;UpgradeBase&quot;)</code>, <code>TreadmillTap:FireServer(offer)</code>, <code>ExitTreadmill:FireServer()</code>, <code>SettingsAction:FireServer(&quot;skipFilms&quot;, true)</code> and <code>(&quot;autoSell&quot;, rarity, true)</code>.</li><li>Found that direct throws work without entering the aiming stage, so the character stands still; set <code>skipFilms = true</code> so no cutscenes or Continue prompts appear.</li><li>Discovered the ~3.2 second post-catch cooldown by observing <code>CatchResult {caught=false, reason=&quot;TooSoon&quot;}</code> and made the delay adaptive.</li><li>Built Auto Farm, Auto Train, Auto Equip Best, Auto Buy Knives, Auto Upgrades, Auto Claims and the Full AFK Loop, then verified each live.</li></ul>
+<h3 id="fisch">Fisch<a class="anchor" href="#fisch" aria-hidden="true">#</a></h3>
+<ul><li>Mapped the money-making loop: <code>RF/FishingRod/Cast</code>, rod tool <code>values.state</code>, reel controller, <code>RE/FishingRod/Reset</code>, <code>events.SellAll:InvokeServer()</code>, <code>legacyLocalPlayerData.fetch().Stats.coins</code>, inventory via <code>DataController.InventoryReplicator.Data.Inventory</code>.</li><li>Decompiled the Nuke controller bytecode to get the exact minigame math (see <a href="../dev/decompiled/fisch/">Fisch technical doc</a>) and built the auto-balance controller.</li><li>Found the Rod of the Forgotten Fang recipe (<code>recipes.Rod Of The Forgotten Fang</code>: Meg's Fang ×2, Meg's Spine ×2, Lunar Thread ×1, 500,000 C$, level 450) and its catch pool in <code>library.zones[&quot;Ancient Isle Ocean&quot;]</code>, then built the auto-get loop and crafting flow.</li><li>Re-laid out WindUI to move tabs to the top and widen the window.</li></ul>
+<h3 id="gakuran">Gakuran<a class="anchor" href="#gakuran" aria-hidden="true">#</a></h3>
+<ul><li>Studied the combat model: victim-confirmed hitboxes, server-side <code>BlockAck</code> validation, <code>CombatActionToken</code> attack lockout (~0.6 s), 0.5 s block cooldown, 0.125 s parry window and Evasive i-frames only while idle.</li><li>Built the ESP cache, Auto Parry, Rage Parry, Auto Evade cooldown fallback, anti-stun, kill aura, orbit rage, retreat &amp; return and revive flows.</li></ul>
+<h2 id="7-open-source-license">7. Open source &amp; license<a class="anchor" href="#7-open-source-license" aria-hidden="true">#</a></h2>
+<p>Everything — scripts, site, tools, probes, docs, OpenCode skills and this pipeline — is <strong>0BSD</strong>. You are free to copy our scripts and features into your own work, with or without attribution. See <a href="../disclaimer/#license">License</a>.</p>
+      </article>
+      <nav class="pager">
+    <a class="pager-prev" href="../sabersim/"><span>Previous</span><strong>Saber Simulator</strong></a>
+    <a class="pager-next" href="../dev/decompiling/"><span>Next</span><strong>Decompilation guide</strong></a>
+  </nav>
+      <footer class="site-footer">
+        <span>lunarium · free &amp; open source under 0BSD · tested on <a href="https://projectfrost.live/" target="_blank" rel="noopener">Project Frost</a> (free) and <a href="https://volt.rs/" target="_blank" rel="noopener">Volt</a> (paid)</span>
+        <span>Use at your own risk — not responsible for bans. Educational purposes and learning only.</span>
+      </footer>
+    </div>
+    <aside class="toc"><div class="toc-title">On this page</div><a href="#1-research-first">1. Research first</a><a href="#2-architecture-of-a-lunarium-script">2. Architecture of a Lunarium script</a><a href="#3-publishing-pipeline">3. Publishing pipeline</a><a href="#4-the-hub-loader-hublua">4. The hub loader (hub.lua)</a><a href="#5-testing-workflow">5. Testing workflow</a><a href="#6-research-feature-examples">6. Research → feature examples</a><a href="#7-open-source-license">7. Open source &amp; license</a></aside>
+  </main>
+</div>
+<script src="../assets/app.js"></script>
+</body>
+</html>

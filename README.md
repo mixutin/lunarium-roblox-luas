@@ -1,12 +1,17 @@
-# Lunarium — Free Roblox Scripts Hub
+# Lunarium — Free Roblox Scripts Hub & Documentation
 
-**Free Roblox scripts for anyone to use.** Lunarium is an open-source Roblox script hub with loadstring scripts for **Gakuran**, **Rivals**, **Fisch**, **Killstreak** and **Saber Simulator**. No key system, no ads — hosted for free on GitHub Pages and every update is committed to this repository. A mirror of **WindUI** is included in this repo so the scripts load fast and reliably.
+**Free, open-source Roblox scripts for anyone to use — and free software you can copy.** Lunarium is a multi-game Roblox script hub with loadstring scripts for **Knife For Animals**, **Fisch**, **Gakuran**, **Rivals**, **Killstreak** and **Saber Simulator**. No key system, no ads, hosted on GitHub Pages, and every update is committed to this public repository. A mirror of **WindUI** is included so the scripts load fast and reliably.
 
-[![GitHub Pages](https://img.shields.io/badge/hosted-GitHub%20Pages-3ddc84)](https://mixutin.github.io/lunarium-roblox-luas/)
-[![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
-[![Language: Lua](https://img.shields.io/badge/language-Lua%20%2F%20Luau-2c2d72)](https://raw.githubusercontent.com/mixutin/lunarium-roblox-luas/main/games/)
+[![GitHub Pages](https://img.shields.io/badge/docs-GitHub%20Pages-3ddc84)](https://mixutin.github.io/lunarium-roblox-luas/)
+[![License: 0BSD](https://img.shields.io/badge/license-0BSD-blue)](LICENSE)
+[![Free software](https://img.shields.io/badge/free%20software-copy%20anything-2563eb)](LICENSE)
+[![Language: Luau](https://img.shields.io/badge/language-Luau-2c2d72)](https://raw.githubusercontent.com/mixutin/lunarium-roblox-luas/main/hub.lua)
 
-**Website / script hub:** https://mixutin.github.io/lunarium-roblox-luas/
+**Website / docs:** https://mixutin.github.io/lunarium-roblox-luas/
+
+> **You are free to copy our scripts and features into your own work.** Everything here is released under the **BSD Zero Clause License (0BSD)** — copy, modify, redistribute, or build your own scripts and AI tooling from it, no attribution required. See [LICENSE](LICENSE).
+
+> **Tested on:** [Project Frost](https://projectfrost.live/) (free) and [Volt](https://volt.rs/) (paid). Both executors are supported; use whichever you prefer.
 
 ## Loadstring
 
@@ -14,84 +19,109 @@
 loadstring(game:HttpGet("https://raw.githubusercontent.com/mixutin/lunarium-roblox-luas/main/hub.lua"))()
 ```
 
-Run it in any supported game. The hub reads your game's `PlaceId` and downloads the matching script straight from this repository.
+Run it in any supported game. The hub reads your game's `PlaceId` and downloads the matching script straight from this repository. Every script opens instantly (no loading animation) and uses a WindUI menu with **scrollable tabs at the top** (`RightShift` toggles the window).
 
 ## Supported games
 
 | Game | Place IDs | Script | Highlights |
 | --- | --- | --- | --- |
+| **Knife For Animals** | `103535523451445` | [`games/knifeforanimals.lua`](https://raw.githubusercontent.com/mixutin/lunarium-roblox-luas/main/games/knifeforanimals.lua) | Auto Farm with notifications (rarity + $/s), skip animations (stand still, no Continue prompts), Auto Train on the treadmill, Auto Equip Best, Auto Buy Knives/Baits, Auto Upgrades (pet slots, treadmill, base), Auto Claim playtime/daily rewards, Full AFK progression loop |
+| **Fisch** | `16732694052` | [`games/fisch.lua`](https://raw.githubusercontent.com/mixutin/lunarium-roblox-luas/main/games/fisch.lua) | Auto Fish (Legit / Blatant), Money Farm with auto-sell, Grandpa Horseshoe Crab ESP + harpoon automation, Rods tab (auto-get Rod of the Forgotten Fang, Heaven's Rod, Apollo's Sunshot), Nuke auto-balance (on by default), Teleport, Forsaken Shores levers, HUD |
+| **Fisch (standalone)** | `16732694052` | [`games/grandpa_horseshoe_esp.lua`](https://raw.githubusercontent.com/mixutin/lunarium-roblox-luas/main/games/grandpa_horseshoe_esp.lua) | Standalone Grandpa Horseshoe Crab ESP + harpoon helper |
 | **Gakuran** | `128736949265057` | [`games/gakuran.lua`](https://raw.githubusercontent.com/mixutin/lunarium-roblox-luas/main/games/gakuran.lua) | ESP, Auto Parry, Rage Parry, hitbox guard, Auto Evade, anti-stun, Auto Attack (kill aura), Target Rage orbit kill, lock-on, retreat & return, auto revive, fly, teleport to player |
 | **Rivals** | `17625359962`, `117398147513099` | [`games/rivals.lua`](https://raw.githubusercontent.com/mixutin/lunarium-roblox-luas/main/games/rivals.lua) | ESP, silent aim, auto shoot, wallbang, Anti-Katana, gun mods (rapid fire, infinite ammo, no recoil, no spread, fast reload, instant equip, fast projectiles), auto respawn, presets |
-| **Fisch** | `16732694052` | [`games/fisch.lua`](https://raw.githubusercontent.com/mixutin/lunarium-roblox-luas/main/games/fisch.lua) | Auto Fish (Legit / Blatant), Money Farm (Living Garden, Castaway Cliffs, The Depths) with auto sell, auto shake, Grandpa Horseshoe Crab ESP + harpoon automation, Heaven's Rod, teleports, Forsaken Shores levers, presets, HUD |
-| **Fisch (standalone)** | `16732694052` | [`games/grandpa_horseshoe_esp.lua`](https://raw.githubusercontent.com/mixutin/lunarium-roblox-luas/main/games/grandpa_horseshoe_esp.lua) | Standalone Grandpa Horseshoe Crab ESP + harpoon helper |
 | **Killstreak** | `138485390344924` | [`games/killstreak.lua`](https://raw.githubusercontent.com/mixutin/lunarium-roblox-luas/main/games/killstreak.lua) | ESP, aim assist, silent aim, rage tools, presets |
 | **Saber Simulator** | `3823781113` | [`games/sabersim.lua`](https://raw.githubusercontent.com/mixutin/lunarium-roblox-luas/main/games/sabersim.lua) | Auto swing, auto sell, instant sell |
 
-## Script pages
+## Script documentation
 
-- [Gakuran script](https://mixutin.github.io/lunarium-roblox-luas/gakuran/) — ESP, auto parry, target rage orbit, fly
+Full docs with feature lists, how-it-works notes and technical notes are on the website:
+
+- [Knife For Animals script](https://mixutin.github.io/lunarium-roblox-luas/knifeforanimals/) — auto farm, auto train, auto equip best, auto buy knives, upgrades, full AFK loop
+- [Fisch script](https://mixutin.github.io/lunarium-roblox-luas/fisch/) — auto fish, money farm, Grandpa Crab ESP, Rods tab, Nuke auto-balance
+- [Gakuran script](https://mixutin.github.io/lunarium-roblox-luas/gakuran/) — ESP, Auto Parry, Rage Parry, Target Rage orbit, fly
 - [Rivals script](https://mixutin.github.io/lunarium-roblox-luas/rivals/) — ESP, silent aim, auto shoot
-- [Fisch script](https://mixutin.github.io/lunarium-roblox-luas/fisch/) — auto fish, money farm, grandpa crab ESP
 - [Killstreak script](https://mixutin.github.io/lunarium-roblox-luas/killstreak/) — ESP, aim assist, silent aim
 - [Saber Simulator script](https://mixutin.github.io/lunarium-roblox-luas/sabersim/) — auto swing, auto sell
 
+## Documentation for developers
+
+Everything we use to build, research and test the scripts is open source in this repository under [`dev/`](dev/):
+
+- **[How we make the scripts](https://mixutin.github.io/lunarium-roblox-luas/dev/)** — architecture, hub loader, publish pipeline, WindUI layout surgery, config policy, testing with Project Frost & Volt
+- **[Decompilation guide](https://mixutin.github.io/lunarium-roblox-luas/dev/decompiling/)** — how we dump client scripts, inspect remotes and document game mechanics without redistributing game code
+- **[Decompiled game docs](https://mixutin.github.io/lunarium-roblox-luas/dev/decompiled/)** — technical write-ups for [Knife For Animals](https://mixutin.github.io/lunarium-roblox-luas/dev/decompiled/knifeforanimals/), [Fisch](https://mixutin.github.io/lunarium-roblox-luas/dev/decompiled/fisch/) and [Gakuran](https://mixutin.github.io/lunarium-roblox-luas/dev/decompiled/gakuran/)
+- **[Tools](https://mixutin.github.io/lunarium-roblox-luas/dev/tools/)** — `publish_github.mjs`, script dumper, batch decompiler, probe scripts
+- **[OpenCode skills](https://mixutin.github.io/lunarium-roblox-luas/dev/skills/)** — our AI agent skills for Volt and Roblox script development, free to copy into your own AI workflow
+- **[Blog: how we made everything](BLOG.md)** — the full story and engineering notes
+
 ## Features
 
-- Clean **WindUI** menus with a blue dark theme (`RightShift` toggles the window)
-- **ESP** overlays: boxes, fill, names, distance, health bars, combat style, state tags, snaplines, 3D highlight, enemy hitbox view
-- **Combat tools**: auto parry with perfect-block timing, hitbox guard, auto evade, anti-stun, kill aura / auto attack, target orbit rage, auto M2
-- **Presets** for every game: Legit (safe), Semi-legit, Rage and a panic switch
-- **Saved config** per game: settings persist between sessions; active automation always starts off
-- **WindUI mirror**: the UI library and icon pack are mirrored at [`windui/main.lua`](https://raw.githubusercontent.com/mixutin/lunarium-roblox-luas/main/windui/main.lua) and [`windui/icons.lua`](https://raw.githubusercontent.com/mixutin/lunarium-roblox-luas/main/windui/icons.lua) (WindUI by [Footagesus](https://github.com/Footagesus/WindUI)) and cached on disk after the first run
-
-## FAQ
-
-### Is Lunarium free?
-Yes. Every script in this repository is free and open source under the MIT license. There is no key system and nothing to pay.
-
-### How do I load the scripts?
-Copy the loadstring above into your executor while the supported game is open. The hub loader picks the right script for the game automatically.
-
-### Which games are supported?
-Gakuran, Rivals, Killstreak and Saber Simulator. More games get added over time.
-
-### Where are the scripts hosted?
-On GitHub Pages, straight from this repository: `hub.lua` and `games/*.lua`. Every script is published without comments.
-
-## Contributing
-
-**Pull requests are welcome!** We love contributions from the community:
-
-- Add new features to existing scripts (Gakuran, Rivals, Killstreak, Saber Simulator)
-- Contribute new games to the hub (add an entry to `GAMES` in `hub.lua` and the script under `games/`)
-- Improve the website, docs, or fix bugs
-
-Open a pull request with a short description of what you changed and why. See [CONTRIBUTING.md](CONTRIBUTING.md) for the quick guidelines.
+- **Modern WindUI menu** with a blue dark theme, wider window and a horizontally scrollable tab strip at the top (tabs moved out of the sidebar)
+- **Knife For Animals:** auto throw loop that skips animations and cutscenes, targets the highest-income reachable animal, notifies you with rarity, mutation, size and `$/s` on every catch, auto-sells junk rarities, sells lowest-income pets when the backpack is nearly full, equips best pets, buys best affordable knives/baits, upgrades pet capacity/treadmill/base, claims playtime and daily rewards, trains Throw Level on the treadmill (with tap boosts), and a Full AFK Loop that cycles all of it forever
+- **Fisch:** Auto Fish with Legit / Blatant presets, Money Farm auto-sell (session catches only, rolling 60s C$/hour), Rods tab with Rod of the Forgotten Fang automation, Heaven's Rod, Apollo's Song of Light / Sunshot, Nuke auto-balance on by default, Grandpa Horseshoe Crab ESP + harpoon automation, teleports, Forsaken Shores levers
+- **Gakuran:** ESP, auto parry, rage parry, hitbox guard, auto evade, anti-stun, kill aura, M2, target rage orbit, lock-on, retreat & return, auto revive, movement tools, presets
+- **Rivals / Killstreak / Saber Simulator:** ESP overlays, aim tools, combat mods, presets
+- **Saved config** per game: settings persist; active automation toggles never auto-start from config
+- **0BSD free software:** copy any script, feature or dev tool into your own projects
 
 ## Repository layout
 
 ```
 hub.lua                          loadstring hub loader (picks the script by PlaceId)
-games/gakuran.lua                Gakuran script
-games/rivals.lua                 Rivals script
+games/knifeforanimals.lua        Knife For Animals script
 games/fisch.lua                  Fisch script
 games/grandpa_horseshoe_esp.lua  Fisch - standalone Grandpa Horseshoe Crab ESP
+games/gakuran.lua                Gakuran script
+games/rivals.lua                 Rivals script
 games/killstreak.lua             Killstreak script
 games/sabersim.lua               Saber Simulator script
 windui/main.lua                  WindUI mirror (UI library)
 windui/icons.lua                 WindUI icons mirror
-docs/                            website served by GitHub Pages (index, game pages, sitemap)
+docs/                            GitBook-style documentation site (GitHub Pages)
+dev/                             open-source development tools, decompile pipeline, probes
+dev/skills/                      our OpenCode skills (volt-cli, volt-roblox-script-dev)
+dev/docs/                        decompilation & engineering documentation (source markdown)
+dev/tools/                       publish script, script dumper, batch decompiler
+dev/probes/                      live research probes used for game documentation
+BLOG.md                          blog: how we made the scripts and docs
 CHANGELOG.md                     version history
-CONTRIBUTING.md                  pull request guidelines
-LICENSE                          MIT
+CONTRIBUTING.md                  contribution guidelines (PRs welcome)
+LICENSE                          0BSD (free to copy, no attribution needed)
 ```
+
+## FAQ
+
+### Is Lunarium free?
+
+Yes. Every script, feature, tool and doc in this repository is free and open source under the **0BSD license**. There is no key system and nothing to pay. You are also free to copy our scripts and features into your own work.
+
+### How do I load the scripts?
+
+Copy the loadstring above into your executor while a supported game is open. The hub detects the game by `PlaceId` and loads the matching script automatically. Direct script URLs work too (`games/<game>.lua`).
+
+### Which executors are the scripts tested on?
+
+Project Frost (free — https://projectfrost.live/) and Volt (paid — https://volt.rs/).
+
+### Can I use these scripts to build my own hub or AI scripts?
+
+Yes. The scripts, dev tools, decompilation docs and OpenCode skills are all open source under 0BSD. Copy anything you find useful.
+
+### Where are the docs?
+
+On the GitBook-style site: https://mixutin.github.io/lunarium-roblox-luas/ — including script docs, development docs, decompilation notes and the blog.
+
+## Contributing
+
+**Pull requests are welcome!** Add features to existing scripts, contribute new games, improve the docs/website, add tools or fix bugs. See [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Disclaimer
 
 **Use at your own risk. We are not responsible for bans or any account penalties.**
 
-This project is made for educational purposes and learning only. Using scripts in Roblox may violate Roblox's Terms of Service and the rules of the games you play. You are solely responsible for how you use these scripts and for any consequences, including account bans or other penalties.
+This project is made for **educational purposes and learning only**. Using scripts in Roblox may violate Roblox's Terms of Service and the rules of the games you play. You are solely responsible for how you use these scripts and for any consequences, including account bans or other penalties. Decompilation documentation published here is provided for education and interoperability research; we do not redistribute game source code.
 
 ## License
 
-[MIT](LICENSE) © lunarium
+[0BSD](LICENSE) © lunarium — free to copy, modify and redistribute, with or without attribution.

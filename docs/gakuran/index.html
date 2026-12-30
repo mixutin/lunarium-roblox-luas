@@ -1,105 +1,95 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="light">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Gakuran Script — Free Roblox Hub (ESP, Auto Parry, Target Rage, Fly) | Lunarium</title>
-<meta name="description" content="Free Gakuran script for Roblox: ESP, Rage parry, hitbox guard, auto evade, anti-stun, auto attack, target rage orbit kill, auto equip, teleport to player, fly. Load it with the Lunarium hub loadstring.">
-<meta name="keywords" content="gakuran script, gakuran roblox script, gakuran auto parry, gakuran esp, gakuran kill aura, gakuran target rage, gakuran hack, free gakuran script, gakuran script 2026, lunarium gakuran">
+<title>Gakuran | Lunarium Docs</title>
+<meta name="description" content="Free Gakuran script: ESP, Auto Parry, Rage Parry, Auto Evade, anti-stun, Auto Attack, Target Rage orbit, lock-on, retreat &amp; return, revive, fly.">
 <meta name="robots" content="index, follow">
+<meta name="author" content="lunarium">
 <link rel="canonical" href="https://mixutin.github.io/lunarium-roblox-luas/gakuran/">
 <meta property="og:type" content="article">
-<meta property="og:site_name" content="lunarium">
-<meta property="og:title" content="Gakuran Script — Free Roblox Hub (ESP, Auto Parry, Target Rage)">
-<meta property="og:description" content="ESP, Rage parry, hitbox guard, auto evade, anti-stun, auto attack, target rage orbit kill, fly and teleport for Gakuran.">
+<meta property="og:site_name" content="Lunarium Docs">
+<meta property="og:title" content="Gakuran | Lunarium Docs">
+<meta property="og:description" content="Free Gakuran script: ESP, Auto Parry, Rage Parry, Auto Evade, anti-stun, Auto Attack, Target Rage orbit, lock-on, retreat &amp; return, revive, fly.">
 <meta property="og:url" content="https://mixutin.github.io/lunarium-roblox-luas/gakuran/">
 <meta name="twitter:card" content="summary">
-<meta name="twitter:title" content="Gakuran Script — Free Roblox Hub">
-<meta name="twitter:description" content="ESP, Rage parry, auto attack, target rage orbit kill, fly and teleport for Gakuran.">
-<style>
-  :root { color-scheme: dark; }
-  * { box-sizing: border-box; }
-  body { margin: 0; padding: 56px 22px; background: #050505; color: #a8a8a8; font: 14px/1.75 "Courier New", Courier, ui-monospace, monospace; }
-  main { max-width: 680px; margin: 0 auto; }
-  h1 { margin: 0 0 6px; font-size: 20px; font-weight: normal; letter-spacing: 1px; color: #ececec; }
-  h1 i { font-style: normal; color: #3ddc84; }
-  h2 { margin: 0 0 10px; font-size: 12px; font-weight: normal; letter-spacing: 3px; text-transform: uppercase; color: #5a5a5a; }
-  h3 { margin: 18px 0 4px; font-size: 14px; font-weight: normal; color: #e3e3e3; }
-  p { margin: 0 0 10px; }
-  .dim { color: #5f5f5f; }
-  hr { border: 0; border-top: 1px solid #1b1b1b; margin: 30px 0; }
-  ul { list-style: none; margin: 0; padding: 0; }
-  li { padding: 8px 0; border-bottom: 1px solid #111; }
-  li:last-child { border-bottom: 0; }
-  li b { font-weight: normal; color: #e3e3e3; }
-  li span { color: #636363; }
-  a { color: #8f8f8f; text-decoration: none; border-bottom: 1px dotted #3a3a3a; }
-  a:hover { color: #ececec; border-bottom-color: #3ddc84; }
-  pre { margin: 0 0 10px; padding: 12px 14px; overflow-x: auto; background: #0b0b0b; border: 1px solid #1b1b1b; color: #3ddc84; font: inherit; font-size: 13px; }
-  nav { margin: 0 0 2px; font-size: 12px; }
-  footer { margin-top: 38px; color: #3f3f3f; font-size: 12px; }
-</style>
-<script type="application/ld+json">
-{
-  "@context": "https://schema.org",
-  "@type": "SoftwareApplication",
-  "name": "Lunarium Gakuran Script",
-  "operatingSystem": "Roblox",
-  "applicationCategory": "GameApplication",
-  "url": "https://mixutin.github.io/lunarium-roblox-luas/gakuran/",
-  "downloadUrl": "https://mixutin.github.io/lunarium-roblox-luas/games/gakuran.lua",
-  "description": "Free Gakuran script with ESP, Rage parry, hitbox guard, auto evade, anti-stun, auto attack, target rage orbit kill, fly and teleports.",
-  "isAccessibleForFree": true,
-  "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
-}
-</script>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%232563eb'/%3E%3Ctext x='32' y='45' font-size='40' font-family='Arial' font-weight='bold' text-anchor='middle' fill='white'%3El%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="../assets/style.css">
+<script>(function(){try{var t=localStorage.getItem('lunarium-theme');if(t)document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Lunarium Gakuran Script","operatingSystem":"Roblox","applicationCategory":"GameApplication","url":"https://mixutin.github.io/lunarium-roblox-luas/gakuran/","downloadUrl":"https://raw.githubusercontent.com/mixutin/lunarium-roblox-luas/main/games/gakuran.lua","description":"Free Gakuran script: ESP, Auto Parry, Rage Parry, Auto Evade, anti-stun, Auto Attack, Target Rage orbit, lock-on, retreat & return, revive, fly.","isAccessibleForFree":true,"license":"https://opensource.org/license/0bsd","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}</script>
 </head>
 <body>
-<main>
-  <nav><a href="../">&larr; lunarium</a></nav>
-  <h1>Gakuran Script</h1>
-  <p class="dim">ESP, Auto Parry, Auto Evade and combat tools for Gakuran - free and open source.</p>
-
-  <hr>
-
-  <h2>features</h2>
-  <ul>
-    <li><b>ESP</b> <span>- boxes, fill, names, distance, health bar, combat style, state tags, head dot, snapline, 3D highlight, enemy attack hitbox view</span></li>
-    <li><b>Auto Parry</b> <span>- blocks right before an incoming M1 lands using the server swing windup, turning it into a perfect parry</span></li>
-    <li><b>Rage Parry</b> <span>- parries every swing in range and holds attacks so you are always free to block</span></li>
-    <li><b>Hitbox guard</b> <span>- blocks the moment an enemy hitbox reaches you (covers M2 and missed windups)</span></li>
-    <li><b>Auto Evade</b> <span>- evasive dash with i-frames when a block is on cooldown or parry is off</span></li>
-    <li><b>Anti-stun</b> <span>- clears stun, ragdoll and parried lockouts on your client and restores your speed</span></li>
-    <li><b>Auto Attack (Kill Aura)</b> <span>- faces the nearest player and swings at the fastest rate the server allows, with Auto M2</span></li>
-    <li><b>Target Rage</b> <span>- pick a player and orbit-spin around them while auto-attacking until they are down</span></li>
-    <li><b>Lock on</b> <span>- keeps you facing your target so nobody can hit your back</span></li>
-    <li><b>Retreat &amp; Return</b> <span>- teleports to safety when health is low, heals, then comes back to the same target</span></li>
-    <li><b>Auto Revive</b> <span>- tries to revive instantly when downed, otherwise gives up for a fast respawn</span></li>
-    <li><b>Movement</b> <span>- walk speed, jump power, infinite jump, fly, teleport to any player</span></li>
-    <li><b>Presets</b> <span>- Legit (safe), Semi-legit, Rage, Max parry setup and Panic</span></li>
-  </ul>
-
-  <hr>
-
-  <h2>load</h2>
-  <pre>loadstring(game:HttpGet("https://raw.githubusercontent.com/mixutin/lunarium-roblox-luas/main/hub.lua"))()</pre>
-  <p class="dim">The hub detects Gakuran (PlaceId 128736949265057) and loads it automatically. Direct script: <a href="https://raw.githubusercontent.com/mixutin/lunarium-roblox-luas/main/games/gakuran.lua">games/gakuran.lua</a>.</p>
-
-  <hr>
-
-  <h2>about</h2>
-  <p>The Gakuran script is a WindUI hub with a blue dark theme. Press RightShift to open the menu. Tabs: Overview, ESP, Parry, Combat, Movement and Settings.</p>
-  <p>Combat in Gakuran is victim-confirmed, so Auto Attack only lands when your swing hitbox actually reaches the target - the script turns you toward them while swinging. Target Rage does the same while orbiting the selected player; when no player is picked it automatically goes for the nearest one.</p>
-
-  <h2>faq</h2>
-  <h3>Is the Gakuran script free?</h3>
-  <p class="dim">Yes, it is completely free and open source under the MIT license in the <a href="https://github.com/mixutin/lunarium-roblox-luas">lunarium-roblox-luas</a> repository.</p>
-  <h3>How does Auto Parry work in Gakuran?</h3>
-  <p class="dim">The script listens to the server swing windup broadcast and starts a block about 25 ms before the hit lands, inside Gakuran's perfect block window. Hitbox guard covers M2 and any missed windup.</p>
-  <h3>Other scripts</h3>
-  <p class="dim"><a href="../rivals/">Rivals</a> &middot; <a href="../killstreak/">Killstreak</a> &middot; <a href="../sabersim/">Saber Simulator</a></p>
-
-  <footer>lunarium &middot; open source on <a href="https://github.com/mixutin/lunarium-roblox-luas">GitHub</a> &middot; use at your own risk - not responsible for bans</footer>
-</main>
+<header class="topbar">
+  <button class="icon-btn menu-btn" id="menuBtn" aria-label="Open navigation"><span></span><span></span><span></span></button>
+  <a class="brand" href="../"><span class="brand-mark">l</span><span class="brand-name">lunarium</span><span class="brand-badge">docs</span></a>
+  <div class="search-wrap"><input id="navSearch" type="search" placeholder="Search documentation..." autocomplete="off" aria-label="Search documentation"><kbd>/</kbd></div>
+  <div class="topbar-actions">
+    <a class="top-link" href="https://github.com/mixutin/lunarium-roblox-luas" target="_blank" rel="noopener">GitHub</a>
+    <button class="icon-btn" id="themeBtn" aria-label="Toggle dark mode" title="Toggle light / dark">◐</button>
+  </div>
+</header>
+<div class="layout">
+  <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+  <aside class="sidebar" id="sidebar">
+    <nav class="nav" aria-label="Documentation">
+      <div class="nav-section"><div class="nav-title">Getting started</div><a class="nav-link" href="../" data-nav>Introduction</a></div>
+<div class="nav-section"><div class="nav-title">Scripts</div><a class="nav-link" href="../knifeforanimals/" data-nav>Knife For Animals</a>
+<a class="nav-link" href="../fisch/" data-nav>Fisch</a>
+<a class="nav-link active" href="../gakuran/" data-nav>Gakuran</a>
+<a class="nav-link" href="../rivals/" data-nav>Rivals</a>
+<a class="nav-link" href="../killstreak/" data-nav>Killstreak</a>
+<a class="nav-link" href="../sabersim/" data-nav>Saber Simulator</a></div>
+<div class="nav-section"><div class="nav-title">Development</div><a class="nav-link" href="../dev/" data-nav>How we make the scripts</a>
+<a class="nav-link" href="../dev/decompiling/" data-nav>Decompiling games</a>
+<a class="nav-link" href="../dev/decompiled/" data-nav>Decompiled game docs</a>
+<a class="nav-link" href="../dev/decompiled/knifeforanimals/" data-nav>Knife For Animals internals</a>
+<a class="nav-link" href="../dev/decompiled/fisch/" data-nav>Fisch internals</a>
+<a class="nav-link" href="../dev/decompiled/gakuran/" data-nav>Gakuran internals</a>
+<a class="nav-link" href="../dev/tools/" data-nav>Tools &amp; probes</a>
+<a class="nav-link" href="../dev/skills/" data-nav>OpenCode skills</a>
+<a class="nav-link" href="../blog/" data-nav>Blog</a></div>
+<div class="nav-section"><div class="nav-title">Project</div><a class="nav-link" href="../changelog/" data-nav>Changelog</a>
+<a class="nav-link" href="../contributing/" data-nav>Contributing</a>
+<a class="nav-link" href="../disclaimer/" data-nav>Disclaimer &amp; License</a></div>
+      <div class="no-results" id="noResults" hidden>No matching pages</div>
+    </nav>
+    <div class="sidebar-foot">Free software under <strong>0BSD</strong> · copy anything</div>
+  </aside>
+  <main class="main">
+    <div class="content-wrap">
+      <article class="markdown">
+<h1 id="gakuran-script">Gakuran Script<a class="anchor" href="#gakuran-script" aria-hidden="true">#</a></h1>
+<p><strong>Free Lunarium hub script for Gakuran</strong> — ESP, Auto Parry, Rage Parry, hitbox guard, Auto Evade, anti-stun, Auto Attack (kill aura), Auto M2, Target Rage orbit kill, lock-on, retreat &amp; return, auto revive, movement tools and presets.</p>
+<p><strong>PlaceId:</strong> <code>128736949265057</code> · <strong>Version:</strong> 1.0.0 · <strong>Menu key:</strong> <code>RightShift</code></p>
+<h2 id="load">Load<a class="anchor" href="#load" aria-hidden="true">#</a></h2>
+<pre><code class="language-lua">loadstring(game:HttpGet(&quot;https://raw.githubusercontent.com/mixutin/lunarium-roblox-luas/main/hub.lua&quot;))()</code></pre>
+<p>Direct script: <code>games/gakuran.lua</code>.</p>
+<h2 id="features">Features<a class="anchor" href="#features" aria-hidden="true">#</a></h2>
+<ul><li><strong>ESP:</strong> boxes, fill, names, distance, health bar, combat style, state tags, head dot, snapline, 3D highlight and enemy hitbox view; cached target refresh with visibility raycast budget and change-only overlay updates.</li><li><strong>Auto Parry:</strong> windup-timed perfect blocks (<code>parryLeadMs</code> default 40 ms; holds block for lead + 90 ms), releases when a parry is broadcast, retries on cooldown and tracks the local <code>Blocking</code> attribute.</li><li><strong>Rage Parry:</strong> skips the facing check and only treats hard CC/parry/calm as unsafe to swing.</li><li><strong>Hitbox Guard &amp; Auto Evade:</strong> guards incoming hitboxes and evades with cooldown-fallback scheduling (<code>evadeAt</code>).</li><li><strong>Anti-stun:</strong> clears <code>Stunned</code>, <code>CantAnything</code>, <code>Parried</code>, <code>Ragdoll</code> and similar states and restores WalkSpeed 16 and Humanoid state.</li><li><strong>Auto Attack (kill aura)</strong> with lock-gated attempts, <strong>Auto M2</strong> (0.5 s cadence, skipped while <code>M2Cooldown</code> is active).</li><li><strong>Target Rage orbit kill:</strong> orbits the target at 30 Hz CFrame writes, auto-picks the nearest player when no target is selected and unseats from classroom seats.</li><li><strong>Lock-on:</strong> faces the target with hysteresis (<code>dot &lt; 0.995</code> before turning).</li><li><strong>Retreat &amp; Return:</strong> teleports to the last safe position +3 studs or +400 into the sky (per-frame CFrame hold instead of Anchored so it replicates) and returns when HP% recovers or after max wait.</li><li><strong>Auto Revive:</strong> calls the game's revive flow (<code>Revives.Revive</code> then <code>KnockedGiveUp</code> variants).</li><li><strong>Auto Equip, Fly, WalkSpeed / JumpPower / Infinite Jump, Teleport to player.</strong></li><li><strong>Presets:</strong> Legit (safe), Semi-legit, Rage, Rage parry and Panic; also <code>getgenv().LunariumSpace.Preset(&quot;Rage parry&quot;)</code>.</li></ul>
+<h2 id="how-auto-parry-works">How Auto Parry works<a class="anchor" href="#how-auto-parry-works" aria-hidden="true">#</a></h2>
+<p>The game uses victim-confirmed hits: the victim's client scans <code>workspace.Hitboxes</code> and reports hits. Block validation happens on the server (<code>BlockAck</code> equals the sent block token), and a <code>CombatActionToken</code> attribute increments on every accepted M1/M2. That starts an attack lockout of about 0.6 seconds during which block and evade are rejected, so the script checks that token before attempting to parry or evade.</p>
+<ul><li>Block cooldown is 0.5 seconds after <code>Deactivated</code>.</li><li>The parry window is 0.125 seconds, so Auto Parry starts holding block <code>parryLeadMs</code> before the incoming hit lands and releases after 90 ms.</li><li>Evasive grants <code>IFRAMES</code> for 0.3 seconds only while idle (not during attack lock or block), which is why Auto Evade checks the lock state first.</li><li>Server rate limits (<code>ServerMinInterval</code> and sustained tables) live in the game's <code>CombatRemoteLimits</code>.</li></ul>
+<h2 id="faq">FAQ<a class="anchor" href="#faq" aria-hidden="true">#</a></h2>
+<h3 id="is-gakuran-free-to-copy">Is Gakuran free to copy?<a class="anchor" href="#is-gakuran-free-to-copy" aria-hidden="true">#</a></h3>
+<p>Yes. The script and all of its features are open source under <strong>0BSD</strong> — copy them into your own projects with or without attribution.</p>
+<h3 id="why-does-my-parry-sometimes-fail-during-spam">Why does my parry sometimes fail during spam?<a class="anchor" href="#why-does-my-parry-sometimes-fail-during-spam" aria-hidden="true">#</a></h3>
+<p>The game rejects blocks and evades while the server-side attack lock (<code>CombatActionToken</code>) is active. The script waits for the lock to clear before retrying. Use Rage Parry if you want to ignore facing checks.</p>
+<h3 id="disclaimer">Disclaimer<a class="anchor" href="#disclaimer" aria-hidden="true">#</a></h3>
+<p>Use at your own risk — not responsible for bans. Educational purposes and learning only. See <a href="../disclaimer/">Disclaimer</a>.</p>
+      </article>
+      <nav class="pager">
+    <a class="pager-prev" href="../fisch/"><span>Previous</span><strong>Fisch</strong></a>
+    <a class="pager-next" href="../rivals/"><span>Next</span><strong>Rivals</strong></a>
+  </nav>
+      <footer class="site-footer">
+        <span>lunarium · free &amp; open source under 0BSD · tested on <a href="https://projectfrost.live/" target="_blank" rel="noopener">Project Frost</a> (free) and <a href="https://volt.rs/" target="_blank" rel="noopener">Volt</a> (paid)</span>
+        <span>Use at your own risk — not responsible for bans. Educational purposes and learning only.</span>
+      </footer>
+    </div>
+    <aside class="toc"><div class="toc-title">On this page</div><a href="#load">Load</a><a href="#features">Features</a><a href="#how-auto-parry-works">How Auto Parry works</a><a href="#faq">FAQ</a></aside>
+  </main>
+</div>
+<script src="../assets/app.js"></script>
 </body>
 </html>

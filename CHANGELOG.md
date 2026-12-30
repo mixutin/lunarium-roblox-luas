@@ -4,6 +4,28 @@ All notable changes to the Lunarium Roblox script hub are listed here.
 
 ## 2026-12-30
 
+### Knife For Animals 1.0.0 — new game
+- Added `games/knifeforanimals.lua` (PlaceId `103535523451445`) to the hub, registry and docs.
+- **Auto Farm:** direct throw loop against the highest base `$/s` reachable animal, skips all animations and cutscenes (you stand still, no Continue prompts), adaptive throw cooldown, WindUI notifications with rarity, mutation, size and `$/s` for every catch, native Roblox toast for Epic+/new catches.
+- **Auto Equip Best** via the game's Equip Best action, automatic worst-pet selling when the backpack gets close to its limit, and game auto-sell for Common/Uncommon rarities.
+- **Auto Train:** teleports to the base treadmill circle, stays on the treadmill and claims every Treadmill Tap offer automatically.
+- **Auto Buy Knives/Baits:** buys the best affordable bait from the bait shop (unlocking its knife) and always equips the best owned knife.
+- **Auto Upgrades:** pet capacity (+1 equip slot), Treadmill level and Base level when affordable (teleports to the base signs when needed).
+- **Auto Claim rewards:** playtime gifts (cash/boost/animal/XP) and daily reward claimed whenever ready.
+- **Full AFK Loop:** cycles progression sweep → training phase → catching phase, with adjustable phase lengths and full status display.
+
+### Fisch 1.6.0 — top tabs, wider menu, Rods & Nuke
+- Window widened to 760×580; tabs moved from the sidebar into a horizontally scrollable strip below the top bar with arrow buttons and scrollbar.
+- New **Rods** tab: auto-get Rod of the Forgotten Fang (fishes Ancient Isle ocean for Meg's Fang ×2, Meg's Spine ×2, then crafts at the Ancient Archives), Auto-equip rod, Heaven's Rod, Apollo's Song of Light / Sunshot, planned rods note (Verdant Oath & Ruinous Oath).
+- New **Nuke** tab: auto-balance Nuke minigame, **on by default**. Keeps the pointer centred through the 10-second timer for every Nuke type.
+- Overview tab is selected on startup.
+
+### Documentation & open source
+- License changed from MIT to **0BSD (BSD Zero Clause)** — free to copy our scripts, features, tools and skills into your own work, with or without attribution.
+- Added README/CONTRIBUTING/CHANGELOG and site disclaimers: use at your own risk, not responsible for bans, educational purposes and learning only; tested on Project Frost (free, https://projectfrost.live/) and Volt (paid, https://volt.rs/).
+- Website redesigned as a GitBook-style documentation site covering every script, how the scripts are made, decompilation guides, decompiled game notes, tools, OpenCode skills and the blog.
+- Published development tooling, probe scripts, OpenCode skills, decompilation documentation and `BLOG.md` under `dev/`, `dev/docs/` and the repo root.
+
 ### Fisch 1.5.1 — Money Farm polish
 - Auto-sell now sells only fish caught during the Money Farm session (including rare/expensive Living Garden fish such as Petal Ray, Orchid Anglerfish, Garden Crab and Flower Guardian) and never touches fish already in your inventory.
 - Final flush on stop: the last catch is sold before the farm stops.

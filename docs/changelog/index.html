@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Changelog | Lunarium Docs</title>
+<meta name="description" content="Lunarium changelog: Knife For Animals 1.0.0, Fisch 1.6.0, 0BSD license, docs &amp; tools.">
+<meta name="robots" content="index, follow">
+<meta name="author" content="lunarium">
+<link rel="canonical" href="https://mixutin.github.io/lunarium-roblox-luas/changelog/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Lunarium Docs">
+<meta property="og:title" content="Changelog | Lunarium Docs">
+<meta property="og:description" content="Lunarium changelog: Knife For Animals 1.0.0, Fisch 1.6.0, 0BSD license, docs &amp; tools.">
+<meta property="og:url" content="https://mixutin.github.io/lunarium-roblox-luas/changelog/">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%232563eb'/%3E%3Ctext x='32' y='45' font-size='40' font-family='Arial' font-weight='bold' text-anchor='middle' fill='white'%3El%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="../assets/style.css">
+<script>(function(){try{var t=localStorage.getItem('lunarium-theme');if(t)document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Changelog","description":"Lunarium changelog: Knife For Animals 1.0.0, Fisch 1.6.0, 0BSD license, docs & tools.","url":"https://mixutin.github.io/lunarium-roblox-luas/changelog/","isPartOf":{"@type":"WebSite","name":"Lunarium Docs","url":"https://mixutin.github.io/lunarium-roblox-luas/"},"license":"https://opensource.org/license/0bsd"}</script>
+</head>
+<body>
+<header class="topbar">
+  <button class="icon-btn menu-btn" id="menuBtn" aria-label="Open navigation"><span></span><span></span><span></span></button>
+  <a class="brand" href="../"><span class="brand-mark">l</span><span class="brand-name">lunarium</span><span class="brand-badge">docs</span></a>
+  <div class="search-wrap"><input id="navSearch" type="search" placeholder="Search documentation..." autocomplete="off" aria-label="Search documentation"><kbd>/</kbd></div>
+  <div class="topbar-actions">
+    <a class="top-link" href="https://github.com/mixutin/lunarium-roblox-luas" target="_blank" rel="noopener">GitHub</a>
+    <button class="icon-btn" id="themeBtn" aria-label="Toggle dark mode" title="Toggle light / dark">◐</button>
+  </div>
+</header>
+<div class="layout">
+  <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+  <aside class="sidebar" id="sidebar">
+    <nav class="nav" aria-label="Documentation">
+      <div class="nav-section"><div class="nav-title">Getting started</div><a class="nav-link" href="../" data-nav>Introduction</a></div>
+<div class="nav-section"><div class="nav-title">Scripts</div><a class="nav-link" href="../knifeforanimals/" data-nav>Knife For Animals</a>
+<a class="nav-link" href="../fisch/" data-nav>Fisch</a>
+<a class="nav-link" href="../gakuran/" data-nav>Gakuran</a>
+<a class="nav-link" href="../rivals/" data-nav>Rivals</a>
+<a class="nav-link" href="../killstreak/" data-nav>Killstreak</a>
+<a class="nav-link" href="../sabersim/" data-nav>Saber Simulator</a></div>
+<div class="nav-section"><div class="nav-title">Development</div><a class="nav-link" href="../dev/" data-nav>How we make the scripts</a>
+<a class="nav-link" href="../dev/decompiling/" data-nav>Decompiling games</a>
+<a class="nav-link" href="../dev/decompiled/" data-nav>Decompiled game docs</a>
+<a class="nav-link" href="../dev/decompiled/knifeforanimals/" data-nav>Knife For Animals internals</a>
+<a class="nav-link" href="../dev/decompiled/fisch/" data-nav>Fisch internals</a>
+<a class="nav-link" href="../dev/decompiled/gakuran/" data-nav>Gakuran internals</a>
+<a class="nav-link" href="../dev/tools/" data-nav>Tools &amp; probes</a>
+<a class="nav-link" href="../dev/skills/" data-nav>OpenCode skills</a>
+<a class="nav-link" href="../blog/" data-nav>Blog</a></div>
+<div class="nav-section"><div class="nav-title">Project</div><a class="nav-link active" href="../changelog/" data-nav>Changelog</a>
+<a class="nav-link" href="../contributing/" data-nav>Contributing</a>
+<a class="nav-link" href="../disclaimer/" data-nav>Disclaimer &amp; License</a></div>
+      <div class="no-results" id="noResults" hidden>No matching pages</div>
+    </nav>
+    <div class="sidebar-foot">Free software under <strong>0BSD</strong> · copy anything</div>
+  </aside>
+  <main class="main">
+    <div class="content-wrap">
+      <article class="markdown">
+<h1 id="changelog">Changelog<a class="anchor" href="#changelog" aria-hidden="true">#</a></h1>
+<p>All notable changes to Lunarium. The canonical file is <a href="https://github.com/mixutin/lunarium-roblox-luas/blob/main/CHANGELOG.md" target="_blank" rel="noopener"><code>CHANGELOG.md</code></a> in the repository.</p>
+<h2 id="2026-12-30">2026-12-30<a class="anchor" href="#2026-12-30" aria-hidden="true">#</a></h2>
+<h3 id="knife-for-animals-100-new-game">Knife For Animals 1.0.0 — new game<a class="anchor" href="#knife-for-animals-100-new-game" aria-hidden="true">#</a></h3>
+<ul><li>Added <code>games/knifeforanimals.lua</code> (PlaceId <code>103535523451445</code>) to the hub, registry and docs.</li><li><strong>Auto Farm:</strong> direct throw loop against the highest base <code>$/s</code> reachable animal, skips all animations and cutscenes (character stands still, no Continue prompts), adaptive cooldown, notifications with rarity, mutation, size and <code>$/s</code>, Epic+/new Roblox toasts, game auto-sell for Common/Uncommon, and worst-pet selling when the backpack gets full.</li><li><strong>Auto Train:</strong> treadmill training with automatic Treadmill Tap boost claims and clean exit.</li><li><strong>Auto Equip Best</strong> via the game's Equip Best action.</li><li><strong>Auto Buy Knives/Baits:</strong> best affordable bait (unlocks its knife) and best owned knife always equipped.</li><li><strong>Auto Upgrades:</strong> pet capacity, Treadmill level and Base level.</li><li><strong>Auto Claims:</strong> playtime gifts and daily reward.</li><li><strong>Full AFK Loop:</strong> progression sweep → training phase → catching phase, repeat, with adjustable phase lengths.</li></ul>
+<h3 id="fisch-160-top-tabs-wider-menu-rods-nuke">Fisch 1.6.0 — top tabs, wider menu, Rods &amp; Nuke<a class="anchor" href="#fisch-160-top-tabs-wider-menu-rods-nuke" aria-hidden="true">#</a></h3>
+<ul><li>Window widened to 760×580; tabs moved into a horizontally scrollable strip under the top bar with arrow buttons and a scrollbar.</li><li><strong>Rods tab:</strong> auto-get Rod of the Forgotten Fang (Ancient Isle ocean Meg's Fang ×2 / Meg's Spine ×2 → craft at Ancient Archives), Auto-equip rod, Heaven's Rod, Apollo's Song of Light / Apollo's Sunshot, planned-rods note.</li><li><strong>Nuke tab:</strong> auto-balance Nuke minigame, <strong>on by default</strong>, keeps the pointer centred through the 10-second timer for every Nuke type.</li><li>Overview tab selected on startup.</li></ul>
+<h3 id="documentation-license-open-source">Documentation, license &amp; open source<a class="anchor" href="#documentation-license-open-source" aria-hidden="true">#</a></h3>
+<ul><li>License changed from MIT to <strong>0BSD (BSD Zero Clause)</strong> — free to copy our scripts, features, tools and skills into your own work, no attribution needed.</li><li>Disclaimers added everywhere: use at your own risk, not responsible for bans, educational purposes and learning only; tested on Project Frost (free, https://projectfrost.live/) and Volt (paid, https://volt.rs/).</li><li>GitBook-style documentation site covering every script, development workflow, decompilation guide, decompiled game notes, tools, OpenCode skills and the blog.</li><li>Published development tools, probes, notes, OpenCode skills, decompilation docs and <code>BLOG.md</code> under <code>dev/</code>.</li></ul>
+<h3 id="fisch-151-money-farm-polish">Fisch 1.5.1 — Money Farm polish<a class="anchor" href="#fisch-151-money-farm-polish" aria-hidden="true">#</a></h3>
+<ul><li>Auto-sell sells only fish caught during the session; final flush on stop; rolling 60-second C$/hour; safer totem use; Author line &quot;Fisch&quot;; loading animation removed.</li></ul>
+<h3 id="hub-150-scripts-from-raw-github">Hub 1.5.0 — scripts from raw GitHub<a class="anchor" href="#hub-150-scripts-from-raw-github" aria-hidden="true">#</a></h3>
+<ul><li>Hub, game scripts and WindUI mirror load from <code>raw.githubusercontent.com</code>, so updates are instant. GitHub Pages serves only the docs site.</li></ul>
+<h3 id="earlier">Earlier<a class="anchor" href="#earlier" aria-hidden="true">#</a></h3>
+<ul><li><strong>Hub 1.4.0:</strong> Fisch hub + Grandpa Horseshoe Crab standalone + WindUI mirror.</li><li><strong>Gakuran 1.0.0:</strong> full combat suite and ESP.</li><li><strong>Rivals 1.1.0, Killstreak 1.0.0, Saber Simulator 1.0.0.</strong></li></ul>
+      </article>
+      <nav class="pager">
+    <a class="pager-prev" href="../blog/"><span>Previous</span><strong>Blog — how we made everything</strong></a>
+    <a class="pager-next" href="../contributing/"><span>Next</span><strong>Contributing</strong></a>
+  </nav>
+      <footer class="site-footer">
+        <span>lunarium · free &amp; open source under 0BSD · tested on <a href="https://projectfrost.live/" target="_blank" rel="noopener">Project Frost</a> (free) and <a href="https://volt.rs/" target="_blank" rel="noopener">Volt</a> (paid)</span>
+        <span>Use at your own risk — not responsible for bans. Educational purposes and learning only.</span>
+      </footer>
+    </div>
+    <aside class="toc"><div class="toc-title">On this page</div><a href="#2026-12-30">2026-12-30</a></aside>
+  </main>
+</div>
+<script src="../assets/app.js"></script>
+</body>
+</html>

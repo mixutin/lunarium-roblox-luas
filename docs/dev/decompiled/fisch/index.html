@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fisch — technical notes | Lunarium Docs</title>
+<meta name="description" content="Fisch technical notes: fishing rod states, inventory and SellAll, Nuke minigame math, Rod of the Forgotten Fang recipe and drop pool, WindUI layout internals.">
+<meta name="robots" content="index, follow">
+<meta name="author" content="lunarium">
+<link rel="canonical" href="https://mixutin.github.io/lunarium-roblox-luas/dev/decompiled/fisch/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Lunarium Docs">
+<meta property="og:title" content="Fisch — technical notes | Lunarium Docs">
+<meta property="og:description" content="Fisch technical notes: fishing rod states, inventory and SellAll, Nuke minigame math, Rod of the Forgotten Fang recipe and drop pool, WindUI layout internals.">
+<meta property="og:url" content="https://mixutin.github.io/lunarium-roblox-luas/dev/decompiled/fisch/">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%232563eb'/%3E%3Ctext x='32' y='45' font-size='40' font-family='Arial' font-weight='bold' text-anchor='middle' fill='white'%3El%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="../../../assets/style.css">
+<script>(function(){try{var t=localStorage.getItem('lunarium-theme');if(t)document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Fisch — technical notes","description":"Fisch technical notes: fishing rod states, inventory and SellAll, Nuke minigame math, Rod of the Forgotten Fang recipe and drop pool, WindUI layout internals.","url":"https://mixutin.github.io/lunarium-roblox-luas/dev/decompiled/fisch/","isPartOf":{"@type":"WebSite","name":"Lunarium Docs","url":"https://mixutin.github.io/lunarium-roblox-luas/"},"license":"https://opensource.org/license/0bsd"}</script>
+</head>
+<body>
+<header class="topbar">
+  <button class="icon-btn menu-btn" id="menuBtn" aria-label="Open navigation"><span></span><span></span><span></span></button>
+  <a class="brand" href="../../../"><span class="brand-mark">l</span><span class="brand-name">lunarium</span><span class="brand-badge">docs</span></a>
+  <div class="search-wrap"><input id="navSearch" type="search" placeholder="Search documentation..." autocomplete="off" aria-label="Search documentation"><kbd>/</kbd></div>
+  <div class="topbar-actions">
+    <a class="top-link" href="https://github.com/mixutin/lunarium-roblox-luas" target="_blank" rel="noopener">GitHub</a>
+    <button class="icon-btn" id="themeBtn" aria-label="Toggle dark mode" title="Toggle light / dark">◐</button>
+  </div>
+</header>
+<div class="layout">
+  <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+  <aside class="sidebar" id="sidebar">
+    <nav class="nav" aria-label="Documentation">
+      <div class="nav-section"><div class="nav-title">Getting started</div><a class="nav-link" href="../../../" data-nav>Introduction</a></div>
+<div class="nav-section"><div class="nav-title">Scripts</div><a class="nav-link" href="../../../knifeforanimals/" data-nav>Knife For Animals</a>
+<a class="nav-link" href="../../../fisch/" data-nav>Fisch</a>
+<a class="nav-link" href="../../../gakuran/" data-nav>Gakuran</a>
+<a class="nav-link" href="../../../rivals/" data-nav>Rivals</a>
+<a class="nav-link" href="../../../killstreak/" data-nav>Killstreak</a>
+<a class="nav-link" href="../../../sabersim/" data-nav>Saber Simulator</a></div>
+<div class="nav-section"><div class="nav-title">Development</div><a class="nav-link" href="../../../dev/" data-nav>How we make the scripts</a>
+<a class="nav-link" href="../../../dev/decompiling/" data-nav>Decompiling games</a>
+<a class="nav-link" href="../../../dev/decompiled/" data-nav>Decompiled game docs</a>
+<a class="nav-link" href="../../../dev/decompiled/knifeforanimals/" data-nav>Knife For Animals internals</a>
+<a class="nav-link active" href="../../../dev/decompiled/fisch/" data-nav>Fisch internals</a>
+<a class="nav-link" href="../../../dev/decompiled/gakuran/" data-nav>Gakuran internals</a>
+<a class="nav-link" href="../../../dev/tools/" data-nav>Tools &amp; probes</a>
+<a class="nav-link" href="../../../dev/skills/" data-nav>OpenCode skills</a>
+<a class="nav-link" href="../../../blog/" data-nav>Blog</a></div>
+<div class="nav-section"><div class="nav-title">Project</div><a class="nav-link" href="../../../changelog/" data-nav>Changelog</a>
+<a class="nav-link" href="../../../contributing/" data-nav>Contributing</a>
+<a class="nav-link" href="../../../disclaimer/" data-nav>Disclaimer &amp; License</a></div>
+      <div class="no-results" id="noResults" hidden>No matching pages</div>
+    </nav>
+    <div class="sidebar-foot">Free software under <strong>0BSD</strong> · copy anything</div>
+  </aside>
+  <main class="main">
+    <div class="content-wrap">
+      <article class="markdown">
+<h1 id="fisch-technical-notes">Fisch — technical notes<a class="anchor" href="#fisch-technical-notes" aria-hidden="true">#</a></h1>
+<p><strong>Game:</strong> Fisch · <strong>PlaceId:</strong> <code>16732694052</code> · Notes from the Lunarium Fisch hub 1.6.0 research (December 2026).</p>
+<h2 id="fishing-auto-fish">Fishing / Auto Fish<a class="anchor" href="#fishing-auto-fish" aria-hidden="true">#</a></h2>
+<ul><li><strong>Cast:</strong> <code>ReplicatedStorage.packages.Net[&quot;RF/FishingRod/Cast&quot;]:InvokeServer(power, true)</code> (power 40–100, we default to 95). A rejected cast returns <code>false</code>.</li><li><strong>Reset:</strong> <code>Net[&quot;RE/FishingRod/Reset&quot;]:FireServer()</code> cancels a stuck cast.</li><li><strong>Rod state:</strong> the equipped rod Tool has a <code>values</code> folder with a <code>state</code> child. State machine values observed: <code>1/2</code> equipping/unequipping, <code>3</code> idle/equipped, <code>4</code> casting, <code>5</code> waiting for bite, <code>6</code> LureShake, <code>7</code> hooked, <code>8</code> reeling, <code>9</code> landed. The reeling minigame is played by reading the reel controller (<code>ActiveReel</code>, <code>ready</code>, rod/reel <code>InputStarted</code>/<code>InputEnded</code> with <code>CurrentInputDirection</code>).</li><li><strong>LureShake:</strong> a <code>PlayerGui.shakeui.safezone</code> GuiButton appears; clicking it via <code>firesignal(btn.Activated)</code> keeps the catch alive. We do not send the stop signal.</li><li><strong>Blatant preset:</strong> once the reel becomes active and ready, the script drives the minigame to finish immediately (instant catch, higher ban risk).</li><li><strong>Equip rod:</strong> <code>Humanoid:EquipTool(tool)</code>; tools are detected by having <code>values.state</code>.</li></ul>
+<h2 id="money-farm-economy">Money Farm &amp; economy<a class="anchor" href="#money-farm-economy" aria-hidden="true">#</a></h2>
+<ul><li><strong>Coins:</strong> <code>require(ReplicatedStorage.client.modules.legacyLocalPlayerData).fetch().Stats.coins</code> (ValueBase).</li><li><strong>Inventory:</strong> <code>require(ReplicatedStorage.client.legacyControllers.DataController).InventoryReplicator.Data.Inventory</code> — map of unique key → <code>{ name, sub = { CaughtBy, Stack, Weight, Mutation?, Favourited? } }</code>. We snapshot keys at farm start (<code>knownInv</code>) and sell only new entries that are real fish names (<code>library.fish[name]</code>).</li><li><strong>Selling:</strong> <code>ReplicatedStorage.events.SellAll:InvokeServer()</code> sells only newly caught sellable fish; fish already in inventory from before are not sold (PreviewSellAll returned 0 for the old inventory in testing). The <code>Sell</code>/<code>selleverything</code> payloads could not be verified, so we do not use them.</li><li><strong>Methods / spots:</strong> Living Garden <code>(-2346, -320, -2956)</code> looking at <code>(-2346, -324.5, -2930)</code>; Castaway Cliffs <code>(601, 160, -1805)</code>; The Depths <code>(958, -739, 1370)</code>. Living Garden is far more profitable. Totems popped at the spot: <code>Northstar Borealis Totem</code>, <code>Clearcast Totem</code>.</li><li><strong>Rate:</strong> computed as a rolling 60-second window over actual coin delta after each SellAll, so early minutes show &quot;sampling...&quot; instead of inflated numbers.</li></ul>
+<h2 id="rods">Rods<a class="anchor" href="#rods" aria-hidden="true">#</a></h2>
+<h3 id="rod-of-the-forgotten-fang">Rod Of The Forgotten Fang<a class="anchor" href="#rod-of-the-forgotten-fang" aria-hidden="true">#</a></h3>
+<ul><li>Recipe (<code>Shared.modules.library.recipes[&quot;Rod Of The Forgotten Fang&quot;]</code>): <strong>Meg's Fang ×2, Meg's Spine ×2, Lunar Thread ×1, 500,000 C$, Level 450, CraftOnce = true</strong>. Crafted at the <strong>Ancient Archives</strong> Rod Crafting anvil (<code>Workspace.RodCrafting.InteractPart.prompt</code>, part at <code>(-3160, -743, 1679)</code>; safe stand <code>(-3158, -741, 1682)</code>).</li><li><strong>Meg's Fang / Meg's Spine</strong> are entries in <code>library.fish</code> with <code>NonFish = true</code>, <code>Rarity = Mythical</code>, <code>Chance = 0.05</code>, <code>From = Ancient Isle</code>. They appear only in the pools of zones <code>Ancient Isle Ocean</code> (26 entries) and <code>Livyatan Hunt</code> (27 entries including <code>Livyatan</code>). Pool <code>Chance</code> values are relative weights (sum ≈ 799 for Ancient Isle Ocean), so they are rare Mythical catches; <code>Ancient Isle Ocean</code> also has <code>RarityLuckFactorBoosts = { Mythical = 2, Legendary = 1.5 }</code>.</li><li><strong>Lunar Thread</strong> is an item (<code>library.items[&quot;Lunar Thread&quot;]</code>, Exotic) obtained from treasure chests/quests; the player had 3 in inventory.</li><li><strong>Fishing spot:</strong> zone part <code>Workspace.zones.fishing[&quot;Ancient Isle Ocean&quot;]</code> is at <code>(5927, 98, 311)</code> with size <code>(1109, 57, 1509)</code>. We fish from the shore point <code>(5565, 128.5, -195)</code> facing away from <code>(5927, 128.5, 311)</code>; this produced Ancient Isle Ocean catches (Sardine, Starfish, Onychodus, Anomalocaris, Mullet, Sea Bass, Cod, Piranha, ...) and two Meg's Fangs in live testing.</li><li><strong>Crafting UI:</strong> <code>PlayerGui.hud.safezone.crafting</code> with <code>items.Rods</code> ImageButtons (the target is named <code>Rod Of The Forgotten Fang</code>), <code>preview.list</code> material rows with <code>amount</code> labels like <code>0/2</code> / <code>1/1</code>, <code>preview.itempreview.rodtitle</code> (<code>[Rod Of The Forgotten Fang]</code>), <code>preview.Cost</code>, and <code>preview.Craft</code> (<code>Activated</code> handler). Selecting uses <code>firesignal(target.Activated)</code>; crafting uses <code>firesignal(preview.Craft.Activated)</code>.</li><li>Our hub automation: snapshot counts in inventory (<code>Gear</code>/<code>InventoryReplicator</code>), fish at the spot with the Blatant Auto Fish preset until 2/2/1, check coins ≥ 500,000, teleport to the anvil, open the prompt, select the recipe, verify preview counts, press Craft, confirm ownership through <code>SharedDataHelper.indexNewFormat(LocalPlayer, {&quot;Rods&quot;, &quot;Rod Of The Forgotten Fang&quot;})</code>.</li></ul>
+<h3 id="other-rods-notes">Other rods / notes<a class="anchor" href="#other-rods-notes" aria-hidden="true">#</a></h3>
+<ul><li><strong>Ruinous Oath:</strong> in <code>library.rods[&quot;Ruinous Oath&quot;]</code> — <code>Rarity = Legendary</code>, <code>Untradeable</code>, description in RodSkins: &quot;An oath left to rust beneath the Chapel, still sharp enough to break the deep.&quot;, <code>ReelGuiName = ruinous_ruptor</code>, passive module <code>shared.modules.LocalPassive[&quot;Ruinous Oath&quot;]</code>, weapon type <code>ColossalAncientDragon</code>. Located around Chapel / Passage of Oaths content (<code>Workspace.world.map.Terrapin Lair[&quot;Passage of Oaths&quot;]</code>, <code>zones.player[&quot;Passage of Oaths&quot;]</code> at <code>(4313, -2463, -4683)</code>). Not yet automated — planned.</li><li><strong>Verdant Oath:</strong> interactable <code>Workspace.world.interactables[&quot;Verdant Oath&quot;]</code> at <code>(-2168, -320, -3047)</code> with prompt <code>&quot;View [12,500,000 C$]&quot;</code> / object <code>&quot;Verdant Oath&quot;</code>. Not yet automated — planned.</li><li><strong>Heaven's Rod</strong> and <strong>Apollo's Sunshot</strong> automations are driven by the existing hub logic and did not require new decompilation in 1.6.0.</li></ul>
+<h2 id="nuke-minigame-fully-decompiled">Nuke minigame (fully decompiled)<a class="anchor" href="#nuke-minigame-fully-decompiled" aria-hidden="true">#</a></h2>
+<p><code>ReplicatedStorage.client.legacyControllers.Items.Nukes.*NukeController</code> (Nuke, Atomic, Cursed, Love, Shady, Northstar) share the same algorithm. <code>Start()</code> listens to <code>Net:RemoteEvent(&quot;Nuke&quot;).OnClientEvent</code> and calls <code>StartMinigame</code>. GUI is <code>PlayerGui.NukeMinigame</code> (<code>Center.Marker.Pointer</code>, <code>Center.Left</code> (Q), <code>Center.Right</code> (E), <code>Center.SecondTimer</code>, <code>Timer</code>, <code>Finished</code>, <code>Background</code>, <code>Center</code>).</p>
+<p>State variables:</p>
+<ul><li><code>angle</code> (<code>n2</code>) starts at <strong>0</strong> and is clamped to <strong>[-30, +30]</strong>.</li><li>Pointer rotation: <code>Pointer.Rotation = -90 + 180 * ((angle + 30) / 60) = 3 * angle</code>.</li><li>Each <strong>Q / Left</strong> press: <code>angle -= 5</code>. Each <strong>E / Right</strong> press: <code>angle += 5</code> (Touch with <code>|angle| &gt; 10</code> gives ±10).</li><li>Drift tick:</li><li><code>interval</code> starts at <code>0.2</code>; <code>speed</code> (<code>n3</code>) starts at <code>0.22</code>.</li><li>Each tick after at least <code>interval</code> seconds: <code>dt = now - lastTick</code>; <code>speed += 0.01 * dt</code>; <code>lastTick = now</code>; <code>interval = clamp(interval - 1.5 * dt, 0.001, 0.2)</code>.</li><li>The tick happens when <code>now - lastTick &gt;= interval</code>; then <code>angle = clamp(angle + sign(angle or random) * speed, -30, 30)</code>.</li><li>The first tick occurs after 0.2 s; the interval then drops to 0.001 s, so drift happens almost every frame afterwards.</li><li><strong>Fail:</strong> when <code>angle</code> reaches ±30 (rotation ±90), the client fires <code>Net:RemoteEvent(&quot;Nuke&quot;):FireServer()</code> and shows &quot;You've triggered the Nuke!&quot;.</li><li><strong>Success:</strong> survive <strong>10 seconds</strong> (<code>ServerTimeNow - start &gt;= 10</code>) without hitting ±30, then <code>StopMinigame(true)</code> shows &quot;You prevented the Nuke from exploding &amp; stored it in your Inventory.&quot; <code>SecondTimer</code> shows <code>floor(start + 10 - now)</code>.</li></ul>
+<p>Lunarium's auto-balance (default <strong>on</strong> in the Nuke tab):</p>
+<ul><li>Loop runs every frame while <code>NukeMinigame.Enabled</code> is true.</li><li>Reads <code>Pointer.Rotation</code>; when <code>rotation &gt; 12</code> it presses <strong>Left</strong> (Q, −15° rotation) by invoking the button's <code>Activated</code> connection with a fake mouse input table; when <code>rotation &lt; -12</code> it presses <strong>Right</strong> (E, +15°).</li><li>With a ±12° deadband the pointer stays around ±13°, far from the ±90° fail edge, and needs only a few presses per second. Verified live end-to-end in a local minigame: completed in 10.1 s, 97 presses, max pointer rotation 12.9°, camera restored afterwards.</li></ul>
+<h2 id="windui-layout-internals-used-for-top-tabs">WindUI layout internals (used for top tabs)<a class="anchor" href="#windui-layout-internals-used-for-top-tabs" aria-hidden="true">#</a></h2>
+<p>WindUI's window object exposes <code>UIElements.SideBar</code> (ScrollingFrame), <code>UIElements.SideBarContainer</code> (left column, width <code>SideBarWidth</code> 200), <code>UIElements.MainBar</code> (content, positioned bottom-right with <code>Size = (1, -SideBarWidth, 1, -Topbar.Height)</code>), and <code>TabModule</code> (<code>Tabs</code>, <code>Containers</code>, <code>SelectTab</code>).</p>
+<ul><li><code>Window:Tab(spec)</code> sets <code>spec.Parent = SideBar.Frame</code> and calls <code>TabModule.New(spec)</code>, which creates the tab button with <code>Size = (1, -7, 0, 0)</code> and a horizontal icon+text <code>UIListLayout</code>.</li><li>Our layout function runs after <code>CreateWindow</code>:</li></ul>
+<ol><li><code>SideBarContainer.Visible = false</code>; <code>MainBar.Size = (1, 0, 1, -(TopbarHeight + 42))</code>.</li><li>Reparent <code>SideBar</code> into <code>Main.Main</code> under the top bar, rename it <code>TopTabs</code>, set <code>Size = (1, -64, 0, 42)</code>, <code>ScrollingDirection = X</code>, <code>AutomaticCanvasSize = X</code>, <code>ScrollBarThickness = 3</code>.</li><li>Replace the inner <code>Frame</code>'s vertical <code>UIListLayout</code> with horizontal, <code>LayoutOrder</code> sorting and <code>AutomaticSize = X</code>.</li><li>For each tab, override the button's size to a compact fixed width (<code>58 + len(title) * 7.8</code>, clamped 86–196), <code>LayoutOrder = tab.Index</code>, and unwrap the text label.</li><li>Add <code>&lt;</code> / <code>&gt;</code> arrow buttons on the right that shift <code>CanvasPosition.X</code> by 190 px, clamped to the scroll range.</li></ol>
+<ul><li><code>Window:SelectTab(index)</code> still works unchanged; we call it once after building tabs so Overview opens by default.</li></ul>
+<h2 id="other-internals-worth-remembering">Other internals worth remembering<a class="anchor" href="#other-internals-worth-remembering" aria-hidden="true">#</a></h2>
+<ul><li><code>SharedDataHelper.indexNewFormat(player, {&quot;Rods&quot;, &quot;&lt;name&gt;&quot;})</code> returns a table when the rod is owned and <code>nil</code> otherwise.</li><li><code>require(ReplicatedStorage.shared.modules.library).fish[name]</code> gives fish definitions (<code>Chance</code>, <code>Rarity</code>, <code>IncomePerSecond</code>-like prices, <code>From</code>, <code>NonFish</code>, <code>WeightPool</code>, ...); <code>library.zones[name]</code> gives zone pools and <code>RarityLuckFactorBoosts</code>.</li><li><code>Workspace.zones.fishing</code> holds invisible zone parts used for fishing pools. <code>Library.zones</code> keys and <code>Workspace.zones.fishing</code> children can be listed live for coordinates.</li></ul>
+      </article>
+      <nav class="pager">
+    <a class="pager-prev" href="../../../dev/decompiled/knifeforanimals/"><span>Previous</span><strong>Knife For Animals — technical notes</strong></a>
+    <a class="pager-next" href="../../../dev/decompiled/gakuran/"><span>Next</span><strong>Gakuran — technical notes</strong></a>
+  </nav>
+      <footer class="site-footer">
+        <span>lunarium · free &amp; open source under 0BSD · tested on <a href="https://projectfrost.live/" target="_blank" rel="noopener">Project Frost</a> (free) and <a href="https://volt.rs/" target="_blank" rel="noopener">Volt</a> (paid)</span>
+        <span>Use at your own risk — not responsible for bans. Educational purposes and learning only.</span>
+      </footer>
+    </div>
+    <aside class="toc"><div class="toc-title">On this page</div><a href="#fishing-auto-fish">Fishing / Auto Fish</a><a href="#money-farm-economy">Money Farm &amp; economy</a><a href="#rods">Rods</a><a href="#nuke-minigame-fully-decompiled">Nuke minigame (fully decompiled)</a><a href="#windui-layout-internals-used-for-top-tabs">WindUI layout internals (used for top tabs)</a><a href="#other-internals-worth-remembering">Other internals worth remembering</a></aside>
+  </main>
+</div>
+<script src="../../../assets/app.js"></script>
+</body>
+</html>

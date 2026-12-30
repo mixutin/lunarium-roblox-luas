@@ -1,0 +1,338 @@
+// Generates the GitBook-style documentation site into docs/ from markdown sources.
+// Usage (from repo root): node dev/site/build_docs.mjs
+import { readFileSync, writeFileSync, mkdirSync, existsSync } from "node:fs";
+import { dirname, join, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+
+const __dirname = dirname(fileURLToPath(import.meta.url));
+const ROOT = resolve(__dirname, "../..");
+const DOCS = join(ROOT, "docs");
+const CONTENT = join(__dirname, "content");
+const SITE_URL = "https://mixutin.github.io/lunarium-roblox-luas/";
+const TODAY = "2026-12-30";
+
+const SECTIONS = [
+  {
+    name: "Getting started",
+    pages: [
+      { slug: "", file: "home.md", title: "Home", nav: "Introduction", desc: "Free, open-source Roblox scripts hub with docs: Knife For Animals, Fisch, Gakuran, Rivals, Killstreak and Saber Simulator. 0BSD — free to copy." },
+    ],
+  },
+  {
+    name: "Scripts",
+    pages: [
+      { slug: "knifeforanimals", file: "knifeforanimals.md", title: "Knife For Animals", nav: "Knife For Animals", desc: "Free Knife For Animals script: auto farm with rarity + $/s notifications, skips animations, auto train, auto equip best, auto buy knives, auto upgrades and a full AFK loop.", script: "games/knifeforanimals.lua" },
+      { slug: "fisch", file: "fisch.md", title: "Fisch", nav: "Fisch", desc: "Free Fisch script: Auto Fish, Money Farm, Grandpa Crab ESP + harpoon, Rods tab with Forgotten Fang auto-get, Heaven's Rod, Apollo, Nuke auto-balance on by default.", script: "games/fisch.lua" },
+      { slug: "gakuran", file: "gakuran.md", title: "Gakuran", nav: "Gakuran", desc: "Free Gakuran script: ESP, Auto Parry, Rage Parry, Auto Evade, anti-stun, Auto Attack, Target Rage orbit, lock-on, retreat & return, revive, fly.", script: "games/gakuran.lua" },
+      { slug: "rivals", file: "rivals.md", title: "Rivals", nav: "Rivals", desc: "Free Rivals script: ESP, silent aim, auto shoot, wallbang, Anti-Katana, gun mods, auto respawn, presets.", script: "games/rivals.lua" },
+      { slug: "killstreak", file: "killstreak.md", title: "Killstreak", nav: "Killstreak", desc: "Free Killstreak script: ESP, aim assist, silent aim, rage tools and presets.", script: "games/killstreak.lua" },
+      { slug: "sabersim", file: "sabersim.md", title: "Saber Simulator", nav: "Saber Simulator", desc: "Free Saber Simulator script: auto swing, auto sell, instant sell.", script: "games/sabersim.lua" },
+    ],
+  },
+  {
+    name: "Development",
+    pages: [
+      { slug: "dev", file: "dev.md", title: "How we make the scripts", nav: "How we make the scripts", desc: "How Lunarium scripts are researched, built, styled with top scrollable WindUI tabs, published comment-free to GitHub raw and tested on Project Frost and Volt." },
+      { slug: "dev/decompiling", file: "decompiling.md", title: "Decompilation guide", nav: "Decompiling games", desc: "How we dump client scripts with getscriptbytecode, batch decompile Luau bytecode and verify remotes live for documentation and learning." },
+      { slug: "dev/decompiled", file: "decompiled.md", title: "Decompiled game docs", nav: "Decompiled game docs", desc: "Technical documentation from decompilation and live research: Knife For Animals, Fisch and Gakuran mechanics, remote payloads and timings." },
+      { slug: "dev/decompiled/knifeforanimals", file: "decompiled-knifeforanimals.md", title: "Knife For Animals — technical notes", nav: "Knife For Animals internals", desc: "Knife For Animals remote interfaces, CatchResult payload, throw protocol, treadmill offers, upgrades, pet equipment and data snapshot documented." },
+      { slug: "dev/decompiled/fisch", file: "decompiled-fisch.md", title: "Fisch — technical notes", nav: "Fisch internals", desc: "Fisch technical notes: fishing rod states, inventory and SellAll, Nuke minigame math, Rod of the Forgotten Fang recipe and drop pool, WindUI layout internals." },
+      { slug: "dev/decompiled/gakuran", file: "decompiled-gakuran.md", title: "Gakuran — technical notes", nav: "Gakuran internals", desc: "Gakuran combat model notes: victim-confirmed hits, BlockAck, CombatActionToken lockout, parry window, evade i-frames and automation design." },
+      { slug: "dev/tools", file: "tools.md", title: "Tools & probes", nav: "Tools & probes", desc: "Open-source Lunarium development tools: publish_github.mjs, dumper.lua, volt_dump_scripts.luau, batch_decompile.py and research probes." },
+      { slug: "dev/skills", file: "skills.md", title: "OpenCode skills", nav: "OpenCode skills", desc: "Our OpenCode AI agent skills for Volt and Roblox script development, published under 0BSD so you can make AI scripts too." },
+      { slug: "blog", file: "blog.md", title: "Blog — how we made everything", nav: "Blog", desc: "How we built the Lunarium Roblox script hub: WindUI top tabs, Fisch nuke math, Knife For Animals research, decompilation pipeline, open-source tools and skills." },
+    ],
+  },
+  {
+    name: "Project",
+    pages: [
+      { slug: "changelog", file: "changelog.md", title: "Changelog", nav: "Changelog", desc: "Lunarium changelog: Knife For Animals 1.0.0, Fisch 1.6.0, 0BSD license, docs & tools." },
+      { slug: "contributing", file: "contributing.md", title: "Contributing", nav: "Contributing", desc: "Contribute to Lunarium: pull requests welcome for scripts, docs, tools and skills. 0BSD license." },
+      { slug: "disclaimer", file: "disclaimer.md", title: "Disclaimer & License", nav: "Disclaimer & License", desc: "Use at your own risk, not responsible for bans, educational purposes and learning only. Tested on Project Frost and Volt. 0BSD license." },
+    ],
+  },
+];
+
+const PAGES = SECTIONS.flatMap((section) => section.pages.map((page) => ({ ...page, section: section.name })));
+
+function esc(s) {
+  return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+}
+
+function slugify(text) {
+  return String(text).toLowerCase().replace(/<[^>]+>/g, "").replace(/&[a-z]+;/g, "").replace(/[^a-z0-9\s-]/g, "").trim().replace(/\s+/g, "-");
+}
+
+function inline(text, prefix) {
+  const codeTokens = [];
+  let s = esc(text);
+  s = s.replace(/`([^`]+)`/g, (_, code) => {
+    const token = `@@CODE${codeTokens.length}@@`;
+    codeTokens.push(`<code>${code}</code>`);
+    return token;
+  });
+  s = s.replace(/\[([^\]]+)\]\(([^)]+)\)/g, (_, label, href) => {
+    let url = href;
+    if (url.startsWith("/") && !url.startsWith("//")) {
+      url = prefix + url.slice(1);
+    }
+    const external = /^https?:\/\//.test(url);
+    return `<a href="${url}"${external ? ' target="_blank" rel="noopener"' : ""}>${label}</a>`;
+  });
+  s = s.replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
+  s = s.replace(/(^|[\s(])\*([^*\n]+)\*(?=[\s).,;:!?]|$)/g, "$1<em>$2</em>");
+  s = s.replace(/@@CODE(\d+)@@/g, (_, i) => codeTokens[Number(i)] || "");
+  return s;
+}
+
+function renderTable(lines, prefix) {
+  const parseRow = (line) => line.trim().replace(/^\|/, "").replace(/\|$/, "").split("|").map((c) => c.trim());
+  const header = parseRow(lines[0]);
+  const rows = lines.slice(2).map(parseRow);
+  let html = "<div class=\"table-wrap\"><table><thead><tr>";
+  for (const cell of header) html += `<th>${inline(cell, prefix)}</th>`;
+  html += "</tr></thead><tbody>";
+  for (const row of rows) {
+    html += "<tr>";
+    for (const cell of row) html += `<td>${inline(cell, prefix)}</td>`;
+    html += "</tr>";
+  }
+  html += "</tbody></table></div>";
+  return html;
+}
+
+function markdownToHtml(md, prefix) {
+  const lines = md.replace(/\r\n/g, "\n").split("\n");
+  const out = [];
+  const headings = [];
+  let i = 0;
+  while (i < lines.length) {
+    const line = lines[i];
+    if (!line.trim()) { i++; continue; }
+    // fenced code
+    const fence = line.match(/^```(\w*)\s*$/);
+    if (fence) {
+      const lang = fence[1] || "";
+      const buf = [];
+      i++;
+      while (i < lines.length && !/^```\s*$/.test(lines[i])) { buf.push(lines[i]); i++; }
+      i++;
+      out.push(`<pre><code${lang ? ` class="language-${esc(lang)}"` : ""}>${esc(buf.join("\n"))}</code></pre>`);
+      continue;
+    }
+    // headings
+    const heading = line.match(/^(#{1,4})\s+(.*)$/);
+    if (heading) {
+      const level = heading[1].length;
+      const text = heading[2].trim();
+      const id = slugify(text);
+      if (level === 2 || level === 3) headings.push({ level, text: text.replace(/[`*]/g, ""), id });
+      out.push(`<h${level} id="${id}">${inline(text, prefix)}<a class="anchor" href="#${id}" aria-hidden="true">#</a></h${level}>`);
+      i++;
+      continue;
+    }
+    // hr
+    if (/^(-{3,}|\*{3,})\s*$/.test(line)) { out.push("<hr>"); i++; continue; }
+    // table
+    if (line.trim().startsWith("|") && i + 1 < lines.length && /^\s*\|?\s*:?-{2,}/.test(lines[i + 1])) {
+      const tableLines = [line, lines[i + 1]];
+      i += 2;
+      while (i < lines.length && lines[i].trim().startsWith("|")) { tableLines.push(lines[i]); i++; }
+      out.push(renderTable(tableLines, prefix));
+      continue;
+    }
+    // blockquote
+    if (line.startsWith(">")) {
+      const buf = [];
+      while (i < lines.length && lines[i].startsWith(">")) { buf.push(lines[i].replace(/^>\s?/, "")); i++; }
+      const html = buf.map((l) => inline(l, prefix)).join("<br>");
+      const cls = /^\*\*Note:?\*\*/.test(buf[0] || "") ? ' class="callout note"' : "";
+      out.push(`<blockquote${cls}><p>${html}</p></blockquote>`);
+      continue;
+    }
+    // lists
+    if (/^\s*[-*]\s+/.test(line)) {
+      const items = [];
+      while (i < lines.length && /^\s*[-*]\s+/.test(lines[i])) {
+        items.push(lines[i].replace(/^\s*[-*]\s+/, ""));
+        i++;
+      }
+      out.push("<ul>" + items.map((it) => `<li>${inline(it, prefix)}</li>`).join("") + "</ul>");
+      continue;
+    }
+    if (/^\s*\d+\.\s+/.test(line)) {
+      const items = [];
+      while (i < lines.length && /^\s*\d+\.\s+/.test(lines[i])) {
+        items.push(lines[i].replace(/^\s*\d+\.\s+/, ""));
+        i++;
+      }
+      out.push("<ol>" + items.map((it) => `<li>${inline(it, prefix)}</li>`).join("") + "</ol>");
+      continue;
+    }
+    // paragraph
+    const buf = [line.trim()];
+    i++;
+    while (i < lines.length && lines[i].trim() && !/^(#{1,4}\s|```|>|\s*[-*]\s+|\s*\d+\.\s+|\|)/.test(lines[i]) && !/^(-{3,}|\*{3,})\s*$/.test(lines[i])) {
+      buf.push(lines[i].trim());
+      i++;
+    }
+    out.push(`<p>${inline(buf.join(" "), prefix)}</p>`);
+  }
+  return { html: out.join("\n"), headings };
+}
+
+function layout(page, contentHtml, headings) {
+  const depth = page.slug === "" ? 0 : page.slug.split("/").length;
+  const prefix = depth === 0 ? "" : "../".repeat(depth);
+  const homeHref = prefix || "./";
+  const pageHref = (slug) => (slug === "" ? homeHref : prefix + slug + "/");
+  const canonical = SITE_URL + (page.slug === "" ? "" : page.slug + "/");
+
+  const sidebar = SECTIONS.map((section) => {
+    const links = section.pages.map((p) => {
+      const active = p.slug === page.slug;
+      return `<a class="nav-link${active ? " active" : ""}" href="${pageHref(p.slug)}" data-nav>${esc(p.nav)}</a>`;
+    }).join("\n");
+    return `<div class="nav-section"><div class="nav-title">${esc(section.name)}</div>${links}</div>`;
+  }).join("\n");
+
+  const idx = PAGES.findIndex((p) => p.slug === page.slug);
+  const prev = idx > 0 ? PAGES[idx - 1] : null;
+  const next = idx >= 0 && idx < PAGES.length - 1 ? PAGES[idx + 1] : null;
+  const pager = `<nav class="pager">
+    ${prev ? `<a class="pager-prev" href="${pageHref(prev.slug)}"><span>Previous</span><strong>${esc(prev.title)}</strong></a>` : "<span></span>"}
+    ${next ? `<a class="pager-next" href="${pageHref(next.slug)}"><span>Next</span><strong>${esc(next.title)}</strong></a>` : ""}
+  </nav>`;
+
+  const toc = headings.length
+    ? `<aside class="toc"><div class="toc-title">On this page</div>${headings.filter((h) => h.level === 2).map((h) => `<a href="#${h.id}">${esc(h.text)}</a>`).join("")}</aside>`
+    : "";
+
+  let jsonLd;
+  if (page.script) {
+    jsonLd = {
+      "@context": "https://schema.org", "@type": "SoftwareApplication",
+      name: `Lunarium ${page.title} Script`, operatingSystem: "Roblox", applicationCategory: "GameApplication",
+      url: canonical, downloadUrl: `https://raw.githubusercontent.com/mixutin/lunarium-roblox-luas/main/${page.script}`,
+      description: page.desc, isAccessibleForFree: true,
+      license: "https://opensource.org/license/0bsd",
+      offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+    };
+  } else {
+    jsonLd = {
+      "@context": "https://schema.org", "@type": "TechArticle",
+      headline: page.title, description: page.desc, url: canonical,
+      isPartOf: { "@type": "WebSite", name: "Lunarium Docs", url: SITE_URL },
+      license: "https://opensource.org/license/0bsd",
+    };
+  }
+
+  return `<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>${esc(page.title)} | Lunarium Docs</title>
+<meta name="description" content="${esc(page.desc)}">
+<meta name="robots" content="index, follow">
+<meta name="author" content="lunarium">
+<link rel="canonical" href="${canonical}">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Lunarium Docs">
+<meta property="og:title" content="${esc(page.title)} | Lunarium Docs">
+<meta property="og:description" content="${esc(page.desc)}">
+<meta property="og:url" content="${canonical}">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%232563eb'/%3E%3Ctext x='32' y='45' font-size='40' font-family='Arial' font-weight='bold' text-anchor='middle' fill='white'%3El%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="${prefix}assets/style.css">
+<script>(function(){try{var t=localStorage.getItem('lunarium-theme');if(t)document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
+<script type="application/ld+json">${JSON.stringify(jsonLd)}</script>
+</head>
+<body>
+<header class="topbar">
+  <button class="icon-btn menu-btn" id="menuBtn" aria-label="Open navigation"><span></span><span></span><span></span></button>
+  <a class="brand" href="${homeHref}"><span class="brand-mark">l</span><span class="brand-name">lunarium</span><span class="brand-badge">docs</span></a>
+  <div class="search-wrap"><input id="navSearch" type="search" placeholder="Search documentation..." autocomplete="off" aria-label="Search documentation"><kbd>/</kbd></div>
+  <div class="topbar-actions">
+    <a class="top-link" href="https://github.com/mixutin/lunarium-roblox-luas" target="_blank" rel="noopener">GitHub</a>
+    <button class="icon-btn" id="themeBtn" aria-label="Toggle dark mode" title="Toggle light / dark">◐</button>
+  </div>
+</header>
+<div class="layout">
+  <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+  <aside class="sidebar" id="sidebar">
+    <nav class="nav" aria-label="Documentation">
+      ${sidebar}
+      <div class="no-results" id="noResults" hidden>No matching pages</div>
+    </nav>
+    <div class="sidebar-foot">Free software under <strong>0BSD</strong> · copy anything</div>
+  </aside>
+  <main class="main">
+    <div class="content-wrap">
+      <article class="markdown">
+${contentHtml}
+      </article>
+      ${pager}
+      <footer class="site-footer">
+        <span>lunarium · free &amp; open source under 0BSD · tested on <a href="https://projectfrost.live/" target="_blank" rel="noopener">Project Frost</a> (free) and <a href="https://volt.rs/" target="_blank" rel="noopener">Volt</a> (paid)</span>
+        <span>Use at your own risk — not responsible for bans. Educational purposes and learning only.</span>
+      </footer>
+    </div>
+    ${toc}
+  </main>
+</div>
+<script src="${prefix}assets/app.js"></script>
+</body>
+</html>
+`;
+}
+
+// --- build ---
+mkdirSync(DOCS, { recursive: true });
+for (const page of PAGES) {
+  const mdPath = join(CONTENT, page.file);
+  const md = readFileSync(mdPath, "utf8");
+  const depth = page.slug === "" ? 0 : page.slug.split("/").length;
+  const prefix = depth === 0 ? "" : "../".repeat(depth);
+  const { html, headings } = markdownToHtml(md, prefix);
+  const outDir = join(DOCS, page.slug);
+  mkdirSync(outDir, { recursive: true });
+  writeFileSync(join(outDir, "index.html"), layout(page, html, headings), "utf8");
+  console.log("wrote", page.slug === "" ? "index.html" : page.slug + "/index.html", html.length, "chars");
+}
+
+// 404 page (standalone with absolute project paths so it works at any missing URL)
+const BASE = "/lunarium-roblox-luas/";
+const notFound = `<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>404 — Page not found | Lunarium Docs</title>
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="${BASE}assets/style.css">
+<script>(function(){try{var t=localStorage.getItem('lunarium-theme');if(t)document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="${BASE}"><span class="brand-mark">l</span><span class="brand-name">lunarium</span><span class="brand-badge">docs</span></a>
+  <div class="topbar-actions"><a class="top-link" href="https://github.com/mixutin/lunarium-roblox-luas" target="_blank" rel="noopener">GitHub</a></div>
+</header>
+<div class="notfound">
+  <div class="box">
+    <h1>404</h1>
+    <p>This page does not exist or has moved.</p>
+    <a class="btn-primary" href="${BASE}">Back to the docs</a>
+  </div>
+</div>
+</body>
+</html>
+`;
+writeFileSync(join(DOCS, "404.html"), notFound, "utf8");
+
+// sitemap / robots / nojekyll
+const urls = PAGES.map((p) => `  <url><loc>${SITE_URL}${p.slug === "" ? "" : p.slug + "/"}</loc><lastmod>${TODAY}</lastmod><changefreq>weekly</changefreq><priority>${p.slug === "" ? "1.0" : p.script ? "0.9" : "0.7"}</priority></url>`).join("\n");
+writeFileSync(join(DOCS, "sitemap.xml"), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls}\n</urlset>\n`, "utf8");
+writeFileSync(join(DOCS, "robots.txt"), `User-agent: *\nAllow: /\n\nSitemap: ${SITE_URL}sitemap.xml\n`, "utf8");
+writeFileSync(join(DOCS, ".nojekyll"), "", "utf8");
+console.log("wrote 404.html, sitemap.xml, robots.txt, .nojekyll");

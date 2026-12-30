@@ -1,0 +1,14 @@
+# Development & decompilation docs (markdown copies)
+
+These are markdown copies of the development documentation rendered on the docs site. The site generator reads `dev/site/content/*.md`; these files mirror the same content for easy reading on GitHub.
+
+- `development.md` — How we make the scripts
+- `decompiling.md` — Decompilation guide
+- `tools.md` — Tools & probes
+- `skills.md` — OpenCode skills
+- `blog.md` — How we made the scripts (and everything else)
+- `decompiled/knifeforanimals.md` — Knife For Animals technical notes
+- `decompiled/fisch.md` — Fisch technical notes
+- `decompiled/gakuran.md` — Gakuran technical notes
+
+All free under **0BSD**. Educational purposes and learning only; do not redistribute third-party game source code.

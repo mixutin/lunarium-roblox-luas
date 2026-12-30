@@ -1,0 +1,73 @@
+# Fisch Script
+
+**Free Lunarium hub script for Fisch** — Auto Fish, Money Farm, Grandpa Horseshoe Crab ESP + harpoon automation, a dedicated Rods tab with Rod of the Forgotten Fang automation, Heaven's Rod, Apollo's Song of Light / Sunshot, Nuke auto-balance (on by default), teleports and Forsaken Shores levers.
+
+**PlaceId:** `16732694052` · **Version:** 1.6.0 · **Menu key:** `RightShift`
+
+## Load
+
+```lua
+loadstring(game:HttpGet("https://raw.githubusercontent.com/mixutin/lunarium-roblox-luas/main/hub.lua"))()
+```
+
+The hub detects Fisch and loads it automatically. Direct script: `games/fisch.lua`. Standalone Grandpa Horseshoe Crab ESP: `games/grandpa_horseshoe_esp.lua`.
+
+## What's new in 1.6.0
+
+- **Wider menu:** 760×580 instead of 620×540, and tabs now sit in a **horizontally scrollable top bar** below the title bar (scrollbar, mouse drag and `<` `>` arrow buttons) instead of a left sidebar.
+- **Rods tab:** all rod content is grouped together — Rod of the Forgotten Fang auto-get, Auto-equip rod, Heaven's Rod, Apollo's Song of Light / Sunshot and a planned-rods note.
+- **Rod of the Forgotten Fang auto-get:** fishes the Ancient Isle ocean spot for **Meg's Fang ×2** and **Meg's Spine ×2**, checks your **Lunar Thread** and coins, then teleports to the Ancient Archives Rod Crafting anvil, selects the recipe and presses Craft. Stops as soon as the rod is in your inventory. Includes **Go to Ancient Isle fishing spot** and **Open crafting bench** buttons.
+- **Nuke tab — Auto-balance Nuke minigame (ON by default):** watches `PlayerGui.NukeMinigame` and keeps the pointer centred with Q/E taps for the full 10-second timer. Works for Nuke, Atomic, Cursed, Love, Shady and Northstar Nuke. Status shows live pointer angle, seconds left and press count.
+- **Overview** tab selected automatically on launch.
+
+## All features
+
+### Auto Fish
+- Equips a rod, casts, plays the fishing minigame and reels in one fish after another.
+- **Legit** preset plays the minigame; **Blatant (risky)** finishes it instantly.
+- Auto-equip rod, cast power, cast delay, auto shake (LureShake) and humanized timing.
+- On-screen status pill with STOP button.
+
+### Money Farm
+- Methods: **Living Garden**, **Castaway Cliffs** and **The Depths** (Living Garden pays far more).
+- Teleports to a tested shore spot, pops owned luck totems (Northstar Borealis, Clearcast) if enabled, fishes and auto-sells.
+- **Session-only auto-sell:** sells only fish caught during the farm session (including rare/expensive catches such as Petal Ray, Orchid Anglerfish, Garden Crab and Flower Guardian); fish already in your inventory are never touched. Last catch is flushed when stopping.
+- Real C$ stats: earned, **rolling 60-second C$/hour**, sales, catches, average per catch and session time.
+
+### Rods tab
+- **Rod of the Forgotten Fang:** full auto-get described above. Recipe costs 500,000 C$, requires level 450, gives the Tidal mutation passive and a chance to summon a Meg after 3 perfect catches.
+- **Auto-equip rod:** moved here from Auto Fish.
+- **Heaven's Rod:** full Northern Summit crystal puzzle automation — Blue crystal pickaxe, Green NPC, Yellow Avalanche Totem, Red crystal buttons, shard placement, oxygen refills and buying the rod.
+- **Apollo's Song of Light (Wrath of Olympus 2nd floor):** instruments, mirrors, Solar Chorus tablets, Helios Sunray hunt, Apollo boss and auto-buy **Apollo's Sunshot (17,500,000 C$)**.
+- **Planned rods:** Verdant Oath and Ruinous Oath automation are on the list for later.
+
+### Nuke tab
+- **Auto-balance Nuke minigame** toggle, **on by default** (the only automation default-on; it only reacts when a Nuke minigame actually starts).
+- Live status: pointer angle, seconds left, presses. Help explains the pointer drift and 10-second survival timer.
+
+### Grandpa Horseshoe Crab ESP + Harpoon
+- ESP: boxes, fill, name + rarity, distance, tracers, 3D highlight (chams), off-screen arrows, range tint (green when inside harpoon range), auto-detect owned harpoon range, color, text size, max distance, nearest-only filter and spawn alerts.
+- Harpoon loadout: best owned harpoon detection, auto-equip highest-range gun.
+- Grandpa Horseshoe Crab automation: auto-catch, teleport style, humanized timing, minigame auto-play, cooldowns and stats.
+
+### Teleport & Forsaken Shores
+- Teleport next to other players with optional zone unlock check (`antizone` message for locked zones).
+- Forsaken Shores: auto-pull only the levers you still need, grab the TNT when the vault opens, return you, plus lever ESP.
+
+### Settings & API
+- Menu keybind, auto-saved config (`knifeforanimals`-style per-game config in `WindUI/lunarium/config/default.json`), save/reload/reset, Unload.
+- API: `getgenv().LunariumSpace` exposes `StartFish/StopFish/ToggleFish`, `StartMoneyFarm(method)/StopMoneyFarm`, `StartHeaven/StopHeaven`, `StartApollo/StopApollo`, `StartForgottenFang/StopForgottenFang`, `OpenForgottenFangBench`, `TeleportToForgottenFangSpot`, `TeleportTo`, `Config`, `Fang`, `Nuke`, `MoneyFarm`, `Apollo`, `Window`, `Unload`.
+
+## FAQ
+
+### How do I get the Rod of the Forgotten Fang?
+
+Turn on **Auto-get Rod of the Forgotten Fang** in the Rods tab (or call `getgenv().LunariumSpace.StartForgottenFang()`). The script fishes the Ancient Isle ocean for Meg's Fang ×2 and Meg's Spine ×2 using the Auto Fish Blatant loop, counts any Lunar Thread and materials you already own, then crafts at the Ancient Archives when you have 500,000 C$. Use **Open crafting bench** if you want to open and select the recipe yourself.
+
+### Does Nuke auto-balance start turned on?
+
+Yes — the Nuke tab option defaults to on as requested. It is a passive guard: it does nothing until the Nuke minigame starts, then keeps the pointer centred with Q/E until the 10-second timer finishes.
+
+### Is the Fisch script free?
+
+Yes, free and open source under the **0BSD license**. You are free to copy the script or its features into your own work. See [Disclaimer](/disclaimer/).

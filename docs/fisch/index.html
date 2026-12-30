@@ -1,100 +1,107 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="light">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Fisch Script — Free Roblox Hub (Auto Fish, Money Farm, Grandpa Crab ESP) | Lunarium</title>
-<meta name="description" content="Free Fisch script for Roblox: auto fish (Legit and Blatant presets), money farm, auto shake, Grandpa Horseshoe Crab ESP, harpoon automation, Heaven's Rod, teleports and lever automation. Load it with the Lunarium hub loadstring.">
-<meta name="keywords" content="fisch script, fisch roblox script, fisch auto fish, fisch money farm, fisch auto shake, fisch esp, grandpa horseshoe crab, fisch heaven rod, fisch hack, free fisch script, lunarium fisch">
+<title>Fisch | Lunarium Docs</title>
+<meta name="description" content="Free Fisch script: Auto Fish, Money Farm, Grandpa Crab ESP + harpoon, Rods tab with Forgotten Fang auto-get, Heaven's Rod, Apollo, Nuke auto-balance on by default.">
 <meta name="robots" content="index, follow">
+<meta name="author" content="lunarium">
 <link rel="canonical" href="https://mixutin.github.io/lunarium-roblox-luas/fisch/">
 <meta property="og:type" content="article">
-<meta property="og:site_name" content="lunarium">
-<meta property="og:title" content="Fisch Script — Free Roblox Hub (Auto Fish, Money Farm, ESP)">
-<meta property="og:description" content="Auto fish, money farm, auto shake, Grandpa Horseshoe Crab ESP, harpoon automation, teleports for Fisch.">
+<meta property="og:site_name" content="Lunarium Docs">
+<meta property="og:title" content="Fisch | Lunarium Docs">
+<meta property="og:description" content="Free Fisch script: Auto Fish, Money Farm, Grandpa Crab ESP + harpoon, Rods tab with Forgotten Fang auto-get, Heaven's Rod, Apollo, Nuke auto-balance on by default.">
 <meta property="og:url" content="https://mixutin.github.io/lunarium-roblox-luas/fisch/">
 <meta name="twitter:card" content="summary">
-<meta name="twitter:title" content="Fisch Script — Free Roblox Hub">
-<meta name="twitter:description" content="Auto fish, money farm, auto shake, Grandpa Horseshoe Crab ESP, teleports for Fisch.">
-<style>
-  :root { color-scheme: dark; }
-  * { box-sizing: border-box; }
-  body { margin: 0; padding: 56px 22px; background: #050505; color: #a8a8a8; font: 14px/1.75 "Courier New", Courier, ui-monospace, monospace; }
-  main { max-width: 680px; margin: 0 auto; }
-  h1 { margin: 0 0 6px; font-size: 20px; font-weight: normal; letter-spacing: 1px; color: #ececec; }
-  h1 i { font-style: normal; color: #3ddc84; }
-  h2 { margin: 0 0 10px; font-size: 12px; font-weight: normal; letter-spacing: 3px; text-transform: uppercase; color: #5a5a5a; }
-  h3 { margin: 18px 0 4px; font-size: 14px; font-weight: normal; color: #e3e3e3; }
-  p { margin: 0 0 10px; }
-  .dim { color: #5f5f5f; }
-  hr { border: 0; border-top: 1px solid #1b1b1b; margin: 30px 0; }
-  ul { list-style: none; margin: 0; padding: 0; }
-  li { padding: 8px 0; border-bottom: 1px solid #111; }
-  li:last-child { border-bottom: 0; }
-  li b { font-weight: normal; color: #e3e3e3; }
-  li span { color: #636363; }
-  a { color: #8f8f8f; text-decoration: none; border-bottom: 1px dotted #3a3a3a; }
-  a:hover { color: #ececec; border-bottom-color: #3ddc84; }
-  pre { margin: 0 0 10px; padding: 12px 14px; overflow-x: auto; background: #0b0b0b; border: 1px solid #1b1b1b; color: #3ddc84; font: inherit; font-size: 13px; }
-  nav { margin: 0 0 2px; font-size: 12px; }
-  footer { margin-top: 38px; color: #3f3f3f; font-size: 12px; }
-</style>
-<script type="application/ld+json">
-{
-  "@context": "https://schema.org",
-  "@type": "SoftwareApplication",
-  "name": "Lunarium Fisch Script",
-  "operatingSystem": "Roblox",
-  "applicationCategory": "GameApplication",
-  "url": "https://mixutin.github.io/lunarium-roblox-luas/fisch/",
-  "downloadUrl": "https://mixutin.github.io/lunarium-roblox-luas/games/fisch.lua",
-  "description": "Free Fisch script with auto fish, money farm, auto shake, Grandpa Horseshoe Crab ESP, harpoon automation, Heaven's Rod, teleports and lever automation.",
-  "isAccessibleForFree": true,
-  "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
-}
-</script>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%232563eb'/%3E%3Ctext x='32' y='45' font-size='40' font-family='Arial' font-weight='bold' text-anchor='middle' fill='white'%3El%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="../assets/style.css">
+<script>(function(){try{var t=localStorage.getItem('lunarium-theme');if(t)document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Lunarium Fisch Script","operatingSystem":"Roblox","applicationCategory":"GameApplication","url":"https://mixutin.github.io/lunarium-roblox-luas/fisch/","downloadUrl":"https://raw.githubusercontent.com/mixutin/lunarium-roblox-luas/main/games/fisch.lua","description":"Free Fisch script: Auto Fish, Money Farm, Grandpa Crab ESP + harpoon, Rods tab with Forgotten Fang auto-get, Heaven's Rod, Apollo, Nuke auto-balance on by default.","isAccessibleForFree":true,"license":"https://opensource.org/license/0bsd","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}</script>
 </head>
 <body>
-<main>
-  <nav><a href="../">&larr; lunarium</a></nav>
-  <h1>Fisch Script</h1>
-  <p class="dim">Auto Fish, Money Farm, Grandpa Horseshoe Crab ESP and automation for Fisch - free and open source.</p>
-
-  <hr>
-
-  <h2>features</h2>
-  <ul>
-    <li><b>Auto Fish</b> <span>- cast, catch and minigame auto-play with Legit and Blatant presets, rod auto-equip, cast power, cast delay and auto shake</span></li>
-    <li><b>Money Farm</b> <span>- Living Garden, Castaway Cliffs and The Depths farming with auto sell, totems, earned C$/hour stats and a HUD badge</span></li>
-    <li><b>Grandpa Horseshoe Crab ESP</b> <span>- boxes, fill, names, distance, tracers, chams, arrows, range tint, color and text size, spawn alerts, harpoon automation</span></li>
-    <li><b>Harpoon</b> <span>- owned harpoon loadout, auto-detect range, fire timing notes</span></li>
-    <li><b>Heaven's Rod</b> <span>- full Heaven's Rod automation (shards, Avalanche Totem, Hiker dialog, oxygen refills, rope)</span></li>
-    <li><b>Teleports</b> <span>- teleport next to other players and zone unlocks</span></li>
-    <li><b>Forsaken Shores</b> <span>- auto pull levers + grab the TNT, lever ESP</span></li>
-    <li><b>Settings</b> <span>- menu keybind, config save/load/reset and Unload</span></li>
-  </ul>
-
-  <hr>
-
-  <h2>load</h2>
-  <pre>loadstring(game:HttpGet("https://raw.githubusercontent.com/mixutin/lunarium-roblox-luas/main/hub.lua"))()</pre>
-  <p class="dim">The hub detects Fisch (PlaceId 16732694052) and loads it automatically. Direct script: <a href="https://raw.githubusercontent.com/mixutin/lunarium-roblox-luas/main/games/fisch.lua">games/fisch.lua</a>. Standalone companion: <a href="https://raw.githubusercontent.com/mixutin/lunarium-roblox-luas/main/games/grandpa_horseshoe_esp.lua">games/grandpa_horseshoe_esp.lua</a> (Grandpa Horseshoe Crab ESP only).</p>
-
-  <hr>
-
-  <h2>about</h2>
-  <p>The Fisch script is a WindUI hub with a blue dark theme. Press RightShift to open the menu. Tabs: Overview, Auto Fish, Grandpa Crab, Harpoon, Grandpa Automation, Teleport, Forsaken Shores and Settings.</p>
-  <p>Money Farm routes were tested live from the shore spots of Living Garden, Castaway Cliffs and The Depths, and auto-sells through the game's SellAll remote. A copy of WindUI is mirrored in this repository under <code>/windui</code> so the script loads fast and reliably.</p>
-
-  <h2>faq</h2>
-  <h3>Is the Fisch script free?</h3>
-  <p class="dim">Yes, it is free and open source under the MIT license in the <a href="https://github.com/mixutin/lunarium-roblox-luas">lunarium-roblox-luas</a> repository.</p>
-  <h3>What does the Fisch money farm do?</h3>
-  <p class="dim">It teleports to a tested fishing spot, casts and auto-plays the minigame, sells your catch automatically and reports earned C$ per hour.</p>
-  <h3>Other scripts</h3>
-  <p class="dim"><a href="../gakuran/">Gakuran</a> &middot; <a href="../rivals/">Rivals</a> &middot; <a href="../killstreak/">Killstreak</a> &middot; <a href="../sabersim/">Saber Simulator</a></p>
-
-  <footer>lunarium &middot; open source on <a href="https://github.com/mixutin/lunarium-roblox-luas">GitHub</a> &middot; use at your own risk - not responsible for bans</footer>
-</main>
+<header class="topbar">
+  <button class="icon-btn menu-btn" id="menuBtn" aria-label="Open navigation"><span></span><span></span><span></span></button>
+  <a class="brand" href="../"><span class="brand-mark">l</span><span class="brand-name">lunarium</span><span class="brand-badge">docs</span></a>
+  <div class="search-wrap"><input id="navSearch" type="search" placeholder="Search documentation..." autocomplete="off" aria-label="Search documentation"><kbd>/</kbd></div>
+  <div class="topbar-actions">
+    <a class="top-link" href="https://github.com/mixutin/lunarium-roblox-luas" target="_blank" rel="noopener">GitHub</a>
+    <button class="icon-btn" id="themeBtn" aria-label="Toggle dark mode" title="Toggle light / dark">◐</button>
+  </div>
+</header>
+<div class="layout">
+  <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+  <aside class="sidebar" id="sidebar">
+    <nav class="nav" aria-label="Documentation">
+      <div class="nav-section"><div class="nav-title">Getting started</div><a class="nav-link" href="../" data-nav>Introduction</a></div>
+<div class="nav-section"><div class="nav-title">Scripts</div><a class="nav-link" href="../knifeforanimals/" data-nav>Knife For Animals</a>
+<a class="nav-link active" href="../fisch/" data-nav>Fisch</a>
+<a class="nav-link" href="../gakuran/" data-nav>Gakuran</a>
+<a class="nav-link" href="../rivals/" data-nav>Rivals</a>
+<a class="nav-link" href="../killstreak/" data-nav>Killstreak</a>
+<a class="nav-link" href="../sabersim/" data-nav>Saber Simulator</a></div>
+<div class="nav-section"><div class="nav-title">Development</div><a class="nav-link" href="../dev/" data-nav>How we make the scripts</a>
+<a class="nav-link" href="../dev/decompiling/" data-nav>Decompiling games</a>
+<a class="nav-link" href="../dev/decompiled/" data-nav>Decompiled game docs</a>
+<a class="nav-link" href="../dev/decompiled/knifeforanimals/" data-nav>Knife For Animals internals</a>
+<a class="nav-link" href="../dev/decompiled/fisch/" data-nav>Fisch internals</a>
+<a class="nav-link" href="../dev/decompiled/gakuran/" data-nav>Gakuran internals</a>
+<a class="nav-link" href="../dev/tools/" data-nav>Tools &amp; probes</a>
+<a class="nav-link" href="../dev/skills/" data-nav>OpenCode skills</a>
+<a class="nav-link" href="../blog/" data-nav>Blog</a></div>
+<div class="nav-section"><div class="nav-title">Project</div><a class="nav-link" href="../changelog/" data-nav>Changelog</a>
+<a class="nav-link" href="../contributing/" data-nav>Contributing</a>
+<a class="nav-link" href="../disclaimer/" data-nav>Disclaimer &amp; License</a></div>
+      <div class="no-results" id="noResults" hidden>No matching pages</div>
+    </nav>
+    <div class="sidebar-foot">Free software under <strong>0BSD</strong> · copy anything</div>
+  </aside>
+  <main class="main">
+    <div class="content-wrap">
+      <article class="markdown">
+<h1 id="fisch-script">Fisch Script<a class="anchor" href="#fisch-script" aria-hidden="true">#</a></h1>
+<p><strong>Free Lunarium hub script for Fisch</strong> — Auto Fish, Money Farm, Grandpa Horseshoe Crab ESP + harpoon automation, a dedicated Rods tab with Rod of the Forgotten Fang automation, Heaven's Rod, Apollo's Song of Light / Sunshot, Nuke auto-balance (on by default), teleports and Forsaken Shores levers.</p>
+<p><strong>PlaceId:</strong> <code>16732694052</code> · <strong>Version:</strong> 1.6.0 · <strong>Menu key:</strong> <code>RightShift</code></p>
+<h2 id="load">Load<a class="anchor" href="#load" aria-hidden="true">#</a></h2>
+<pre><code class="language-lua">loadstring(game:HttpGet(&quot;https://raw.githubusercontent.com/mixutin/lunarium-roblox-luas/main/hub.lua&quot;))()</code></pre>
+<p>The hub detects Fisch and loads it automatically. Direct script: <code>games/fisch.lua</code>. Standalone Grandpa Horseshoe Crab ESP: <code>games/grandpa_horseshoe_esp.lua</code>.</p>
+<h2 id="whats-new-in-160">What's new in 1.6.0<a class="anchor" href="#whats-new-in-160" aria-hidden="true">#</a></h2>
+<ul><li><strong>Wider menu:</strong> 760×580 instead of 620×540, and tabs now sit in a <strong>horizontally scrollable top bar</strong> below the title bar (scrollbar, mouse drag and <code>&lt;</code> <code>&gt;</code> arrow buttons) instead of a left sidebar.</li><li><strong>Rods tab:</strong> all rod content is grouped together — Rod of the Forgotten Fang auto-get, Auto-equip rod, Heaven's Rod, Apollo's Song of Light / Sunshot and a planned-rods note.</li><li><strong>Rod of the Forgotten Fang auto-get:</strong> fishes the Ancient Isle ocean spot for <strong>Meg's Fang ×2</strong> and <strong>Meg's Spine ×2</strong>, checks your <strong>Lunar Thread</strong> and coins, then teleports to the Ancient Archives Rod Crafting anvil, selects the recipe and presses Craft. Stops as soon as the rod is in your inventory. Includes <strong>Go to Ancient Isle fishing spot</strong> and <strong>Open crafting bench</strong> buttons.</li><li><strong>Nuke tab — Auto-balance Nuke minigame (ON by default):</strong> watches <code>PlayerGui.NukeMinigame</code> and keeps the pointer centred with Q/E taps for the full 10-second timer. Works for Nuke, Atomic, Cursed, Love, Shady and Northstar Nuke. Status shows live pointer angle, seconds left and press count.</li><li><strong>Overview</strong> tab selected automatically on launch.</li></ul>
+<h2 id="all-features">All features<a class="anchor" href="#all-features" aria-hidden="true">#</a></h2>
+<h3 id="auto-fish">Auto Fish<a class="anchor" href="#auto-fish" aria-hidden="true">#</a></h3>
+<ul><li>Equips a rod, casts, plays the fishing minigame and reels in one fish after another.</li><li><strong>Legit</strong> preset plays the minigame; <strong>Blatant (risky)</strong> finishes it instantly.</li><li>Auto-equip rod, cast power, cast delay, auto shake (LureShake) and humanized timing.</li><li>On-screen status pill with STOP button.</li></ul>
+<h3 id="money-farm">Money Farm<a class="anchor" href="#money-farm" aria-hidden="true">#</a></h3>
+<ul><li>Methods: <strong>Living Garden</strong>, <strong>Castaway Cliffs</strong> and <strong>The Depths</strong> (Living Garden pays far more).</li><li>Teleports to a tested shore spot, pops owned luck totems (Northstar Borealis, Clearcast) if enabled, fishes and auto-sells.</li><li><strong>Session-only auto-sell:</strong> sells only fish caught during the farm session (including rare/expensive catches such as Petal Ray, Orchid Anglerfish, Garden Crab and Flower Guardian); fish already in your inventory are never touched. Last catch is flushed when stopping.</li><li>Real C$ stats: earned, <strong>rolling 60-second C$/hour</strong>, sales, catches, average per catch and session time.</li></ul>
+<h3 id="rods-tab">Rods tab<a class="anchor" href="#rods-tab" aria-hidden="true">#</a></h3>
+<ul><li><strong>Rod of the Forgotten Fang:</strong> full auto-get described above. Recipe costs 500,000 C$, requires level 450, gives the Tidal mutation passive and a chance to summon a Meg after 3 perfect catches.</li><li><strong>Auto-equip rod:</strong> moved here from Auto Fish.</li><li><strong>Heaven's Rod:</strong> full Northern Summit crystal puzzle automation — Blue crystal pickaxe, Green NPC, Yellow Avalanche Totem, Red crystal buttons, shard placement, oxygen refills and buying the rod.</li><li><strong>Apollo's Song of Light (Wrath of Olympus 2nd floor):</strong> instruments, mirrors, Solar Chorus tablets, Helios Sunray hunt, Apollo boss and auto-buy <strong>Apollo's Sunshot (17,500,000 C$)</strong>.</li><li><strong>Planned rods:</strong> Verdant Oath and Ruinous Oath automation are on the list for later.</li></ul>
+<h3 id="nuke-tab">Nuke tab<a class="anchor" href="#nuke-tab" aria-hidden="true">#</a></h3>
+<ul><li><strong>Auto-balance Nuke minigame</strong> toggle, <strong>on by default</strong> (the only automation default-on; it only reacts when a Nuke minigame actually starts).</li><li>Live status: pointer angle, seconds left, presses. Help explains the pointer drift and 10-second survival timer.</li></ul>
+<h3 id="grandpa-horseshoe-crab-esp-harpoon">Grandpa Horseshoe Crab ESP + Harpoon<a class="anchor" href="#grandpa-horseshoe-crab-esp-harpoon" aria-hidden="true">#</a></h3>
+<ul><li>ESP: boxes, fill, name + rarity, distance, tracers, 3D highlight (chams), off-screen arrows, range tint (green when inside harpoon range), auto-detect owned harpoon range, color, text size, max distance, nearest-only filter and spawn alerts.</li><li>Harpoon loadout: best owned harpoon detection, auto-equip highest-range gun.</li><li>Grandpa Horseshoe Crab automation: auto-catch, teleport style, humanized timing, minigame auto-play, cooldowns and stats.</li></ul>
+<h3 id="teleport-forsaken-shores">Teleport &amp; Forsaken Shores<a class="anchor" href="#teleport-forsaken-shores" aria-hidden="true">#</a></h3>
+<ul><li>Teleport next to other players with optional zone unlock check (<code>antizone</code> message for locked zones).</li><li>Forsaken Shores: auto-pull only the levers you still need, grab the TNT when the vault opens, return you, plus lever ESP.</li></ul>
+<h3 id="settings-api">Settings &amp; API<a class="anchor" href="#settings-api" aria-hidden="true">#</a></h3>
+<ul><li>Menu keybind, auto-saved config (<code>knifeforanimals</code>-style per-game config in <code>WindUI/lunarium/config/default.json</code>), save/reload/reset, Unload.</li><li>API: <code>getgenv().LunariumSpace</code> exposes <code>StartFish/StopFish/ToggleFish</code>, <code>StartMoneyFarm(method)/StopMoneyFarm</code>, <code>StartHeaven/StopHeaven</code>, <code>StartApollo/StopApollo</code>, <code>StartForgottenFang/StopForgottenFang</code>, <code>OpenForgottenFangBench</code>, <code>TeleportToForgottenFangSpot</code>, <code>TeleportTo</code>, <code>Config</code>, <code>Fang</code>, <code>Nuke</code>, <code>MoneyFarm</code>, <code>Apollo</code>, <code>Window</code>, <code>Unload</code>.</li></ul>
+<h2 id="faq">FAQ<a class="anchor" href="#faq" aria-hidden="true">#</a></h2>
+<h3 id="how-do-i-get-the-rod-of-the-forgotten-fang">How do I get the Rod of the Forgotten Fang?<a class="anchor" href="#how-do-i-get-the-rod-of-the-forgotten-fang" aria-hidden="true">#</a></h3>
+<p>Turn on <strong>Auto-get Rod of the Forgotten Fang</strong> in the Rods tab (or call <code>getgenv().LunariumSpace.StartForgottenFang()</code>). The script fishes the Ancient Isle ocean for Meg's Fang ×2 and Meg's Spine ×2 using the Auto Fish Blatant loop, counts any Lunar Thread and materials you already own, then crafts at the Ancient Archives when you have 500,000 C$. Use <strong>Open crafting bench</strong> if you want to open and select the recipe yourself.</p>
+<h3 id="does-nuke-auto-balance-start-turned-on">Does Nuke auto-balance start turned on?<a class="anchor" href="#does-nuke-auto-balance-start-turned-on" aria-hidden="true">#</a></h3>
+<p>Yes — the Nuke tab option defaults to on as requested. It is a passive guard: it does nothing until the Nuke minigame starts, then keeps the pointer centred with Q/E until the 10-second timer finishes.</p>
+<h3 id="is-the-fisch-script-free">Is the Fisch script free?<a class="anchor" href="#is-the-fisch-script-free" aria-hidden="true">#</a></h3>
+<p>Yes, free and open source under the <strong>0BSD license</strong>. You are free to copy the script or its features into your own work. See <a href="../disclaimer/">Disclaimer</a>.</p>
+      </article>
+      <nav class="pager">
+    <a class="pager-prev" href="../knifeforanimals/"><span>Previous</span><strong>Knife For Animals</strong></a>
+    <a class="pager-next" href="../gakuran/"><span>Next</span><strong>Gakuran</strong></a>
+  </nav>
+      <footer class="site-footer">
+        <span>lunarium · free &amp; open source under 0BSD · tested on <a href="https://projectfrost.live/" target="_blank" rel="noopener">Project Frost</a> (free) and <a href="https://volt.rs/" target="_blank" rel="noopener">Volt</a> (paid)</span>
+        <span>Use at your own risk — not responsible for bans. Educational purposes and learning only.</span>
+      </footer>
+    </div>
+    <aside class="toc"><div class="toc-title">On this page</div><a href="#load">Load</a><a href="#whats-new-in-160">What's new in 1.6.0</a><a href="#all-features">All features</a><a href="#faq">FAQ</a></aside>
+  </main>
+</div>
+<script src="../assets/app.js"></script>
 </body>
 </html>

@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Knife For Animals — technical notes | Lunarium Docs</title>
+<meta name="description" content="Knife For Animals remote interfaces, CatchResult payload, throw protocol, treadmill offers, upgrades, pet equipment and data snapshot documented.">
+<meta name="robots" content="index, follow">
+<meta name="author" content="lunarium">
+<link rel="canonical" href="https://mixutin.github.io/lunarium-roblox-luas/dev/decompiled/knifeforanimals/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Lunarium Docs">
+<meta property="og:title" content="Knife For Animals — technical notes | Lunarium Docs">
+<meta property="og:description" content="Knife For Animals remote interfaces, CatchResult payload, throw protocol, treadmill offers, upgrades, pet equipment and data snapshot documented.">
+<meta property="og:url" content="https://mixutin.github.io/lunarium-roblox-luas/dev/decompiled/knifeforanimals/">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%232563eb'/%3E%3Ctext x='32' y='45' font-size='40' font-family='Arial' font-weight='bold' text-anchor='middle' fill='white'%3El%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="../../../assets/style.css">
+<script>(function(){try{var t=localStorage.getItem('lunarium-theme');if(t)document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Knife For Animals — technical notes","description":"Knife For Animals remote interfaces, CatchResult payload, throw protocol, treadmill offers, upgrades, pet equipment and data snapshot documented.","url":"https://mixutin.github.io/lunarium-roblox-luas/dev/decompiled/knifeforanimals/","isPartOf":{"@type":"WebSite","name":"Lunarium Docs","url":"https://mixutin.github.io/lunarium-roblox-luas/"},"license":"https://opensource.org/license/0bsd"}</script>
+</head>
+<body>
+<header class="topbar">
+  <button class="icon-btn menu-btn" id="menuBtn" aria-label="Open navigation"><span></span><span></span><span></span></button>
+  <a class="brand" href="../../../"><span class="brand-mark">l</span><span class="brand-name">lunarium</span><span class="brand-badge">docs</span></a>
+  <div class="search-wrap"><input id="navSearch" type="search" placeholder="Search documentation..." autocomplete="off" aria-label="Search documentation"><kbd>/</kbd></div>
+  <div class="topbar-actions">
+    <a class="top-link" href="https://github.com/mixutin/lunarium-roblox-luas" target="_blank" rel="noopener">GitHub</a>
+    <button class="icon-btn" id="themeBtn" aria-label="Toggle dark mode" title="Toggle light / dark">◐</button>
+  </div>
+</header>
+<div class="layout">
+  <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+  <aside class="sidebar" id="sidebar">
+    <nav class="nav" aria-label="Documentation">
+      <div class="nav-section"><div class="nav-title">Getting started</div><a class="nav-link" href="../../../" data-nav>Introduction</a></div>
+<div class="nav-section"><div class="nav-title">Scripts</div><a class="nav-link" href="../../../knifeforanimals/" data-nav>Knife For Animals</a>
+<a class="nav-link" href="../../../fisch/" data-nav>Fisch</a>
+<a class="nav-link" href="../../../gakuran/" data-nav>Gakuran</a>
+<a class="nav-link" href="../../../rivals/" data-nav>Rivals</a>
+<a class="nav-link" href="../../../killstreak/" data-nav>Killstreak</a>
+<a class="nav-link" href="../../../sabersim/" data-nav>Saber Simulator</a></div>
+<div class="nav-section"><div class="nav-title">Development</div><a class="nav-link" href="../../../dev/" data-nav>How we make the scripts</a>
+<a class="nav-link" href="../../../dev/decompiling/" data-nav>Decompiling games</a>
+<a class="nav-link" href="../../../dev/decompiled/" data-nav>Decompiled game docs</a>
+<a class="nav-link active" href="../../../dev/decompiled/knifeforanimals/" data-nav>Knife For Animals internals</a>
+<a class="nav-link" href="../../../dev/decompiled/fisch/" data-nav>Fisch internals</a>
+<a class="nav-link" href="../../../dev/decompiled/gakuran/" data-nav>Gakuran internals</a>
+<a class="nav-link" href="../../../dev/tools/" data-nav>Tools &amp; probes</a>
+<a class="nav-link" href="../../../dev/skills/" data-nav>OpenCode skills</a>
+<a class="nav-link" href="../../../blog/" data-nav>Blog</a></div>
+<div class="nav-section"><div class="nav-title">Project</div><a class="nav-link" href="../../../changelog/" data-nav>Changelog</a>
+<a class="nav-link" href="../../../contributing/" data-nav>Contributing</a>
+<a class="nav-link" href="../../../disclaimer/" data-nav>Disclaimer &amp; License</a></div>
+      <div class="no-results" id="noResults" hidden>No matching pages</div>
+    </nav>
+    <div class="sidebar-foot">Free software under <strong>0BSD</strong> · copy anything</div>
+  </aside>
+  <main class="main">
+    <div class="content-wrap">
+      <article class="markdown">
+<h1 id="knife-for-animals-technical-notes">Knife For Animals — technical notes<a class="anchor" href="#knife-for-animals-technical-notes" aria-hidden="true">#</a></h1>
+<p><strong>Game:</strong> Knife For Animals · <strong>PlaceId:</strong> <code>103535523451445</code> · <strong>Version observed:</strong> December 2026</p>
+<p>These notes come from live module inspection (<code>require</code> on replicated modules), dumping and decompiling selected client controllers (<code>KnifeController</code>, <code>FieldController</code>, <code>TreadmillTapController</code>, <code>ProgressionController</code>, <code>ToolbarController</code>, <code>HudController</code>, <code>PlacementController</code>, <code>SellAnimalsPanel</code>, <code>BaitShopController</code>, <code>SettingsController</code>, <code>PlaytimeController</code>, <code>DailyRewardController</code>, <code>FusePodController</code>, <code>FusionHudController</code>) and live probes.</p>
+<h2 id="remote-interfaces">Remote interfaces<a class="anchor" href="#remote-interfaces" aria-hidden="true">#</a></h2>
+<p>All remotes live in <code>ReplicatedStorage.Remotes</code> (71 remotes total).</p>
+<div class="table-wrap"><table><thead><tr><th>Remote</th><th>Kind</th><th>Payload / usage</th></tr></thead><tbody><tr><td><code>KnifeThrow</code></td><td>RemoteEvent</td><td>Client → server: <code>(&quot;throw&quot;, { id = number, from = Vector3, to = Vector3 })</code>; also <code>(&quot;move&quot;, {kind, name})</code>, <code>(&quot;hold&quot;, bool)</code> for view. Server → client: broadcast <code>(&quot;throw&quot;, player, {id, from, to, castId, windup, duration})</code> and <code>(&quot;miss&quot;, {id, off})</code></td></tr><tr><td><code>KnifeField</code></td><td>RemoteEvent</td><td>Server → client: <code>(&quot;add&quot;, animalData)</code>, <code>(&quot;remove&quot;, id, reason)</code>, <code>(&quot;reach&quot;, id, bool)</code>, <code>(&quot;sync&quot;, table)</code>. Client → server: <code>(&quot;ready&quot;)</code></td></tr><tr><td><code>CatchResult</code></td><td>RemoteEvent</td><td>Server → client catch result (see payload below)</td></tr><tr><td><code>CatchToast</code></td><td>RemoteEvent</td><td>Server → client visual catch toast data</td></tr><tr><td><code>BaitAction</code></td><td>RemoteFunction</td><td><code>InvokeServer(&quot;Buy&quot;, baitId)</code> or <code>(&quot;Equip&quot;, baitId)</code> → <code>{ok = bool, reason?}</code>. Buying the next bait unlocks its matching knife</td></tr><tr><td><code>PetEquipmentAction</code></td><td>RemoteEvent</td><td><code>FireServer(&quot;EquipBest&quot;)</code>, <code>(&quot;Upgrade&quot;)</code> (pet capacity), <code>(&quot;Equip&quot;, Name)</code>, <code>(&quot;Unequip&quot;, Name)</code>, <code>(&quot;Sell&quot;, Name)</code>, <code>(&quot;SellAll&quot;)</code></td></tr><tr><td><code>SellInventoryItems</code></td><td>RemoteFunction</td><td><code>InvokeServer(arrayOfStorageIds)</code> → <code>{sold = n, total = cash}</code>. Storage ids are child names of <code>Player.PetInventory</code></td></tr><tr><td><code>PlaceInventoryItem</code></td><td>RemoteEvent</td><td><code>FireServer(category, storageId, x, z, yaw)</code> — category <code>&quot;Pets&quot;</code> or <code>&quot;Eggs&quot;</code>, coordinates in base pen space</td></tr><tr><td><code>ProgressionAction</code></td><td>RemoteEvent</td><td><code>FireServer(&quot;UpgradeTreadmill&quot;)</code> or <code>(&quot;UpgradeBase&quot;)</code>; requires being near the matching upgrade sign at your base</td></tr><tr><td><code>TreadmillTap</code></td><td>RemoteEvent</td><td><code>FireServer(offer)</code> where <code>offer = LocalPlayer:GetAttribute(&quot;TreadmillTapOffer&quot;)</code> and <code>workspace:GetServerTimeNow() &lt; TreadmillTapOfferEndsAt</code></td></tr><tr><td><code>ExitTreadmill</code></td><td>RemoteEvent</td><td><code>FireServer()</code> — leaves treadmill training</td></tr><tr><td><code>TreadmillReward</code></td><td>RemoteEvent</td><td>Server → client visual reward popup (<code>amount, ...</code>)</td></tr><tr><td><code>SettingsAction</code></td><td>RemoteEvent</td><td><code>FireServer(key, ...)</code>: <code>(&quot;skipFilms&quot;, bool)</code>, <code>(&quot;autoSell&quot;, rarity, bool)</code>, <code>(&quot;autoSellOff&quot;, true)</code>, <code>(&quot;walkSpeed&quot;, n)</code>, <code>(&quot;graphics&quot;, &quot;Low&quot;/&quot;High&quot;)</code>, <code>(&quot;effects&quot;, bool)</code>, <code>(&quot;hotbar&quot;, ...)</code>, <code>(&quot;throwPower&quot;, pick)</code></td></tr><tr><td><code>PlaytimeAction</code></td><td>RemoteFunction</td><td><code>InvokeServer(&quot;Claim&quot;, seconds)</code> → <code>{ok, reward = {kind, amount}}</code>; <code>InvokeServer(&quot;Seen&quot;)</code></td></tr><tr><td><code>DailyRewardAction</code></td><td>RemoteFunction</td><td><code>InvokeServer(&quot;Claim&quot;)</code> → <code>{ok, reason?, readyAt?, day?}</code></td></tr><tr><td><code>FreeGiftAction</code></td><td>RemoteFunction</td><td><code>InvokeServer(&quot;Claim&quot;)</code> (requires proximity to the gift — returned <code>{ok=false, reason=&quot;TooFar&quot;}</code> from the deck)</td></tr><tr><td><code>HatchingEggAction</code>, <code>InstantHatch</code>, <code>HatchHeldEgg</code>, <code>HoldInventoryEgg</code>, <code>HoldInventoryPet</code>, <code>FusePets</code>, <code>OpenFuseMachine</code></td><td>mixed</td><td>Egg hatching, holding items, pet fusion</td></tr><tr><td><code>ShopAction</code>, <code>PackAction</code>, <code>FreeAnimalAction</code>, <code>DailyMissionAction</code>, <code>Gacha/Index</code> remotes</td><td>mixed</td><td>Robux shop, packs, index rewards, missions</td></tr></tbody></table></div>
+<h2 id="catch-result-payload-catchresult">Catch result payload (<code>CatchResult</code>)<a class="anchor" href="#catch-result-payload-catchresult" aria-hidden="true">#</a></h2>
+<p>Observed live fields:</p>
+<pre><code>areaId = &quot;Area1&quot;
+baitId = &quot;Shrimp&quot;
+castId = 22030.011489410885
+caught = true
+depth = 0.1965
+income = 52
+isNew = false
+luck = 1
+mutation = &quot;Ruby&quot;            (optional)
+mutationName = &quot;Galaxy&quot;      (optional display mutation)
+oneIn = 1200
+petId = &quot;114303cc-...&quot;
+rarity = &quot;Epic&quot;
+size = &quot;BIG&quot;, sizeUps = 1    (optional)
+skippable = true
+speciesId = &quot;Chicken&quot;
+weightKg = 10.125
+zone = 1, zoneLuck = 1.4966</code></pre>
+<p>On failure: <code>{ castId = ..., caught = false, reason = &quot;TooSoon&quot; }</code> (also <code>&quot;BackpackFull&quot;</code>). Other possible reasons seen in controllers include <code>&quot;TooFar&quot;</code>, <code>&quot;Missed&quot;</code> etc.</p>
+<p><code>income</code> is the final computed income after mutation and size multipliers, so it can be much higher than the base value (a <code>Chicken</code> has base 25 $/s but a caught <code>[GALAXY] Koala</code>-style mutated pet can show hundreds or thousands).</p>
+<h2 id="animal-field-targeting">Animal field &amp; targeting<a class="anchor" href="#animal-field-targeting" aria-hidden="true">#</a></h2>
+<p>Client <code>FieldController</code> (<code>PlayerScripts.Client.Controllers.FieldController</code>) exposes:</p>
+<ul><li><code>list()</code> → array of active animals with fields: <code>id</code>, <code>speciesId</code>, <code>rarity</code>, <code>index</code>, <code>order</code>, <code>reachable</code>, <code>model</code>, <code>root</code>, <code>height</code>, <code>ground</code>, <code>scale</code>, <code>pos</code>, etc.</li><li><code>get(id)</code> → animal by id, <code>all()</code> → all active entries</li><li><code>aimPoint(animal)</code> → world <code>Vector3</code> target (root position + half height)</li><li><code>hold(id)</code>, <code>release(id, ...)</code>, <code>focus(id)</code>, <code>setAside(bool)</code> — visual/hold helpers</li></ul>
+<p>Server sends <code>KnifeField(&quot;reach&quot;, id, bool)</code> when an animal enters/leaves your throw range. Range is computed from <code>ThrowLevel</code>:</p>
+<pre><code>ThrowPower.BASE = 18, PER_LEVEL = 5, ORIGIN = 5
+reach(level) = 18 + 5 * (level - 1)
+ThrowPower attribute on the player equals reach(ThrowLevel)</code></pre>
+<p><code>KnifeField.reach(level, pick)</code> adds <code>ThrowMeter.MAX_BONUS - ORIGIN</code>. <code>ContentConfig.ThrowPower.maxLevel()</code> returned <strong>2283</strong> at the time of research; treadmill StepRewards make leveling fast early on.</p>
+<h2 id="throw-protocol-cooldown">Throw protocol &amp; cooldown<a class="anchor" href="#throw-protocol-cooldown" aria-hidden="true">#</a></h2>
+<ol><li><code>KnifeController</code> sends <code>KnifeThrow:FireServer(&quot;throw&quot;, { id, from, to })</code>:</li></ol>
+<ul><li><code>from</code> = Head position + <code>camera.CFrame:VectorToWorldSpace(Vector3.new(0.6, -0.5, -1.5))</code> (or <code>HumanoidRootPart.Position + (0,1.5,0)</code> when no Head)</li><li><code>to</code> = <code>FieldController.aimPoint(animal)</code></li></ul>
+<ol><li>The server broadcasts the throw to everyone and replies to the thrower with the same remote (<code>&quot;throw&quot;, LocalPlayer, { id, from, to, castId, windup, duration }</code>); the official <code>KnifeController</code> matches this against its pending throw.</li><li><code>CatchResult</code> then arrives with <code>caught = true</code> or <code>false</code>.</li><li>The server rejects throws that come too quickly with <code>reason = &quot;TooSoon&quot;</code>. In live probes, throws 2.2 s after a successful catch returned <code>TooSoon</code>, while ~3.2 s worked consistently. Our hub starts at a <strong>3.25 s</strong> gap and adds <code>+0.2 s</code> on every <code>TooSoon</code>.</li></ol>
+<p><strong>Standing still:</strong> the official client goes through <code>KnifeStage</code> (aiming camera, windup animation, flying knife, catch cinematic), and sets <code>skipFilms</code> to skip cutscenes. Our hub bypasses <code>KnifeStage</code> entirely and sends the throw remote directly, so the character never leaves the deck and no Continue prompt appears. With <code>SettingsAction(&quot;skipFilms&quot;, true)</code> the game also suppresses throw/catch films.</p>
+<h2 id="treadmill-training">Treadmill training<a class="anchor" href="#treadmill-training" aria-hidden="true">#</a></h2>
+<ul><li>Step onto <code>Base._Treadmill.TrainingCircle.Circle</code> (world coordinates tested: <code>(-33, 7.2, -79)</code>; circle at <code>(-33, 4, -79)</code>). The server sets <code>LocalPlayer:GetAttribute(&quot;OnTreadmill&quot;) == true</code> and starts awarding Throw XP on a timer.</li><li>Attribute <code>TreadmillStepReward</code> on your base = XP per step (12,000 at level 1, 28,000 at level 2 in our test). <code>ContentConfig.Progression.TreadmillLevels</code> lists StepRewards doubling per level: <code>10000, 20000, 40000, 80000, 160000, 320000, 640000, ...</code> with growing <code>CashCost</code> (<code>45, 1800, 10800, 90000, 540000, 5400000, ...</code>).</li><li>Throw XP needed increases with level (<code>ThrowXp</code>, <code>ThrowXpNext</code>). A single playtime reward gave ~36 million XP in testing.</li><li>Tap boosts: the server sets <code>TreadmillTapOffer</code> (a numeric token) and <code>TreadmillTapOfferEndsAt</code> (server time). While <code>workspace:GetServerTimeNow() &lt; TreadmillTapOfferEndsAt</code>, <code>TreadmillTap:FireServer(offer)</code> claims the boost. <code>TreadmillTapController</code> also guards repeated claims with the offer value.</li><li>Leaving: <code>ExitTreadmill:FireServer()</code> teleports you to <code>TreadmillExit</code> (near the treadmill).</li></ul>
+<h2 id="upgrades">Upgrades<a class="anchor" href="#upgrades" aria-hidden="true">#</a></h2>
+<div class="table-wrap"><table><thead><tr><th>Upgrade</th><th>How</th><th>Cost source</th></tr></thead><tbody><tr><td>Pet capacity (+ equip slots)</td><td><code>PetEquipmentAction:FireServer(&quot;Upgrade&quot;)</code></td><td><code>LocalPlayer:GetAttribute(&quot;PetCapacityUpgradeCost&quot;)</code> (36,000,000 at start), <code>PetCapacityUpgradeSlots</code></td></tr><tr><td>Treadmill level</td><td>Near <code>Base.TreadmillSign.UpgradeButton.ButtonTop</code>, then <code>ProgressionAction:FireServer(&quot;UpgradeTreadmill&quot;)</code></td><td><code>ContentConfig.Progression.TreadmillLevels[level+1].CashCost</code> and <code>Base:GetAttribute(&quot;TreadmillUpgradeCost&quot;)</code></td></tr><tr><td>Base level</td><td>Near <code>Base.BaseSign.UpgradeButton.ButtonTop</code>, then <code>ProgressionAction:FireServer(&quot;UpgradeBase&quot;)</code></td><td><code>ContentConfig.Progression.BaseLevels[level+1].CashCost</code> (36M, 1.8e13, ...); adds +1 pen slot and deeper pen</td></tr><tr><td>Knives / baits</td><td><code>BaitAction:InvokeServer(&quot;Buy&quot;, id)</code> / <code>(&quot;Equip&quot;, id)</code></td><td><code>ContentConfig.Baits[i].Price</code>; <code>KnifeCatalog.byBait(id)</code> gives knife, <code>KnifeMultiplier.ofBait(id)</code> gives multiplier</td></tr></tbody></table></div>
+<p>Progression controller shows the sign prompts in-world and fires <code>ProgressionAction(&quot;UpgradeTreadmill&quot; / &quot;UpgradeBase&quot;)</code>. Firing from far away did not upgrade in our test; teleporting next to <code>UpgradeButton.ButtonTop</code> worked.</p>
+<h2 id="knives-baits-and-multipliers">Knives, baits and multipliers<a class="anchor" href="#knives-baits-and-multipliers" aria-hidden="true">#</a></h2>
+<p><code>Shared.Game.KnifeCatalog</code> has 28 knives (slots 1–28), each linked to a bait id. <code>KnifeMultiplier.BY_SLOT</code> values:</p>
+<pre><code>1, 1.2, 1.4, 1.6, 1.8, 2, 2.5, 3, 3.5, 4, 4.5, 5, 6, 7, 8, 9, 10, 12, 14, 16, 18, 20, 25, 30, 35, 40, 45, 50</code></pre>
+<ul><li>Slots 1–3: Hunting Knife, Combat Knife, Camo Knife (Common, prices 0 / 30 / 150).</li><li>Slots 4–6: Bayonet, Gut Hook, Flip Knife (Uncommon, 67,500 / 180,000 / 6,750,000).</li><li>Example top-end: Void Dragon Karambit slot 28 (×50) linked to bait <code>AngelPeach</code> at 6e35.</li><li>Baits 29–50 exist (Sunflower … Cosmic Worm) but have no matching knife in the catalog; <code>KnifeMultiplier.ofBait</code> returns 1 for them. Buying them raises luck tiers for catches (<code>Bait.aim(level)</code> → <code>CatchRoll.AreaBaitBase</code> + <code>ownBaits</code>) rather than knife multiplier.</li></ul>
+<p><code>Shared.Game.Bait</code> helpers: <code>owns(save, baitId)</code>, <code>equipped(save)</code>, <code>price(baitId)</code> (nil if not on sale), <code>bestToBuy(save)</code> (highest-priced affordable upgrade), <code>upgrades(save)</code>. The client data snapshot (<code>require(Shared.Game.Data).client()</code>) has <code>coins</code>, <code>foodsOwned</code>, <code>equippedFood</code> — exactly the shape these helpers expect.</p>
+<h2 id="pets-inventory-and-progression-data">Pets, inventory and progression data<a class="anchor" href="#pets-inventory-and-progression-data" aria-hidden="true">#</a></h2>
+<ul><li><code>LocalPlayer.PetInventory</code> — unplaced caught pets (StringValue children, child <code>Name</code> is storage id, <code>Value</code> is speciesId; attributes: <code>DisplayName</code>, <code>IncomePerSecond</code>, <code>Rarity</code>, <code>SellValue</code>, <code>WeightKg</code>, <code>MutationIds</code>, <code>Quantity</code>).</li><li><code>LocalPlayer.EquippedPets</code> — pets placed in your pen (same value/attributes). <code>EquippedPetCount</code> and <code>PetCapacity</code> attributes track slots.</li><li><code>PetEquipmentAction(&quot;EquipBest&quot;)</code> moved all backpack pets into free pen slots in our test (e.g. 7→10 capacity) and picked high-income pets first.</li><li><code>SellInventoryItems:InvokeServer({storageId, ...})</code> sells backpack pets and returns <code>{sold, total}</code>; the official panel sends up to 200 ids per request with spacing.</li><li><code>ContentConfig.Progression.InventoryLimit = 250</code>, <code>MaxHatchingEggs = 10</code>; <code>BackpackFull</code> attribute becomes true at the limit. <code>PetCapacity</code> starts at 10; <code>PetInventory</code> pets do not generate income until equipped.</li><li>Data snapshot via <code>require(ReplicatedStorage.Shared.Game.Data).client()</code> includes: <code>coins</code>, <code>foodsOwned</code>, <code>equippedFood</code>, <code>inventory</code>, <code>collectibles</code>, <code>discoveredSpecies</code>, <code>baseLevel</code>, <code>treadmillLevel</code>, <code>throwLevel</code>, <code>throwXp</code>, <code>settings</code> (with <code>skipFilms</code>, <code>autoSell</code>, <code>walkSpeed</code>, <code>graphics</code>, <code>effects</code>, ...), <code>dailyRewards</code>, <code>playtime</code>, <code>freeGiftClaimed</code>, <code>packsBought</code>, <code>claimedIndexRewards</code>, etc.</li><li><code>DataClient.coins</code> is a callable table that returns the current coins number; <code>DataClient()</code> returns the whole snapshot table.</li></ul>
+<h2 id="content-config-summary">Content config summary<a class="anchor" href="#content-config-summary" aria-hidden="true">#</a></h2>
+<ul><li><strong>216 animals</strong> across rarities: Common, Uncommon, Rare, Epic, Legendary, Mythic, Secret, Divine, Celestial, Eternal, Supreme, Sovereign, Cosmic. Each entry: <code>DisplayName</code>, <code>Rarity</code>, <code>IncomePerSecond</code>, <code>AverageWeightKg</code>, <code>Base</code>, optional <code>AsArea</code>.</li><li><strong>19 areas</strong> (<code>Area1</code>…<code>Area19</code>) with eggs; <code>SeaLane</code> defines area lengths along the lane and <code>ZonesPerArea</code>.</li><li><strong>Catch rules</strong> live in <code>ContentConfig.Catch</code> (<code>AreaBaitBase</code>, <code>AreaRolls</code>, <code>BaseOdds</code>, <code>LuckPower</code>, <code>MutationRolls</code>, <code>SizeRolls</code>, <code>RecentDivisors</code>, ...). Mutations: Emerald, Fused, Golden, Rainbow, Ruby, Shocked, Silver.</li><li><strong>Fusion:</strong> <code>FusePets:InvokeServer(...)</code> with logic in <code>FusionHudController</code> / <code>FusePodController</code>, costs a fee in seconds of income with mutation factors (<code>ContentConfig.Fusion.FeeMutationFactors</code>).</li><li><strong>Mutations and size</strong> multiply income; a caught pet's <code>IncomePerSecond</code> attribute already includes them.</li></ul>
+<h2 id="how-the-lunarium-script-uses-this">How the Lunarium script uses this<a class="anchor" href="#how-the-lunarium-script-uses-this" aria-hidden="true">#</a></h2>
+<ul><li><strong>Auto Farm:</strong> selects reachable animals from <code>FieldController.list()</code> and targets the highest <code>ContentConfig.Animals[speciesId].IncomePerSecond</code> with tie-break on rarity order and distance. Fires <code>KnifeThrow</code> directly, keeps <code>Knife</code> Tool equipped, and reacts to <code>CatchResult</code> for notifications and cooldown adaptation.</li><li><strong>Auto Train:</strong> teleports to the training circle, fires <code>TreadmillTap</code> offers and calls <code>ExitTreadmill</code> when done.</li><li><strong>Auto Buy Knives:</strong> uses <code>Bait.bestToBuy(snapshot)</code> and <code>BaitAction</code> Buy/Equip, then re-equips the Knife tool.</li><li><strong>Auto Upgrades:</strong> checks <code>PetCapacityUpgradeCost</code>, Treadmill/Base <code>CashCost</code> vs coins; teleports to signs for <code>ProgressionAction</code>.</li><li><strong>Auto Equip / Sell:</strong> <code>EquipBest</code> after catches, <code>SellInventoryItems</code> on lowest-income backlog pets when inventory is ~65% full, and game <code>autoSell</code> for Common/Uncommon.</li><li><strong>Rewards:</strong> <code>PlaytimeGifts.state(snapshot, serverTime)</code> → claim each ready gift with <code>PlaytimeAction(&quot;Claim&quot;, seconds)</code>; <code>DailyRewards.state(...)</code> → <code>DailyRewardAction(&quot;Claim&quot;)</code>.</li></ul>
+      </article>
+      <nav class="pager">
+    <a class="pager-prev" href="../../../dev/decompiled/"><span>Previous</span><strong>Decompiled game docs</strong></a>
+    <a class="pager-next" href="../../../dev/decompiled/fisch/"><span>Next</span><strong>Fisch — technical notes</strong></a>
+  </nav>
+      <footer class="site-footer">
+        <span>lunarium · free &amp; open source under 0BSD · tested on <a href="https://projectfrost.live/" target="_blank" rel="noopener">Project Frost</a> (free) and <a href="https://volt.rs/" target="_blank" rel="noopener">Volt</a> (paid)</span>
+        <span>Use at your own risk — not responsible for bans. Educational purposes and learning only.</span>
+      </footer>
+    </div>
+    <aside class="toc"><div class="toc-title">On this page</div><a href="#remote-interfaces">Remote interfaces</a><a href="#catch-result-payload-catchresult">Catch result payload (CatchResult)</a><a href="#animal-field-targeting">Animal field &amp; targeting</a><a href="#throw-protocol-cooldown">Throw protocol &amp; cooldown</a><a href="#treadmill-training">Treadmill training</a><a href="#upgrades">Upgrades</a><a href="#knives-baits-and-multipliers">Knives, baits and multipliers</a><a href="#pets-inventory-and-progression-data">Pets, inventory and progression data</a><a href="#content-config-summary">Content config summary</a><a href="#how-the-lunarium-script-uses-this">How the Lunarium script uses this</a></aside>
+  </main>
+</div>
+<script src="../../../assets/app.js"></script>
+</body>
+</html>

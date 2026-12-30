@@ -1,92 +1,88 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="light">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Saber Simulator Script — Free Roblox Hub (Auto Swing, Auto Sell, Instant Sell) | Lunarium</title>
-<meta name="description" content="Free Saber Simulator script for Roblox: auto swing, auto sell and instant sell. Load it with the Lunarium hub loadstring - free and open source on GitHub.">
-<meta name="keywords" content="saber simulator script, saber simulator roblox script, saber simulator auto swing, saber simulator auto sell, saber simulator hack, free saber simulator script, lunarium saber simulator">
+<title>Saber Simulator | Lunarium Docs</title>
+<meta name="description" content="Free Saber Simulator script: auto swing, auto sell, instant sell.">
 <meta name="robots" content="index, follow">
+<meta name="author" content="lunarium">
 <link rel="canonical" href="https://mixutin.github.io/lunarium-roblox-luas/sabersim/">
 <meta property="og:type" content="article">
-<meta property="og:site_name" content="lunarium">
-<meta property="og:title" content="Saber Simulator Script — Free Roblox Hub (Auto Swing, Auto Sell)">
-<meta property="og:description" content="Auto swing, auto sell and instant sell for Saber Simulator.">
+<meta property="og:site_name" content="Lunarium Docs">
+<meta property="og:title" content="Saber Simulator | Lunarium Docs">
+<meta property="og:description" content="Free Saber Simulator script: auto swing, auto sell, instant sell.">
 <meta property="og:url" content="https://mixutin.github.io/lunarium-roblox-luas/sabersim/">
 <meta name="twitter:card" content="summary">
-<meta name="twitter:title" content="Saber Simulator Script — Free Roblox Hub">
-<meta name="twitter:description" content="Auto swing, auto sell and instant sell for Saber Simulator.">
-<style>
-  :root { color-scheme: dark; }
-  * { box-sizing: border-box; }
-  body { margin: 0; padding: 56px 22px; background: #050505; color: #a8a8a8; font: 14px/1.75 "Courier New", Courier, ui-monospace, monospace; }
-  main { max-width: 680px; margin: 0 auto; }
-  h1 { margin: 0 0 6px; font-size: 20px; font-weight: normal; letter-spacing: 1px; color: #ececec; }
-  h1 i { font-style: normal; color: #3ddc84; }
-  h2 { margin: 0 0 10px; font-size: 12px; font-weight: normal; letter-spacing: 3px; text-transform: uppercase; color: #5a5a5a; }
-  h3 { margin: 18px 0 4px; font-size: 14px; font-weight: normal; color: #e3e3e3; }
-  p { margin: 0 0 10px; }
-  .dim { color: #5f5f5f; }
-  hr { border: 0; border-top: 1px solid #1b1b1b; margin: 30px 0; }
-  ul { list-style: none; margin: 0; padding: 0; }
-  li { padding: 8px 0; border-bottom: 1px solid #111; }
-  li:last-child { border-bottom: 0; }
-  li b { font-weight: normal; color: #e3e3e3; }
-  li span { color: #636363; }
-  a { color: #8f8f8f; text-decoration: none; border-bottom: 1px dotted #3a3a3a; }
-  a:hover { color: #ececec; border-bottom-color: #3ddc84; }
-  pre { margin: 0 0 10px; padding: 12px 14px; overflow-x: auto; background: #0b0b0b; border: 1px solid #1b1b1b; color: #3ddc84; font: inherit; font-size: 13px; }
-  nav { margin: 0 0 2px; font-size: 12px; }
-  footer { margin-top: 38px; color: #3f3f3f; font-size: 12px; }
-</style>
-<script type="application/ld+json">
-{
-  "@context": "https://schema.org",
-  "@type": "SoftwareApplication",
-  "name": "Lunarium Saber Simulator Script",
-  "operatingSystem": "Roblox",
-  "applicationCategory": "GameApplication",
-  "url": "https://mixutin.github.io/lunarium-roblox-luas/sabersim/",
-  "downloadUrl": "https://mixutin.github.io/lunarium-roblox-luas/games/sabersim.lua",
-  "description": "Free Saber Simulator script with auto swing, auto sell and instant sell.",
-  "isAccessibleForFree": true,
-  "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
-}
-</script>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%232563eb'/%3E%3Ctext x='32' y='45' font-size='40' font-family='Arial' font-weight='bold' text-anchor='middle' fill='white'%3El%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="../assets/style.css">
+<script>(function(){try{var t=localStorage.getItem('lunarium-theme');if(t)document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Lunarium Saber Simulator Script","operatingSystem":"Roblox","applicationCategory":"GameApplication","url":"https://mixutin.github.io/lunarium-roblox-luas/sabersim/","downloadUrl":"https://raw.githubusercontent.com/mixutin/lunarium-roblox-luas/main/games/sabersim.lua","description":"Free Saber Simulator script: auto swing, auto sell, instant sell.","isAccessibleForFree":true,"license":"https://opensource.org/license/0bsd","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}</script>
 </head>
 <body>
-<main>
-  <nav><a href="../">&larr; lunarium</a></nav>
-  <h1>Saber Simulator Script</h1>
-  <p class="dim">Auto swing, auto sell and instant sell for Saber Simulator - free and open source.</p>
-
-  <hr>
-
-  <h2>features</h2>
-  <ul>
-    <li><b>Auto Swing</b> <span>- swings your saber automatically so you keep farming without holding a key</span></li>
-    <li><b>Auto Sell</b> <span>- sells your sabers automatically as you go</span></li>
-    <li><b>Instant Sell</b> <span>- skips the sell animation and timing so selling is instant</span></li>
-  </ul>
-
-  <hr>
-
-  <h2>load</h2>
-  <pre>loadstring(game:HttpGet("https://raw.githubusercontent.com/mixutin/lunarium-roblox-luas/main/hub.lua"))()</pre>
-  <p class="dim">The hub detects Saber Simulator (PlaceId 3823781113) and loads it automatically. Direct script: <a href="https://raw.githubusercontent.com/mixutin/lunarium-roblox-luas/main/games/sabersim.lua">games/sabersim.lua</a>.</p>
-
-  <hr>
-
-  <h2>about</h2>
-  <p>The Saber Simulator script is a WindUI hub with a blue dark theme. Press RightShift to open the menu. It is part of the free Lunarium script hub, hosted on GitHub Pages and open source under the MIT license.</p>
-
-  <h2>faq</h2>
-  <h3>Is the Saber Simulator script free?</h3>
-  <p class="dim">Yes, it is free and open source in the <a href="https://github.com/mixutin/lunarium-roblox-luas">lunarium-roblox-luas</a> repository.</p>
-  <h3>Other scripts</h3>
-  <p class="dim"><a href="../gakuran/">Gakuran</a> &middot; <a href="../rivals/">Rivals</a> &middot; <a href="../killstreak/">Killstreak</a></p>
-
-  <footer>lunarium &middot; open source on <a href="https://github.com/mixutin/lunarium-roblox-luas">GitHub</a> &middot; use at your own risk - not responsible for bans</footer>
-</main>
+<header class="topbar">
+  <button class="icon-btn menu-btn" id="menuBtn" aria-label="Open navigation"><span></span><span></span><span></span></button>
+  <a class="brand" href="../"><span class="brand-mark">l</span><span class="brand-name">lunarium</span><span class="brand-badge">docs</span></a>
+  <div class="search-wrap"><input id="navSearch" type="search" placeholder="Search documentation..." autocomplete="off" aria-label="Search documentation"><kbd>/</kbd></div>
+  <div class="topbar-actions">
+    <a class="top-link" href="https://github.com/mixutin/lunarium-roblox-luas" target="_blank" rel="noopener">GitHub</a>
+    <button class="icon-btn" id="themeBtn" aria-label="Toggle dark mode" title="Toggle light / dark">◐</button>
+  </div>
+</header>
+<div class="layout">
+  <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+  <aside class="sidebar" id="sidebar">
+    <nav class="nav" aria-label="Documentation">
+      <div class="nav-section"><div class="nav-title">Getting started</div><a class="nav-link" href="../" data-nav>Introduction</a></div>
+<div class="nav-section"><div class="nav-title">Scripts</div><a class="nav-link" href="../knifeforanimals/" data-nav>Knife For Animals</a>
+<a class="nav-link" href="../fisch/" data-nav>Fisch</a>
+<a class="nav-link" href="../gakuran/" data-nav>Gakuran</a>
+<a class="nav-link" href="../rivals/" data-nav>Rivals</a>
+<a class="nav-link" href="../killstreak/" data-nav>Killstreak</a>
+<a class="nav-link active" href="../sabersim/" data-nav>Saber Simulator</a></div>
+<div class="nav-section"><div class="nav-title">Development</div><a class="nav-link" href="../dev/" data-nav>How we make the scripts</a>
+<a class="nav-link" href="../dev/decompiling/" data-nav>Decompiling games</a>
+<a class="nav-link" href="../dev/decompiled/" data-nav>Decompiled game docs</a>
+<a class="nav-link" href="../dev/decompiled/knifeforanimals/" data-nav>Knife For Animals internals</a>
+<a class="nav-link" href="../dev/decompiled/fisch/" data-nav>Fisch internals</a>
+<a class="nav-link" href="../dev/decompiled/gakuran/" data-nav>Gakuran internals</a>
+<a class="nav-link" href="../dev/tools/" data-nav>Tools &amp; probes</a>
+<a class="nav-link" href="../dev/skills/" data-nav>OpenCode skills</a>
+<a class="nav-link" href="../blog/" data-nav>Blog</a></div>
+<div class="nav-section"><div class="nav-title">Project</div><a class="nav-link" href="../changelog/" data-nav>Changelog</a>
+<a class="nav-link" href="../contributing/" data-nav>Contributing</a>
+<a class="nav-link" href="../disclaimer/" data-nav>Disclaimer &amp; License</a></div>
+      <div class="no-results" id="noResults" hidden>No matching pages</div>
+    </nav>
+    <div class="sidebar-foot">Free software under <strong>0BSD</strong> · copy anything</div>
+  </aside>
+  <main class="main">
+    <div class="content-wrap">
+      <article class="markdown">
+<h1 id="saber-simulator-script">Saber Simulator Script<a class="anchor" href="#saber-simulator-script" aria-hidden="true">#</a></h1>
+<p><strong>Free Lunarium hub script for Saber Simulator</strong> — auto swing, auto sell and instant sell.</p>
+<p><strong>PlaceId:</strong> <code>3823781113</code> · <strong>Menu key:</strong> <code>RightShift</code></p>
+<h2 id="load">Load<a class="anchor" href="#load" aria-hidden="true">#</a></h2>
+<pre><code class="language-lua">loadstring(game:HttpGet(&quot;https://raw.githubusercontent.com/mixutin/lunarium-roblox-luas/main/hub.lua&quot;))()</code></pre>
+<p>Direct script: <code>games/sabersim.lua</code>.</p>
+<h2 id="features">Features<a class="anchor" href="#features" aria-hidden="true">#</a></h2>
+<ul><li><strong>Auto Swing:</strong> swings your saber automatically with configurable timing.</li><li><strong>Auto Sell.</strong></li><li><strong>Instant Sell.</strong></li><li><strong>WindUI menu</strong> with wider window and top scrollable tabs.</li></ul>
+<h2 id="faq">FAQ<a class="anchor" href="#faq" aria-hidden="true">#</a></h2>
+<h3 id="is-it-free">Is it free?<a class="anchor" href="#is-it-free" aria-hidden="true">#</a></h3>
+<p>Yes — free and open source under <strong>0BSD</strong>. See <a href="../disclaimer/">Disclaimer</a>.</p>
+      </article>
+      <nav class="pager">
+    <a class="pager-prev" href="../killstreak/"><span>Previous</span><strong>Killstreak</strong></a>
+    <a class="pager-next" href="../dev/"><span>Next</span><strong>How we make the scripts</strong></a>
+  </nav>
+      <footer class="site-footer">
+        <span>lunarium · free &amp; open source under 0BSD · tested on <a href="https://projectfrost.live/" target="_blank" rel="noopener">Project Frost</a> (free) and <a href="https://volt.rs/" target="_blank" rel="noopener">Volt</a> (paid)</span>
+        <span>Use at your own risk — not responsible for bans. Educational purposes and learning only.</span>
+      </footer>
+    </div>
+    <aside class="toc"><div class="toc-title">On this page</div><a href="#load">Load</a><a href="#features">Features</a><a href="#faq">FAQ</a></aside>
+  </main>
+</div>
+<script src="../assets/app.js"></script>
 </body>
 </html>

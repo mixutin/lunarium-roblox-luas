@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Knife For Animals | Lunarium Docs</title>
+<meta name="description" content="Free Knife For Animals script: auto farm with rarity + $/s notifications, skips animations, auto train, auto equip best, auto buy knives, auto upgrades and a full AFK loop.">
+<meta name="robots" content="index, follow">
+<meta name="author" content="lunarium">
+<link rel="canonical" href="https://mixutin.github.io/lunarium-roblox-luas/knifeforanimals/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Lunarium Docs">
+<meta property="og:title" content="Knife For Animals | Lunarium Docs">
+<meta property="og:description" content="Free Knife For Animals script: auto farm with rarity + $/s notifications, skips animations, auto train, auto equip best, auto buy knives, auto upgrades and a full AFK loop.">
+<meta property="og:url" content="https://mixutin.github.io/lunarium-roblox-luas/knifeforanimals/">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%232563eb'/%3E%3Ctext x='32' y='45' font-size='40' font-family='Arial' font-weight='bold' text-anchor='middle' fill='white'%3El%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="../assets/style.css">
+<script>(function(){try{var t=localStorage.getItem('lunarium-theme');if(t)document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Lunarium Knife For Animals Script","operatingSystem":"Roblox","applicationCategory":"GameApplication","url":"https://mixutin.github.io/lunarium-roblox-luas/knifeforanimals/","downloadUrl":"https://raw.githubusercontent.com/mixutin/lunarium-roblox-luas/main/games/knifeforanimals.lua","description":"Free Knife For Animals script: auto farm with rarity + $/s notifications, skips animations, auto train, auto equip best, auto buy knives, auto upgrades and a full AFK loop.","isAccessibleForFree":true,"license":"https://opensource.org/license/0bsd","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}</script>
+</head>
+<body>
+<header class="topbar">
+  <button class="icon-btn menu-btn" id="menuBtn" aria-label="Open navigation"><span></span><span></span><span></span></button>
+  <a class="brand" href="../"><span class="brand-mark">l</span><span class="brand-name">lunarium</span><span class="brand-badge">docs</span></a>
+  <div class="search-wrap"><input id="navSearch" type="search" placeholder="Search documentation..." autocomplete="off" aria-label="Search documentation"><kbd>/</kbd></div>
+  <div class="topbar-actions">
+    <a class="top-link" href="https://github.com/mixutin/lunarium-roblox-luas" target="_blank" rel="noopener">GitHub</a>
+    <button class="icon-btn" id="themeBtn" aria-label="Toggle dark mode" title="Toggle light / dark">◐</button>
+  </div>
+</header>
+<div class="layout">
+  <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+  <aside class="sidebar" id="sidebar">
+    <nav class="nav" aria-label="Documentation">
+      <div class="nav-section"><div class="nav-title">Getting started</div><a class="nav-link" href="../" data-nav>Introduction</a></div>
+<div class="nav-section"><div class="nav-title">Scripts</div><a class="nav-link active" href="../knifeforanimals/" data-nav>Knife For Animals</a>
+<a class="nav-link" href="../fisch/" data-nav>Fisch</a>
+<a class="nav-link" href="../gakuran/" data-nav>Gakuran</a>
+<a class="nav-link" href="../rivals/" data-nav>Rivals</a>
+<a class="nav-link" href="../killstreak/" data-nav>Killstreak</a>
+<a class="nav-link" href="../sabersim/" data-nav>Saber Simulator</a></div>
+<div class="nav-section"><div class="nav-title">Development</div><a class="nav-link" href="../dev/" data-nav>How we make the scripts</a>
+<a class="nav-link" href="../dev/decompiling/" data-nav>Decompiling games</a>
+<a class="nav-link" href="../dev/decompiled/" data-nav>Decompiled game docs</a>
+<a class="nav-link" href="../dev/decompiled/knifeforanimals/" data-nav>Knife For Animals internals</a>
+<a class="nav-link" href="../dev/decompiled/fisch/" data-nav>Fisch internals</a>
+<a class="nav-link" href="../dev/decompiled/gakuran/" data-nav>Gakuran internals</a>
+<a class="nav-link" href="../dev/tools/" data-nav>Tools &amp; probes</a>
+<a class="nav-link" href="../dev/skills/" data-nav>OpenCode skills</a>
+<a class="nav-link" href="../blog/" data-nav>Blog</a></div>
+<div class="nav-section"><div class="nav-title">Project</div><a class="nav-link" href="../changelog/" data-nav>Changelog</a>
+<a class="nav-link" href="../contributing/" data-nav>Contributing</a>
+<a class="nav-link" href="../disclaimer/" data-nav>Disclaimer &amp; License</a></div>
+      <div class="no-results" id="noResults" hidden>No matching pages</div>
+    </nav>
+    <div class="sidebar-foot">Free software under <strong>0BSD</strong> · copy anything</div>
+  </aside>
+  <main class="main">
+    <div class="content-wrap">
+      <article class="markdown">
+<h1 id="knife-for-animals-script">Knife For Animals Script<a class="anchor" href="#knife-for-animals-script" aria-hidden="true">#</a></h1>
+<p><strong>Free Lunarium hub script for Knife For Animals</strong> — auto farm, auto train, auto equip best, auto buy knives, auto upgrades and a full AFK progression loop. Loadstring works with the hub; direct script: <code>games/knifeforanimals.lua</code>.</p>
+<p><strong>PlaceId:</strong> <code>103535523451445</code> · <strong>Version:</strong> 1.0.0 · <strong>Menu key:</strong> <code>RightShift</code></p>
+<h2 id="load">Load<a class="anchor" href="#load" aria-hidden="true">#</a></h2>
+<pre><code class="language-lua">loadstring(game:HttpGet(&quot;https://raw.githubusercontent.com/mixutin/lunarium-roblox-luas/main/hub.lua&quot;))()</code></pre>
+<p>The hub detects Knife For Animals and loads the script automatically. You can also run <code>games/knifeforanimals.lua</code> directly.</p>
+<h2 id="what-it-does">What it does<a class="anchor" href="#what-it-does" aria-hidden="true">#</a></h2>
+<ul><li><strong>Auto Farm (with notifications):</strong> throws at the best reachable animal, skips every throw/catch animation and cutscene, keeps your character standing still on the deck and never asks you to click Continue. Every catch shows a notification with <strong>animal name, rarity, mutation, size and $/s income</strong> — plus a native Roblox toast for Epic+ or new species.</li><li><strong>Auto Train:</strong> teleports to your base treadmill circle, stays on the treadmill to train Throw Level and claims every <strong>Treadmill Tap</strong> boost the moment it appears.</li><li><strong>Auto Equip Best:</strong> uses the game's Equip Best action to keep your pen filled with the highest-income animals you own.</li><li><strong>Auto Buy Knives / Baits:</strong> buys the best affordable bait from the bait shop (each bait unlocks its matching knife and multiplier) and always equips your best owned knife.</li><li><strong>Auto Upgrades:</strong> upgrades <strong>pet capacity</strong> (+1 equip slot), <strong>Treadmill level</strong> (more Throw XP per step) and <strong>Base level</strong> (+1 pen slot, deeper pen) whenever affordable. It teleports to your base signs only when needed.</li><li><strong>Auto Sell &amp; cleanup:</strong> turns on the game's auto-sell for Common and Uncommon catches so your backpack stays free, and sells the lowest-income backpack pets when it gets close to the inventory limit.</li><li><strong>Auto Claim Rewards:</strong> claims ready <strong>playtime gifts</strong> (cash, animals, boosts, Throw XP) and the <strong>daily reward</strong> automatically.</li><li><strong>Skip Cutscenes:</strong> applies the game's Skip Cutscenes setting so nothing interrupts automation.</li><li><strong>Full AFK Loop:</strong> one toggle that cycles <strong>progression sweep → treadmill training → best-animal catching</strong> forever, with adjustable phase lengths.</li></ul>
+<h2 id="menu-tabs">Menu tabs<a class="anchor" href="#menu-tabs" aria-hidden="true">#</a></h2>
+<div class="table-wrap"><table><thead><tr><th>Tab</th><th>What is inside</th></tr></thead><tbody><tr><td><strong>Overview</strong></td><td>Start/Stop Full AFK Loop buttons, live status and session stats (coins, income, Throw Level, pets, catches)</td></tr><tr><td><strong>Auto Farm</strong></td><td>Enable Auto Farm toggle, status, session stats, Go to deck button, catch options (notifications, Roblox toasts, auto-sell Common/Uncommon, sell worst pets)</td></tr><tr><td><strong>Auto Train</strong></td><td>Enable Auto Train toggle, status, Throw Level progress, tap boost counter, Go to Treadmill button</td></tr><tr><td><strong>Progression</strong></td><td>Auto-buy knives/baits, Auto Upgrades, Auto Equip Best, Auto claim playtime, Auto claim daily, Skip cutscenes, Run progression check now</td></tr><tr><td><strong>AFK Loop</strong></td><td>Enable Full AFK Loop, status, current phase, training phase length slider (10–180s), catching phase length slider (15–240s)</td></tr><tr><td><strong>Settings</strong></td><td>Menu keybind, config save/load/reset, Unload, About &amp; credits</td></tr></tbody></table></div>
+<h2 id="how-auto-farm-works">How Auto Farm works<a class="anchor" href="#how-auto-farm-works" aria-hidden="true">#</a></h2>
+<p>Every cycle the script asks the game's <code>FieldController</code> for the current list of reachable animals, ranks them by base income per second (from <code>ContentConfig.Animals</code>) and picks the best one. It then sends a single throw to <code>KnifeThrow</code> with the animal id, a position near your character's head and the animal's aim point.</p>
+<ul><li>Because the throw is sent directly instead of going through the aim/cinematic controller, <strong>your character stays standing still</strong> and no draw, flight or catch cutscene is played.</li><li>The throw cooldown adapts automatically: it starts at 3.25 seconds and increases by 0.2 seconds whenever the server replies <code>TooSoon</code>.</li><li>When the server sends <code>CatchResult</code>, the script reads the actual species, rarity, mutation, size, <code>$/s</code> income, <code>isNew</code> flag and <code>autoSold</code> value and turns it into a notification.</li><li>A catch with <code>autoSold</code> (Common/Uncommon via the game's auto-sell setting) is reported as sold in the same notification.</li><li>When no animal is reachable (for example at very low Throw Level) it waits on the deck and retries; raising Throw Level with Auto Train extends your range and unlocks better zones.</li></ul>
+<h2 id="how-auto-train-works">How Auto Train works<a class="anchor" href="#how-auto-train-works" aria-hidden="true">#</a></h2>
+<ol><li>The script finds your base (<code>Map.Bases</code> child with <code>OwnerUserId == LocalPlayer.UserId</code>), reads the <code>_Treadmill.TrainingCircle.Circle</code> position and teleports your character onto it.</li><li>Once <code>OnTreadmill</code> becomes true the game starts awarding Throw XP every step.</li><li>Whenever the server publishes <code>TreadmillTapOffer</code> with <code>TreadmillTapOfferEndsAt</code> in the future, the script fires <code>TreadmillTap:FireServer(offer)</code> once and counts the claimed boost.</li><li>On stop (or at the end of an AFK training phase) it fires <code>ExitTreadmill</code> and waits until you are off the treadmill.</li></ol>
+<h2 id="how-progression-works">How Progression works<a class="anchor" href="#how-progression-works" aria-hidden="true">#</a></h2>
+<div class="table-wrap"><table><thead><tr><th>System</th><th>Remote used</th><th>Details</th></tr></thead><tbody><tr><td>Knives / baits</td><td><code>BaitAction:InvokeServer(&quot;Buy&quot;, baitId)</code> / <code>(&quot;Equip&quot;, baitId)</code></td><td>Uses the game's own <code>Bait.bestToBuy</code> logic; buys the most expensive affordable upgrade, equips best owned bait, re-equips the Knife tool</td></tr><tr><td>Equip Best</td><td><code>PetEquipmentAction:FireServer(&quot;EquipBest&quot;)</code></td><td>Fills free pen slots and places better pets from <code>PetInventory</code></td></tr><tr><td>Pet capacity</td><td><code>PetEquipmentAction:FireServer(&quot;Upgrade&quot;)</code></td><td>Costs <code>PetCapacityUpgradeCost</code>; adds <code>PetCapacityUpgradeSlots</code></td></tr><tr><td>Treadmill level</td><td><code>ProgressionAction:FireServer(&quot;UpgradeTreadmill&quot;)</code> near the Treadmill sign</td><td>Doubles XP per step each level; costs from <code>ContentConfig.Progression.TreadmillLevels</code></td></tr><tr><td>Base level</td><td><code>ProgressionAction:FireServer(&quot;UpgradeBase&quot;)</code> near the Base sign</td><td>+1 pen slot and deeper pen; base upgrades are expensive so they trigger only when affordable</td></tr><tr><td>Sell worst pets</td><td><code>SellInventoryItems:InvokeServer(ids)</code></td><td>Sorts <code>PetInventory</code> by income, sells the lowest-income non-favourited pets when backpack reaches ~65% of <code>InventoryLimit</code></td></tr><tr><td>Playtime / daily</td><td><code>PlaytimeAction:InvokeServer(&quot;Claim&quot;, seconds)</code> / <code>DailyRewardAction:InvokeServer(&quot;Claim&quot;)</code></td><td>Claims ready rewards and notifies you</td></tr><tr><td>QoL settings</td><td><code>SettingsAction:FireServer(&quot;skipFilms&quot;, true)</code> and <code>(&quot;autoSell&quot;, rarity, true)</code></td><td>Makes the game itself skip cutscenes and auto-sell Common/Uncommon</td></tr></tbody></table></div>
+<h2 id="full-afk-loop">Full AFK Loop<a class="anchor" href="#full-afk-loop" aria-hidden="true">#</a></h2>
+<p>The Full AFK Loop toggle starts by switching on every helper (notifications, auto-sell, sell worst, auto tap, Auto Equip Best, auto knives, auto upgrades, playtime/daily claims, Skip Cutscenes) and then repeats:</p>
+<ol><li><strong>Progression sweep</strong> — claims rewards, equips best pets, sells worst pets if needed, buys pet capacity / treadmill / base upgrades and the best affordable knife.</li><li><strong>Training phase</strong> — goes to the treadmill, claims tap boosts and trains for the configured number of seconds (default 30s).</li><li><strong>Catching phase</strong> — goes to the deck, catches the highest-income reachable animal for the configured number of seconds (default 45s) with notifications for each catch.</li></ol>
+<p>Stopping the loop exits the treadmill, cancels any pending throw and turns the AFK toggle off.</p>
+<h2 id="presets-api">Presets &amp; API<a class="anchor" href="#presets-api" aria-hidden="true">#</a></h2>
+<p>Everything is automatic, and the script exposes <code>getgenv().LunariumSpace</code> for your own scripts:</p>
+<pre><code class="language-lua">local api = getgenv().LunariumSpace
+api.StartFarm()        api.StopFarm()        api.ToggleFarm()
+api.StartTrain()       api.StopTrain()       api.ToggleTrain()
+api.StartAFK()         api.StopAFK()         api.ToggleAFK()
+api.RunProgression(true)   -- buy/equip/upgrade now
+api.EquipBest()            -- Equip Best pets now
+api.Refresh()              -- non-teleport progression check
+api.SaveConfig()  api.LoadConfig()  api.ResetConfig()  api.Unload()
+-- State: api.Farm, api.Train, api.AFK, api.Progression, api.FarmStats, api.Session, api.Config</code></pre>
+<h2 id="faq">FAQ<a class="anchor" href="#faq" aria-hidden="true">#</a></h2>
+<h3 id="does-the-throw-loop-really-skip-animations">Does the throw loop really skip animations?<a class="anchor" href="#does-the-throw-loop-really-skip-animations" aria-hidden="true">#</a></h3>
+<p>Yes. The script sends the throw directly to the server's <code>KnifeThrow</code> remote and turns on the game's Skip Cutscenes setting, so your character stays where it is and there is no Continue prompt. The catch result is read from the <code>CatchResult</code> remote and shown as a notification.</p>
+<h3 id="why-do-i-sometimes-see-missed-toosoon">Why do I sometimes see &quot;missed: TooSoon&quot;?<a class="anchor" href="#why-do-i-sometimes-see-missed-toosoon" aria-hidden="true">#</a></h3>
+<p>The server enforces a short cooldown between throws (about 3.2 seconds after a successful catch). The script adapts its delay automatically when it sees <code>TooSoon</code>.</p>
+<h3 id="which-animals-does-it-catch">Which animals does it catch?<a class="anchor" href="#which-animals-does-it-catch" aria-hidden="true">#</a></h3>
+<p>The reachable animal with the highest base income per second from <code>ContentConfig.Animals</code>. As your Throw Level goes up from treadmill training, more zones and better animals become reachable.</p>
+<h3 id="will-it-sell-my-good-pets">Will it sell my good pets?<a class="anchor" href="#will-it-sell-my-good-pets" aria-hidden="true">#</a></h3>
+<p>No. In-game auto-sell is only enabled for Common and Uncommon rarities, and the &quot;sell worst pets&quot; cleanup only runs when your backpack is nearly full, always selling the lowest-income pets first and skipping favourites. You can turn either option off in the Auto Farm tab.</p>
+<h3 id="is-it-safe-to-leave-afk">Is it safe to leave AFK?<a class="anchor" href="#is-it-safe-to-leave-afk" aria-hidden="true">#</a></h3>
+<p>The script performs normal game actions (throws, treadmill, shop, claims) with human-like delays and no memory editing. Use it at your own risk — see the <a href="../disclaimer/">disclaimer</a>.</p>
+      </article>
+      <nav class="pager">
+    <a class="pager-prev" href="../"><span>Previous</span><strong>Home</strong></a>
+    <a class="pager-next" href="../fisch/"><span>Next</span><strong>Fisch</strong></a>
+  </nav>
+      <footer class="site-footer">
+        <span>lunarium · free &amp; open source under 0BSD · tested on <a href="https://projectfrost.live/" target="_blank" rel="noopener">Project Frost</a> (free) and <a href="https://volt.rs/" target="_blank" rel="noopener">Volt</a> (paid)</span>
+        <span>Use at your own risk — not responsible for bans. Educational purposes and learning only.</span>
+      </footer>
+    </div>
+    <aside class="toc"><div class="toc-title">On this page</div><a href="#load">Load</a><a href="#what-it-does">What it does</a><a href="#menu-tabs">Menu tabs</a><a href="#how-auto-farm-works">How Auto Farm works</a><a href="#how-auto-train-works">How Auto Train works</a><a href="#how-progression-works">How Progression works</a><a href="#full-afk-loop">Full AFK Loop</a><a href="#presets-api">Presets &amp; API</a><a href="#faq">FAQ</a></aside>
+  </main>
+</div>
+<script src="../assets/app.js"></script>
+</body>
+</html>

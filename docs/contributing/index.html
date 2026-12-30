@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Contributing | Lunarium Docs</title>
+<meta name="description" content="Contribute to Lunarium: pull requests welcome for scripts, docs, tools and skills. 0BSD license.">
+<meta name="robots" content="index, follow">
+<meta name="author" content="lunarium">
+<link rel="canonical" href="https://mixutin.github.io/lunarium-roblox-luas/contributing/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Lunarium Docs">
+<meta property="og:title" content="Contributing | Lunarium Docs">
+<meta property="og:description" content="Contribute to Lunarium: pull requests welcome for scripts, docs, tools and skills. 0BSD license.">
+<meta property="og:url" content="https://mixutin.github.io/lunarium-roblox-luas/contributing/">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%232563eb'/%3E%3Ctext x='32' y='45' font-size='40' font-family='Arial' font-weight='bold' text-anchor='middle' fill='white'%3El%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="../assets/style.css">
+<script>(function(){try{var t=localStorage.getItem('lunarium-theme');if(t)document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Contributing","description":"Contribute to Lunarium: pull requests welcome for scripts, docs, tools and skills. 0BSD license.","url":"https://mixutin.github.io/lunarium-roblox-luas/contributing/","isPartOf":{"@type":"WebSite","name":"Lunarium Docs","url":"https://mixutin.github.io/lunarium-roblox-luas/"},"license":"https://opensource.org/license/0bsd"}</script>
+</head>
+<body>
+<header class="topbar">
+  <button class="icon-btn menu-btn" id="menuBtn" aria-label="Open navigation"><span></span><span></span><span></span></button>
+  <a class="brand" href="../"><span class="brand-mark">l</span><span class="brand-name">lunarium</span><span class="brand-badge">docs</span></a>
+  <div class="search-wrap"><input id="navSearch" type="search" placeholder="Search documentation..." autocomplete="off" aria-label="Search documentation"><kbd>/</kbd></div>
+  <div class="topbar-actions">
+    <a class="top-link" href="https://github.com/mixutin/lunarium-roblox-luas" target="_blank" rel="noopener">GitHub</a>
+    <button class="icon-btn" id="themeBtn" aria-label="Toggle dark mode" title="Toggle light / dark">◐</button>
+  </div>
+</header>
+<div class="layout">
+  <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+  <aside class="sidebar" id="sidebar">
+    <nav class="nav" aria-label="Documentation">
+      <div class="nav-section"><div class="nav-title">Getting started</div><a class="nav-link" href="../" data-nav>Introduction</a></div>
+<div class="nav-section"><div class="nav-title">Scripts</div><a class="nav-link" href="../knifeforanimals/" data-nav>Knife For Animals</a>
+<a class="nav-link" href="../fisch/" data-nav>Fisch</a>
+<a class="nav-link" href="../gakuran/" data-nav>Gakuran</a>
+<a class="nav-link" href="../rivals/" data-nav>Rivals</a>
+<a class="nav-link" href="../killstreak/" data-nav>Killstreak</a>
+<a class="nav-link" href="../sabersim/" data-nav>Saber Simulator</a></div>
+<div class="nav-section"><div class="nav-title">Development</div><a class="nav-link" href="../dev/" data-nav>How we make the scripts</a>
+<a class="nav-link" href="../dev/decompiling/" data-nav>Decompiling games</a>
+<a class="nav-link" href="../dev/decompiled/" data-nav>Decompiled game docs</a>
+<a class="nav-link" href="../dev/decompiled/knifeforanimals/" data-nav>Knife For Animals internals</a>
+<a class="nav-link" href="../dev/decompiled/fisch/" data-nav>Fisch internals</a>
+<a class="nav-link" href="../dev/decompiled/gakuran/" data-nav>Gakuran internals</a>
+<a class="nav-link" href="../dev/tools/" data-nav>Tools &amp; probes</a>
+<a class="nav-link" href="../dev/skills/" data-nav>OpenCode skills</a>
+<a class="nav-link" href="../blog/" data-nav>Blog</a></div>
+<div class="nav-section"><div class="nav-title">Project</div><a class="nav-link" href="../changelog/" data-nav>Changelog</a>
+<a class="nav-link active" href="../contributing/" data-nav>Contributing</a>
+<a class="nav-link" href="../disclaimer/" data-nav>Disclaimer &amp; License</a></div>
+      <div class="no-results" id="noResults" hidden>No matching pages</div>
+    </nav>
+    <div class="sidebar-foot">Free software under <strong>0BSD</strong> · copy anything</div>
+  </aside>
+  <main class="main">
+    <div class="content-wrap">
+      <article class="markdown">
+<h1 id="contributing">Contributing<a class="anchor" href="#contributing" aria-hidden="true">#</a></h1>
+<p><strong>Pull requests are welcome!</strong> Lunarium is free software (0BSD) and contributions of any size are appreciated — new features, new games, docs, tools, OpenCode skills or bug fixes.</p>
+<h2 id="ways-to-contribute">Ways to contribute<a class="anchor" href="#ways-to-contribute" aria-hidden="true">#</a></h2>
+<ul><li><strong>Add features</strong> to a script in <code>games/</code> (new automation, notifications, quality-of-life options).</li><li><strong>Add a new game:</strong> create <code>games/&lt;game&gt;.lua</code>, register it in <code>hub.lua</code> (<code>GAMES[placeId] = { Name = &quot;...&quot;, Path = &quot;/games/&lt;game&gt;.lua&quot; }</code>) and add a docs page.</li><li><strong>Improve the docs site</strong> in <code>docs/</code> or the markdown sources in <code>dev/site/content/</code> and <code>dev/docs/</code>.</li><li><strong>Add dev tooling</strong> in <code>dev/tools/</code> (publish helpers, dumpers, decompilers, probes, skills).</li><li><strong>Report bugs</strong> with steps to reproduce, game/place, executor and logs if possible.</li></ul>
+<h2 id="guidelines">Guidelines<a class="anchor" href="#guidelines" aria-hidden="true">#</a></h2>
+<ol><li><strong>Published scripts are comment-free.</strong> The repo contains the clean files; the publish tool strips comments automatically from the development source.</li><li><strong>Follow the existing script structure:</strong> WindUI menu, wider window, top scrollable tabs, tab/section layout, status paragraphs updated from dedicated loops, per-game config name, public API under <code>getgenv().LunariumSpace</code>.</li><li><strong>Active automation toggles never auto-start from a saved config</strong> and never save as active. (The single intentional exception is Fisch's <code>nukeAutoBalance</code>, a default-on passive guard requested by users.)</li><li><strong>No loading animations and no &quot;AI&quot; mentions</strong> in the scripts or website.</li><li><strong>Update <code>CHANGELOG.md</code></strong> when you add a feature, a game or significant docs/tools.</li><li><strong>Test live</strong> in the real game with <a href="https://projectfrost.live/" target="_blank" rel="noopener">Project Frost</a> (free) or <a href="https://volt.rs/" target="_blank" rel="noopener">Volt</a> (paid) before opening the PR.</li><li><strong>Raw URLs matter:</strong> published scripts load from <code>raw.githubusercontent.com/mixutin/lunarium-roblox-luas/main/...</code>; the site in <code>docs/</code> is served by GitHub Pages. Do not break those paths.</li><li><strong>Decompilation docs:</strong> publish mechanics, payload formats and explanations — never paste or redistribute third-party game source code.</li></ol>
+<h2 id="pull-request">Pull request<a class="anchor" href="#pull-request" aria-hidden="true">#</a></h2>
+<ul><li>Describe what changed and why.</li><li>Mention the game and version you tested in.</li><li>One feature or fix per pull request if possible.</li></ul>
+<p>By contributing you agree that your contribution is released under the repository's <strong>0BSD</strong> license. Thank you!</p>
+      </article>
+      <nav class="pager">
+    <a class="pager-prev" href="../changelog/"><span>Previous</span><strong>Changelog</strong></a>
+    <a class="pager-next" href="../disclaimer/"><span>Next</span><strong>Disclaimer &amp; License</strong></a>
+  </nav>
+      <footer class="site-footer">
+        <span>lunarium · free &amp; open source under 0BSD · tested on <a href="https://projectfrost.live/" target="_blank" rel="noopener">Project Frost</a> (free) and <a href="https://volt.rs/" target="_blank" rel="noopener">Volt</a> (paid)</span>
+        <span>Use at your own risk — not responsible for bans. Educational purposes and learning only.</span>
+      </footer>
+    </div>
+    <aside class="toc"><div class="toc-title">On this page</div><a href="#ways-to-contribute">Ways to contribute</a><a href="#guidelines">Guidelines</a><a href="#pull-request">Pull request</a></aside>
+  </main>
+</div>
+<script src="../assets/app.js"></script>
+</body>
+</html>
