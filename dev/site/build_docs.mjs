@@ -242,8 +242,14 @@ function layout(page, contentHtml, headings) {
 <meta property="og:title" content="${esc(page.title)} | Lunarium Docs">
 <meta property="og:description" content="${esc(page.desc)}">
 <meta property="og:url" content="${canonical}">
-<meta name="twitter:card" content="summary">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%232563eb'/%3E%3Ctext x='32' y='45' font-size='40' font-family='Arial' font-weight='bold' text-anchor='middle' fill='white'%3El%3C/text%3E%3C/svg%3E">
+<meta property="og:image" content="${SITE_URL}assets/social-preview.png">
+<meta property="og:image:width" content="1280">
+<meta property="og:image:height" content="640">
+<meta property="og:image:alt" content="lunarium.space — Roblox Script Hub banner">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="${SITE_URL}assets/social-preview.png">
+<link rel="icon" type="image/png" href="${prefix}assets/logo.png">
+<link rel="apple-touch-icon" href="${prefix}assets/logo-512.png">
 <link rel="stylesheet" href="${prefix}assets/style.css">
 <script>(function(){try{var t=localStorage.getItem('lunarium-theme');if(t)document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
 <script type="application/ld+json">${JSON.stringify(jsonLd)}</script>
@@ -251,7 +257,7 @@ function layout(page, contentHtml, headings) {
 <body>
 <header class="topbar">
   <button class="icon-btn menu-btn" id="menuBtn" aria-label="Open navigation"><span></span><span></span><span></span></button>
-  <a class="brand" href="${homeHref}"><span class="brand-mark">l</span><span class="brand-name">lunarium</span><span class="brand-badge">docs</span></a>
+  <a class="brand" href="${homeHref}"><img class="brand-logo" src="${prefix}assets/logo.png" alt="lunarium logo"><span class="brand-name">lunarium</span><span class="brand-badge">docs</span></a>
   <div class="search-wrap"><input id="navSearch" type="search" placeholder="Search documentation..." autocomplete="off" aria-label="Search documentation"><kbd>/</kbd></div>
   <div class="topbar-actions">
     <a class="top-link" href="https://github.com/mixutin/lunarium-roblox-luas" target="_blank" rel="noopener">GitHub</a>
@@ -269,6 +275,7 @@ function layout(page, contentHtml, headings) {
   </aside>
   <main class="main">
     <div class="content-wrap">
+      ${page.slug === "" ? `<div class="hero-banner"><img src="${prefix}assets/banner.png" alt="lunarium.space — Roblox Script Hub"></div>` : ""}
       <article class="markdown">
 ${contentHtml}
       </article>
@@ -310,12 +317,13 @@ const notFound = `<!doctype html>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>404 — Page not found | Lunarium Docs</title>
 <meta name="robots" content="noindex">
+<link rel="icon" type="image/png" href="${BASE}assets/logo.png">
 <link rel="stylesheet" href="${BASE}assets/style.css">
 <script>(function(){try{var t=localStorage.getItem('lunarium-theme');if(t)document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
 </head>
 <body>
 <header class="topbar">
-  <a class="brand" href="${BASE}"><span class="brand-mark">l</span><span class="brand-name">lunarium</span><span class="brand-badge">docs</span></a>
+  <a class="brand" href="${BASE}"><img class="brand-logo" src="${BASE}assets/logo.png" alt="lunarium logo"><span class="brand-name">lunarium</span><span class="brand-badge">docs</span></a>
   <div class="topbar-actions"><a class="top-link" href="https://github.com/mixutin/lunarium-roblox-luas" target="_blank" rel="noopener">GitHub</a></div>
 </header>
 <div class="notfound">

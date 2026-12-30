@@ -1,3 +1,11 @@
+<p align="center">
+  <img src="docs/assets/banner.png" alt="lunarium.space — Roblox Script Hub" width="100%">
+</p>
+
+<p align="center">
+  <img src="docs/assets/logo.png" alt="lunarium logo" width="96">
+</p>
+
 # Lunarium — Free Roblox Scripts Hub & Documentation
 
 **Free, open-source Roblox scripts for anyone to use — and free software you can copy.** Lunarium is a multi-game Roblox script hub with loadstring scripts for **Knife For Animals**, **Fisch**, **Gakuran**, **Rivals**, **Killstreak** and **Saber Simulator**. No key system, no ads, hosted on GitHub Pages, and every update is committed to this public repository. A mirror of **WindUI** is included so the scripts load fast and reliably.
@@ -79,6 +87,7 @@ games/sabersim.lua               Saber Simulator script
 windui/main.lua                  WindUI mirror (UI library)
 windui/icons.lua                 WindUI icons mirror
 docs/                            GitBook-style documentation site (GitHub Pages)
+docs/assets/                     logo, banner, social-preview and site assets
 dev/                             open-source development tools, decompile pipeline, probes
 dev/skills/                      our OpenCode skills (volt-cli, volt-roblox-script-dev)
 dev/docs/                        decompilation & engineering documentation (source markdown)
