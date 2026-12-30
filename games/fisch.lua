@@ -946,34 +946,12 @@ for _, key in ipairs({ SCRIPT_KEY, OLD_SCRIPT_KEY }) do
 end
 
 
-
 do
 	local prev = genv[LOADER_KEY]
 	if type(prev) == "table" and type(prev.Destroy) == "function" then
 		pcall(prev.Destroy)
 	end
-	local hub = genv.LunariumHub
-	local hubHasLoader = type(hub) == "table" and hub.Loader ~= nil
-	if not hubHasLoader then
-		local ld = createLoader("Fisch", {
-			{ "Auto Fish", "Legit and Blatant presets" },
-			{ "Auto Shake", "LureShake minigames" },
-			{ "Teleport", "to other players" },
-			{ "Forsaken Shores", "levers + TNT" },
-		})
-		loader = ld
-		if ld then
-			genv[LOADER_KEY] = {
-				Loader = ld,
-				Destroy = function()
-					if ld then
-						ld:Destroy()
-					end
-				end,
-			}
-			ld:SetStage(0.16, "Preparing...")
-		end
-	end
+	loader = nil
 end
 
 local function startupFail(message, detail)
