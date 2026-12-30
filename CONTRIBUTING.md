@@ -4,6 +4,7 @@ Thanks for wanting to help! **Pull requests are welcome** — add features to ex
 
 ## Ways to contribute
 
+- **Request a game or suggest a feature** on the [community board](https://mixutin.github.io/lunarium-roblox-luas/board/) (powered by GitHub Issues). Vote on existing requests with 👍, or pick up an `accepted` issue and open a PR.
 - **Add features** to a script in `games/` (for example new automation, better notifications or quality-of-life toggles).
 - **Add a new game**: create `games/<game>.lua` and register it in `hub.lua` with its `PlaceId`, display name and path. Add a docs page for it.
 - **Improve the docs site** in `docs/` or the markdown docs in `dev/docs/` (layout, search keywords, accessibility, technical notes).

@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Requests & Suggestions board
+    url: https://mixutin.github.io/lunarium-roblox-luas/board/
+    about: Browse game requests and feature suggestions, or submit a new one
+  - name: Lunarium docs
+    url: https://mixutin.github.io/lunarium-roblox-luas/
+    about: Script documentation, decompilation docs, tools and blog

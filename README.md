@@ -121,6 +121,15 @@ Yes. The scripts, dev tools, decompilation docs and OpenCode skills are all open
 
 On the GitBook-style site: https://mixutin.github.io/lunarium-roblox-luas/ — including script docs, development docs, decompilation notes and the blog.
 
+## Community board — request a game or suggest a feature
+
+Have a game you want added or an idea for an existing script? Post it on the **[Requests & suggestions board](https://mixutin.github.io/lunarium-roblox-luas/board/)**. It is powered by **GitHub Issues** in this repository:
+
+- [Request a game](https://github.com/mixutin/lunarium-roblox-luas/issues/new?template=game-request.yml) — uses the `game-request` form and label
+- [Suggest a feature](https://github.com/mixutin/lunarium-roblox-luas/issues/new?template=feature-suggestion.yml) — uses the `feature-suggestion` form and label
+- Vote on existing requests with a 👍 reaction on GitHub; the most upvoted open requests rise to the top of the board.
+- Status labels: `accepted`, `in-progress`, `completed`, `declined`.
+
 ## Contributing
 
 **Pull requests are welcome!** Add features to existing scripts, contribute new games, improve the docs/website, add tools or fix bugs. See [CONTRIBUTING.md](CONTRIBUTING.md).

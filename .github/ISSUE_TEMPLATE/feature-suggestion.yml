@@ -1,0 +1,52 @@
+name: Feature suggestion
+description: Suggest an improvement or new feature for an existing Lunarium script, tool or doc
+title: "[Suggestion] "
+labels: ["feature-suggestion"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for helping improve Lunarium! Check the [requests & suggestions board](https://mixutin.github.io/lunarium-roblox-luas/board/) first so we don't get duplicates, and vote on existing suggestions with a 👍.
+  - type: dropdown
+    id: target
+    attributes:
+      label: Which script or part of the project is this for?
+      options:
+        - Knife For Animals
+        - Fisch
+        - Gakuran
+        - Rivals
+        - Killstreak
+        - Saber Simulator
+        - Hub loader
+        - Docs / website / tools / skills
+        - Something else
+    validations:
+      required: true
+  - type: textarea
+    id: feature
+    attributes:
+      label: Feature description
+      description: What should it do? Be as specific as you can.
+      placeholder: "e.g. Add auto-claim for daily missions in Knife For Animals..."
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: Why is this useful?
+      description: What problem does it solve or what does it make easier?
+  - type: textarea
+    id: extra
+    attributes:
+      label: Anything else?
+      description: Screenshots, logs, decompiled/technical details, or which executor you use (Project Frost / Volt / other).
+  - type: checkboxes
+    id: guidelines
+    attributes:
+      label: Checklist
+      options:
+        - label: I searched the board and this suggestion has not been posted yet.
+          required: true
+        - label: I understand this is for educational purposes and learning only, and Lunarium is not responsible for bans.
+          required: true

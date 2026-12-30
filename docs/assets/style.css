@@ -178,6 +178,78 @@ a:hover { color: var(--accent-hover); text-decoration: underline; }
 .btn-primary { display: inline-block; background: var(--accent); color: #fff !important; padding: 9px 16px; border-radius: 9px; font-weight: 600; font-size: 14px; text-decoration: none !important; }
 .btn-primary:hover { background: var(--accent-hover); }
 
+/* Community requests & suggestions board */
+.board { margin: 1.2rem 0 2rem; }
+.board-cta { display: flex; flex-wrap: wrap; gap: 10px; margin: 0 0 18px; }
+.board-btn {
+  display: inline-flex; align-items: center; gap: 6px; padding: 9px 14px; border-radius: 9px;
+  border: 1px solid var(--border-strong); background: var(--bg); color: var(--text) !important;
+  font-size: 14px; font-weight: 600; text-decoration: none !important; line-height: 1.2;
+  transition: border-color .15s, background .15s, transform .15s, box-shadow .15s;
+}
+.board-btn:hover { border-color: var(--accent); background: var(--bg-soft); box-shadow: var(--shadow); }
+.board-btn.primary { background: var(--accent); border-color: var(--accent); color: #fff !important; }
+.board-btn.primary:hover { background: var(--accent-hover); border-color: var(--accent-hover); }
+.board-btn.ghost { border-style: dashed; color: var(--text-soft) !important; }
+.board-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 10px; }
+.board-tabs { display: flex; flex-wrap: wrap; gap: 6px; }
+.board-tab {
+  display: inline-flex; align-items: center; gap: 7px; padding: 7px 12px; border-radius: 8px;
+  border: 1px solid transparent; background: transparent; color: var(--text-soft); font: inherit; font-size: 13.5px; font-weight: 600; cursor: pointer;
+}
+.board-tab:hover { background: var(--bg-soft); color: var(--text); }
+.board-tab.active { background: var(--accent-soft); color: var(--accent); border-color: color-mix(in srgb, var(--accent) 22%, transparent); }
+.board-count { font-size: 11.5px; font-weight: 700; padding: 1px 6px; border-radius: 999px; background: var(--bg-soft); border: 1px solid var(--border); color: var(--muted); }
+.board-tab.active .board-count { background: var(--bg); color: var(--accent); border-color: transparent; }
+.board-refresh {
+  padding: 7px 12px; border-radius: 8px; border: 1px solid var(--border); background: var(--bg);
+  color: var(--text-soft); font: inherit; font-size: 13px; font-weight: 600; cursor: pointer;
+}
+.board-refresh:hover { border-color: var(--accent); color: var(--accent); }
+.board-status { font-size: 12.5px; color: var(--muted); margin: 0 0 14px; min-height: 18px; }
+.board-status.error { color: #b45309; }
+html[data-theme="dark"] .board-status.error { color: #fbbf24; }
+.board-list { display: flex; flex-direction: column; gap: 12px; }
+.board-card {
+  padding: 16px 18px; border: 1px solid var(--border); border-radius: 12px; background: var(--bg);
+  box-shadow: var(--shadow); transition: border-color .15s, transform .15s;
+}
+.board-card:hover { border-color: color-mix(in srgb, var(--accent) 45%, var(--border)); }
+.board-card-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 8px; }
+.board-badges { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.board-badge { font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 999px; letter-spacing: 0.02em; }
+.board-badge.game { background: #e0ecff; color: #1d4ed8; }
+.board-badge.feature { background: #dff7ec; color: #047857; }
+html[data-theme="dark"] .board-badge.game { background: #172c4f; color: #93c5fd; }
+html[data-theme="dark"] .board-badge.feature { background: #0f2f25; color: #6ee7b7; }
+.board-status-pill { font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 999px; border: 1px solid var(--border); color: var(--text-soft); background: var(--bg-soft); text-transform: capitalize; }
+.board-status-pill.status-accepted { color: #6d28d9; border-color: #ddd6fe; background: #f5f3ff; }
+.board-status-pill.status-in-progress { color: #b45309; border-color: #fde68a; background: #fffbeb; }
+.board-status-pill.status-completed { color: #15803d; border-color: #bbf7d0; background: #f0fdf4; }
+html[data-theme="dark"] .board-status-pill.status-accepted { color: #c4b5fd; background: #241b45; border-color: #3d2f6e; }
+html[data-theme="dark"] .board-status-pill.status-in-progress { color: #fcd34d; background: #3a2a0a; border-color: #6b4a10; }
+html[data-theme="dark"] .board-status-pill.status-completed { color: #86efac; background: #0f2e1b; border-color: #1e5636; }
+.board-votes { display: inline-flex; align-items: center; gap: 5px; font-size: 13px; color: var(--text-soft); white-space: nowrap; background: var(--bg-soft); border: 1px solid var(--border); border-radius: 8px; padding: 3px 9px; }
+.board-votes strong { color: var(--text); }
+.board-card-title { margin: 0 0 6px !important; font-size: 1.05rem !important; line-height: 1.35; border: 0 !important; padding: 0 !important; }
+.board-card-title a { color: var(--text); font-weight: 650; text-decoration: none; }
+.board-card-title a:hover { color: var(--accent); text-decoration: underline; }
+.board-excerpt { margin: 0 0 10px !important; font-size: 13.5px; color: var(--text-soft); line-height: 1.55; }
+.board-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 12.5px; color: var(--muted); }
+.board-avatar { width: 18px; height: 18px; border-radius: 50%; display: inline-block; }
+.board-meta a { color: var(--text-soft); }
+.board-meta a:hover { color: var(--accent); }
+.board-card-link { margin-left: auto; font-weight: 600; color: var(--accent) !important; white-space: nowrap; text-decoration: none; }
+.board-card-link:hover { text-decoration: underline; }
+.board-empty, .board-skeleton { border: 1px dashed var(--border-strong); border-radius: 12px; padding: 26px 22px; text-align: center; background: var(--bg-soft); color: var(--text-soft); }
+.board-empty h3 { margin: 0 0 6px; color: var(--text); }
+.board-empty p { margin: 0 0 14px; font-size: 14px; }
+.board-empty-actions { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+.board-note { margin-top: 12px; font-size: 12.5px; color: var(--muted); }
+@media (max-width: 560px) {
+  .board-card-link { margin-left: 0; width: 100%; padding-top: 2px; }
+}
+
 @media (max-width: 1180px) {
   .toc { display: none; }
   .main { padding: 34px 28px 56px; }

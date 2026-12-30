@@ -4,6 +4,7 @@
 
 ## Ways to contribute
 
+- **Request a game or suggest a feature** on the [community board](/board/) (powered by GitHub Issues). Vote on existing requests with 👍, or pick up an `accepted` issue and open a PR.
 - **Add features** to a script in `games/` (new automation, notifications, quality-of-life options).
 - **Add a new game:** create `games/<game>.lua`, register it in `hub.lua` (`GAMES[placeId] = { Name = "...", Path = "/games/<game>.lua" }`) and add a docs page.
 - **Improve the docs site** in `docs/` or the markdown sources in `dev/site/content/` and `dev/docs/`.

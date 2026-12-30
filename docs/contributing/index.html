@@ -21,7 +21,7 @@
 <meta name="twitter:image" content="https://mixutin.github.io/lunarium-roblox-luas/assets/social-preview.png">
 <link rel="icon" type="image/png" href="../assets/logo.png">
 <link rel="apple-touch-icon" href="../assets/logo-512.png">
-<link rel="stylesheet" href="../assets/style.css?v=4d794c0771">
+<link rel="stylesheet" href="../assets/style.css?v=aeb2bfdc00">
 <script>(function(){try{var t=localStorage.getItem('lunarium-theme');if(t)document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Contributing","description":"Contribute to Lunarium: pull requests welcome for scripts, docs, tools and skills. 0BSD license.","url":"https://mixutin.github.io/lunarium-roblox-luas/contributing/","isPartOf":{"@type":"WebSite","name":"Lunarium Docs","url":"https://mixutin.github.io/lunarium-roblox-luas/"},"license":"https://opensource.org/license/0bsd"}</script>
 </head>
@@ -55,6 +55,7 @@
 <a class="nav-link" href="../dev/tools/" data-nav>Tools &amp; probes</a>
 <a class="nav-link" href="../dev/skills/" data-nav>OpenCode skills</a>
 <a class="nav-link" href="../blog/" data-nav>Blog</a></div>
+<div class="nav-section"><div class="nav-title">Community</div><a class="nav-link" href="../board/" data-nav>Requests &amp; suggestions</a></div>
 <div class="nav-section"><div class="nav-title">Project</div><a class="nav-link" href="../changelog/" data-nav>Changelog</a>
 <a class="nav-link active" href="../contributing/" data-nav>Contributing</a>
 <a class="nav-link" href="../disclaimer/" data-nav>Disclaimer &amp; License</a></div>
@@ -69,7 +70,7 @@
 <h1 id="contributing">Contributing<a class="anchor" href="#contributing" aria-hidden="true">#</a></h1>
 <p><strong>Pull requests are welcome!</strong> Lunarium is free software (0BSD) and contributions of any size are appreciated — new features, new games, docs, tools, OpenCode skills or bug fixes.</p>
 <h2 id="ways-to-contribute">Ways to contribute<a class="anchor" href="#ways-to-contribute" aria-hidden="true">#</a></h2>
-<ul><li><strong>Add features</strong> to a script in <code>games/</code> (new automation, notifications, quality-of-life options).</li><li><strong>Add a new game:</strong> create <code>games/&lt;game&gt;.lua</code>, register it in <code>hub.lua</code> (<code>GAMES[placeId] = { Name = &quot;...&quot;, Path = &quot;/games/&lt;game&gt;.lua&quot; }</code>) and add a docs page.</li><li><strong>Improve the docs site</strong> in <code>docs/</code> or the markdown sources in <code>dev/site/content/</code> and <code>dev/docs/</code>.</li><li><strong>Add dev tooling</strong> in <code>dev/tools/</code> (publish helpers, dumpers, decompilers, probes, skills).</li><li><strong>Report bugs</strong> with steps to reproduce, game/place, executor and logs if possible.</li></ul>
+<ul><li><strong>Request a game or suggest a feature</strong> on the <a href="../board/">community board</a> (powered by GitHub Issues). Vote on existing requests with 👍, or pick up an <code>accepted</code> issue and open a PR.</li><li><strong>Add features</strong> to a script in <code>games/</code> (new automation, notifications, quality-of-life options).</li><li><strong>Add a new game:</strong> create <code>games/&lt;game&gt;.lua</code>, register it in <code>hub.lua</code> (<code>GAMES[placeId] = { Name = &quot;...&quot;, Path = &quot;/games/&lt;game&gt;.lua&quot; }</code>) and add a docs page.</li><li><strong>Improve the docs site</strong> in <code>docs/</code> or the markdown sources in <code>dev/site/content/</code> and <code>dev/docs/</code>.</li><li><strong>Add dev tooling</strong> in <code>dev/tools/</code> (publish helpers, dumpers, decompilers, probes, skills).</li><li><strong>Report bugs</strong> with steps to reproduce, game/place, executor and logs if possible.</li></ul>
 <h2 id="guidelines">Guidelines<a class="anchor" href="#guidelines" aria-hidden="true">#</a></h2>
 <ol><li><strong>Published scripts are comment-free.</strong> The repo contains the clean files; the publish tool strips comments automatically from the development source.</li><li><strong>Follow the existing script structure:</strong> WindUI menu, wider window, top scrollable tabs, tab/section layout, status paragraphs updated from dedicated loops, per-game config name, public API under <code>getgenv().LunariumSpace</code>.</li><li><strong>Active automation toggles never auto-start from a saved config</strong> and never save as active. (The single intentional exception is Fisch's <code>nukeAutoBalance</code>, a default-on passive guard requested by users.)</li><li><strong>No loading animations and no &quot;AI&quot; mentions</strong> in the scripts or website.</li><li><strong>Update <code>CHANGELOG.md</code></strong> when you add a feature, a game or significant docs/tools.</li><li><strong>Test live</strong> in the real game with <a href="https://projectfrost.live/" target="_blank" rel="noopener">Project Frost</a> (free) or <a href="https://volt.rs/" target="_blank" rel="noopener">Volt</a> (paid) before opening the PR.</li><li><strong>Raw URLs matter:</strong> published scripts load from <code>raw.githubusercontent.com/mixutin/lunarium-roblox-luas/main/...</code>; the site in <code>docs/</code> is served by GitHub Pages. Do not break those paths.</li><li><strong>Decompilation docs:</strong> publish mechanics, payload formats and explanations — never paste or redistribute third-party game source code.</li></ol>
 <h2 id="pull-request">Pull request<a class="anchor" href="#pull-request" aria-hidden="true">#</a></h2>
@@ -88,6 +89,7 @@
     <aside class="toc"><div class="toc-title">On this page</div><a href="#ways-to-contribute">Ways to contribute</a><a href="#guidelines">Guidelines</a><a href="#pull-request">Pull request</a></aside>
   </main>
 </div>
-<script src="../assets/app.js?v=4d794c0771"></script>
+<script src="../assets/app.js?v=aeb2bfdc00"></script>
+
 </body>
 </html>

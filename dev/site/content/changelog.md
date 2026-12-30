@@ -4,6 +4,14 @@ All notable changes to Lunarium. The canonical file is [`CHANGELOG.md`](https://
 
 ## 2026-12-30
 
+### Community board — game requests & feature suggestions
+- New [Requests & suggestions board](/board/) powered by GitHub Issues: submits via ready-made GitHub forms (`game-request`, `feature-suggestion`), live open-request list, filters, 👍 vote counts, comments, status labels (`accepted`, `in-progress`, `completed`, `declined`), refresh and caching.
+- Issue templates added in `.github/ISSUE_TEMPLATE/`.
+
+### Site assets & fixes
+- Added the Lunarium logo, banner and 1280×640 social preview to `docs/assets/`, the README header and the docs home page/top bar/favicon/og:image.
+- Versioned CSS/JS URLs (`?v=<hash>`) and hard image dimensions fix stale-cache layout breakage.
+
 ### Knife For Animals 1.0.0 — new game
 - Added `games/knifeforanimals.lua` (PlaceId `103535523451445`) to the hub, registry and docs.
 - **Auto Farm:** direct throw loop against the highest base `$/s` reachable animal, skips all animations and cutscenes (character stands still, no Continue prompts), adaptive cooldown, notifications with rarity, mutation, size and `$/s`, Epic+/new Roblox toasts, game auto-sell for Common/Uncommon, and worst-pet selling when the backpack gets full.

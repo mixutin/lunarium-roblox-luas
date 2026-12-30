@@ -1,0 +1,56 @@
+name: Game request
+description: Request a new Roblox game to be added to the Lunarium hub
+title: "[Game request] "
+labels: ["game-request"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for suggesting a game! Please check the [requests board](https://mixutin.github.io/lunarium-roblox-luas/board/) first so we don't get duplicate requests. You can also vote on existing requests there with a 👍 reaction.
+  - type: input
+    id: game-name
+    attributes:
+      label: Game name
+      placeholder: "e.g. Blade Ball"
+    validations:
+      required: true
+  - type: input
+    id: place
+    attributes:
+      label: Roblox link or PlaceId
+      description: A link to the game or its PlaceId so we can find it and research it.
+      placeholder: "https://www.roblox.com/games/... or 1234567890"
+    validations:
+      required: true
+  - type: textarea
+    id: features
+    attributes:
+      label: What should the script do?
+      description: Which features would you like? For example auto farm, auto equip best, auto train, auto buy/upgrades, ESP, notifications, a full AFK progression loop, etc.
+      placeholder: "Auto farm..., auto buy..., notifications..."
+    validations:
+      required: true
+  - type: dropdown
+    id: access
+    attributes:
+      label: Can you join the game for free?
+      options:
+        - Free to join
+        - Paid access
+        - Not sure
+    validations:
+      required: true
+  - type: textarea
+    id: extra
+    attributes:
+      label: Anything else?
+      description: Game mechanics we should know about, existing scripts you like, screenshots, or which executors you use (Project Frost / Volt / other).
+  - type: checkboxes
+    id: guidelines
+    attributes:
+      label: Checklist
+      options:
+        - label: I searched the board and this game has not been requested yet.
+          required: true
+        - label: I understand this is for educational purposes and learning only, and Lunarium is not responsible for bans.
+          required: true

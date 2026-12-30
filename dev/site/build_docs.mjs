@@ -45,6 +45,12 @@ const SECTIONS = [
     ],
   },
   {
+    name: "Community",
+    pages: [
+      { slug: "board", file: "board.md", title: "Requests & suggestions board", nav: "Requests & suggestions", desc: "Send game requests and feature suggestions to the Lunarium board, powered by GitHub Issues. Vote with 👍, comment and follow status labels." },
+    ],
+  },
+  {
     name: "Project",
     pages: [
       { slug: "changelog", file: "changelog.md", title: "Changelog", nav: "Changelog", desc: "Lunarium changelog: Knife For Animals 1.0.0, Fisch 1.6.0, 0BSD license, docs & tools." },
@@ -57,11 +63,31 @@ const SECTIONS = [
 const PAGES = SECTIONS.flatMap((section) => section.pages.map((page) => ({ ...page, section: section.name })));
 
 // Cache-busting version for CSS/JS so stale browser or Pages caches never break the layout.
-const ASSET_VERSION = createHash("sha1")
-  .update(readFileSync(join(DOCS, "assets", "style.css")))
-  .update(readFileSync(join(DOCS, "assets", "app.js")))
-  .digest("hex")
-  .slice(0, 10);
+const assetFiles = ["style.css", "app.js", "board.js"].map((f) => join(DOCS, "assets", f)).filter((p) => existsSync(p));
+const hasher = createHash("sha1");
+for (const file of assetFiles) hasher.update(readFileSync(file));
+const ASSET_VERSION = hasher.digest("hex").slice(0, 10);
+
+const REPO = "mixutin/lunarium-roblox-luas";
+const BOARD_HTML = `
+<div id="boardApp" class="board">
+  <div class="board-cta">
+    <a class="board-btn primary" href="https://github.com/${REPO}/issues/new?template=game-request.yml" target="_blank" rel="noopener">+ Request a game</a>
+    <a class="board-btn" href="https://github.com/${REPO}/issues/new?template=feature-suggestion.yml" target="_blank" rel="noopener">+ Suggest a feature</a>
+    <a class="board-btn ghost" href="https://github.com/${REPO}/issues" target="_blank" rel="noopener">Open on GitHub ↗</a>
+  </div>
+  <div class="board-toolbar">
+    <div class="board-tabs" role="tablist" aria-label="Filter requests">
+      <button class="board-tab active" type="button" data-filter="all" role="tab">All <span class="board-count" data-count="all">0</span></button>
+      <button class="board-tab" type="button" data-filter="game" role="tab">Game requests <span class="board-count" data-count="game">0</span></button>
+      <button class="board-tab" type="button" data-filter="feature" role="tab">Feature suggestions <span class="board-count" data-count="feature">0</span></button>
+    </div>
+    <button class="board-refresh" id="boardRefresh" type="button">Refresh</button>
+  </div>
+  <div class="board-status" id="boardStatus">Loading requests from GitHub…</div>
+  <div class="board-list" id="boardList"></div>
+  <div class="board-note">Voting happens on GitHub: open any request and add a 👍 reaction. The most upvoted open requests are shown first. Submitted through GitHub issue forms (<code>game-request</code> and <code>feature-suggestion</code> labels).</div>
+</div>`;
 
 function esc(s) {
   return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
@@ -117,6 +143,11 @@ function markdownToHtml(md, prefix) {
   while (i < lines.length) {
     const line = lines[i];
     if (!line.trim()) { i++; continue; }
+    if (line.trim() === "[[BOARD]]") {
+      out.push("[[BOARD]]");
+      i++;
+      continue;
+    }
     // fenced code
     const fence = line.match(/^```(\w*)\s*$/);
     if (fence) {
@@ -297,6 +328,7 @@ ${contentHtml}
   </main>
 </div>
 <script src="${prefix}assets/app.js?v=${ASSET_VERSION}"></script>
+${page.slug === "board" ? `<script src="${prefix}assets/board.js?v=${ASSET_VERSION}"></script>` : ""}
 </body>
 </html>
 `;
@@ -309,7 +341,10 @@ for (const page of PAGES) {
   const md = readFileSync(mdPath, "utf8");
   const depth = page.slug === "" ? 0 : page.slug.split("/").length;
   const prefix = depth === 0 ? "" : "../".repeat(depth);
-  const { html, headings } = markdownToHtml(md, prefix);
+  const rendered = markdownToHtml(md, prefix);
+  let html = rendered.html;
+  if (page.slug === "board") html = html.replace("[[BOARD]]", BOARD_HTML);
+  const headings = rendered.headings;
   const outDir = join(DOCS, page.slug);
   mkdirSync(outDir, { recursive: true });
   writeFileSync(join(outDir, "index.html"), layout(page, html, headings), "utf8");

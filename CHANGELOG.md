@@ -4,6 +4,15 @@ All notable changes to the Lunarium Roblox script hub are listed here.
 
 ## 2026-12-30
 
+### Community board — game requests & feature suggestions
+- Added a **Requests & suggestions board** at `/board/`, powered by GitHub Issues: live open requests from the repository, filters for game requests / feature suggestions, 👍 vote counts, comments, status labels and refresh/caching.
+- Added GitHub issue forms: `.github/ISSUE_TEMPLATE/game-request.yml` (`game-request` label) and `feature-suggestion.yml` (`feature-suggestion` label), plus board status labels `accepted`, `in-progress`, `completed`, `declined`.
+- The board is static and serverless: it reads public issues from the GitHub API in the browser, caches for 5 minutes and falls back to GitHub links if the API is rate-limited.
+
+### Docs site assets
+- Added the Lunarium logo, banner and 1280×640 social preview image to `docs/assets/`, the README header and the docs site header/home page.
+- Versioned CSS/JS URLs (`?v=<content hash>`) and hard image dimensions to prevent stale-cache layout breakage.
+
 ### Knife For Animals 1.0.0 — new game
 - Added `games/knifeforanimals.lua` (PlaceId `103535523451445`) to the hub, registry and docs.
 - **Auto Farm:** direct throw loop against the highest base `$/s` reachable animal, skips all animations and cutscenes (you stand still, no Continue prompts), adaptive throw cooldown, WindUI notifications with rarity, mutation, size and `$/s` for every catch, native Roblox toast for Epic+/new catches.
