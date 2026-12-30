@@ -88,7 +88,9 @@ LICENSE                          MIT
 
 ## Disclaimer
 
-This project is for educational and research purposes only. Use it in accordance with the rules of the games you play and at your own risk.
+**Use at your own risk. We are not responsible for bans or any account penalties.**
+
+This project is for educational and research purposes only. Using scripts in Roblox may violate Roblox's Terms of Service and the rules of the games you play. You are solely responsible for how you use these scripts and for any consequences, including account bans or other penalties.
 
 ## License
 
