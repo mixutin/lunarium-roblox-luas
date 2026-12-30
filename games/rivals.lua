@@ -17,7 +17,7 @@ local genv = (type(getgenv) == "function" and getgenv()) or _G
 local SCRIPT_NAME = "lunarium.space"
 local SCRIPT_KEY = "LunariumRivals"
 local OLD_SCRIPT_KEYS = { "LunariumRivals" }
-local WINDUI_URL = "https://mixutin.github.io/lunarium-roblox-luas/windui/main.lua"
+local WINDUI_URL = "https://raw.githubusercontent.com/mixutin/lunarium-roblox-luas/main/windui/main.lua"
 local CONFIG_NAME = "rivals"
 local VERSION = "1.1.0"
 
@@ -247,7 +247,7 @@ bootMark("windui-compiled")
 
 
 
-local ICONS_URL = "https://mixutin.github.io/lunarium-roblox-luas/windui/icons.lua"
+local ICONS_URL = "https://raw.githubusercontent.com/mixutin/lunarium-roblox-luas/main/windui/icons.lua"
 local ICONS_CACHE_FILE = "lunarium_icons_cache.luau"
 local iconsSource = nil
 do

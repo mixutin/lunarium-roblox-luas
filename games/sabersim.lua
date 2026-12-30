@@ -11,7 +11,7 @@ local genv = (type(getgenv) == "function" and getgenv()) or _G
 
 local SCRIPT_NAME = "lunarium.sabersim"
 local SCRIPT_KEY = "LunariumSaberSim"
-local WINDUI_URL = "https://mixutin.github.io/lunarium-roblox-luas/windui/main.lua"
+local WINDUI_URL = "https://raw.githubusercontent.com/mixutin/lunarium-roblox-luas/main/windui/main.lua"
 local CONFIG_NAME = "default"
 local VERSION = "1.0.0"
 

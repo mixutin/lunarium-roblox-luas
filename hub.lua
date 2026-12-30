@@ -5,9 +5,9 @@ local genv = (type(getgenv) == "function" and getgenv()) or _G
 
 
 local HUB_NAME = "lunarium"
-local HUB_VERSION = "1.4.0"
+local HUB_VERSION = "1.5.0"
 local HUB_KEY = "LunariumHub"
-local BASE_URL = "https://mixutin.github.io/lunarium-roblox-luas"
+local BASE_URL = "https://raw.githubusercontent.com/mixutin/lunarium-roblox-luas/main"
 local HOST = string.match(BASE_URL, "^https?://(.+)$") or BASE_URL
 
 

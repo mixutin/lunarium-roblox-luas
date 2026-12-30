@@ -16,7 +16,7 @@ local genv = (type(getgenv) == "function" and getgenv()) or _G
 local SCRIPT_NAME = "lunarium.space"
 local SCRIPT_KEY = "LunariumSpace"
 local OLD_SCRIPT_KEY = "GrandpaCrabESP"
-local WINDUI_URL = "https://mixutin.github.io/lunarium-roblox-luas/windui/main.lua"
+local WINDUI_URL = "https://raw.githubusercontent.com/mixutin/lunarium-roblox-luas/main/windui/main.lua"
 local CONFIG_NAME = "default"
 
 local TARGET_NAME = "Grandpa Horseshoe Crab"

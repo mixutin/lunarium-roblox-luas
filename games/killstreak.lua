@@ -17,7 +17,7 @@ local genv = (type(getgenv) == "function" and getgenv()) or _G
 local SCRIPT_NAME = "lunarium.space"
 local SCRIPT_KEY = "LunariumKillstreak"
 local OLD_SCRIPT_KEYS = { "LunariumKillstreak" }
-local WINDUI_URL = "https://mixutin.github.io/lunarium-roblox-luas/windui/main.lua"
+local WINDUI_URL = "https://raw.githubusercontent.com/mixutin/lunarium-roblox-luas/main/windui/main.lua"
 local CONFIG_NAME = "killstreak"
 local VERSION = "1.0.0"
 

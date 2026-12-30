@@ -4,14 +4,14 @@
 
 [![GitHub Pages](https://img.shields.io/badge/hosted-GitHub%20Pages-3ddc84)](https://mixutin.github.io/lunarium-roblox-luas/)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
-[![Language: Lua](https://img.shields.io/badge/language-Lua%20%2F%20Luau-2c2d72)](games/)
+[![Language: Lua](https://img.shields.io/badge/language-Lua%20%2F%20Luau-2c2d72)](https://raw.githubusercontent.com/mixutin/lunarium-roblox-luas/main/games/)
 
 **Website / script hub:** https://mixutin.github.io/lunarium-roblox-luas/
 
 ## Loadstring
 
 ```lua
-loadstring(game:HttpGet("https://mixutin.github.io/lunarium-roblox-luas/hub.lua"))()
+loadstring(game:HttpGet("https://raw.githubusercontent.com/mixutin/lunarium-roblox-luas/main/hub.lua"))()
 ```
 
 Run it in any supported game. The hub reads your game's `PlaceId` and downloads the matching script straight from this repository.
@@ -20,12 +20,12 @@ Run it in any supported game. The hub reads your game's `PlaceId` and downloads 
 
 | Game | Place IDs | Script | Highlights |
 | --- | --- | --- | --- |
-| **Gakuran** | `128736949265057` | [`games/gakuran.lua`](games/gakuran.lua) | ESP, Auto Parry, Rage Parry, hitbox guard, Auto Evade, anti-stun, Auto Attack (kill aura), Target Rage orbit kill, lock-on, retreat & return, auto revive, fly, teleport to player |
-| **Rivals** | `17625359962`, `117398147513099` | [`games/rivals.lua`](games/rivals.lua) | ESP, silent aim, auto shoot, wallbang, Anti-Katana, gun mods (rapid fire, infinite ammo, no recoil, no spread, fast reload, instant equip, fast projectiles), auto respawn, presets |
-| **Fisch** | `16732694052` | [`games/fisch.lua`](games/fisch.lua) | Auto Fish (Legit / Blatant), Money Farm (Living Garden, Castaway Cliffs, The Depths) with auto sell, auto shake, Grandpa Horseshoe Crab ESP + harpoon automation, Heaven's Rod, teleports, Forsaken Shores levers, presets, HUD |
-| **Fisch (standalone)** | `16732694052` | [`games/grandpa_horseshoe_esp.lua`](games/grandpa_horseshoe_esp.lua) | Standalone Grandpa Horseshoe Crab ESP + harpoon helper |
-| **Killstreak** | `138485390344924` | [`games/killstreak.lua`](games/killstreak.lua) | ESP, aim assist, silent aim, rage tools, presets |
-| **Saber Simulator** | `3823781113` | [`games/sabersim.lua`](games/sabersim.lua) | Auto swing, auto sell, instant sell |
+| **Gakuran** | `128736949265057` | [`games/gakuran.lua`](https://raw.githubusercontent.com/mixutin/lunarium-roblox-luas/main/games/gakuran.lua) | ESP, Auto Parry, Rage Parry, hitbox guard, Auto Evade, anti-stun, Auto Attack (kill aura), Target Rage orbit kill, lock-on, retreat & return, auto revive, fly, teleport to player |
+| **Rivals** | `17625359962`, `117398147513099` | [`games/rivals.lua`](https://raw.githubusercontent.com/mixutin/lunarium-roblox-luas/main/games/rivals.lua) | ESP, silent aim, auto shoot, wallbang, Anti-Katana, gun mods (rapid fire, infinite ammo, no recoil, no spread, fast reload, instant equip, fast projectiles), auto respawn, presets |
+| **Fisch** | `16732694052` | [`games/fisch.lua`](https://raw.githubusercontent.com/mixutin/lunarium-roblox-luas/main/games/fisch.lua) | Auto Fish (Legit / Blatant), Money Farm (Living Garden, Castaway Cliffs, The Depths) with auto sell, auto shake, Grandpa Horseshoe Crab ESP + harpoon automation, Heaven's Rod, teleports, Forsaken Shores levers, presets, HUD |
+| **Fisch (standalone)** | `16732694052` | [`games/grandpa_horseshoe_esp.lua`](https://raw.githubusercontent.com/mixutin/lunarium-roblox-luas/main/games/grandpa_horseshoe_esp.lua) | Standalone Grandpa Horseshoe Crab ESP + harpoon helper |
+| **Killstreak** | `138485390344924` | [`games/killstreak.lua`](https://raw.githubusercontent.com/mixutin/lunarium-roblox-luas/main/games/killstreak.lua) | ESP, aim assist, silent aim, rage tools, presets |
+| **Saber Simulator** | `3823781113` | [`games/sabersim.lua`](https://raw.githubusercontent.com/mixutin/lunarium-roblox-luas/main/games/sabersim.lua) | Auto swing, auto sell, instant sell |
 
 ## Script pages
 
@@ -42,7 +42,7 @@ Run it in any supported game. The hub reads your game's `PlaceId` and downloads 
 - **Combat tools**: auto parry with perfect-block timing, hitbox guard, auto evade, anti-stun, kill aura / auto attack, target orbit rage, auto M2
 - **Presets** for every game: Legit (safe), Semi-legit, Rage and a panic switch
 - **Saved config** per game: settings persist between sessions; active automation always starts off
-- **WindUI mirror**: the UI library and icon pack are mirrored at [`windui/main.lua`](windui/main.lua) and [`windui/icons.lua`](windui/icons.lua) (WindUI by [Footagesus](https://github.com/Footagesus/WindUI)) and cached on disk after the first run
+- **WindUI mirror**: the UI library and icon pack are mirrored at [`windui/main.lua`](https://raw.githubusercontent.com/mixutin/lunarium-roblox-luas/main/windui/main.lua) and [`windui/icons.lua`](https://raw.githubusercontent.com/mixutin/lunarium-roblox-luas/main/windui/icons.lua) (WindUI by [Footagesus](https://github.com/Footagesus/WindUI)) and cached on disk after the first run
 
 ## FAQ
 
