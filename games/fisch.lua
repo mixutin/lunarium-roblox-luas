@@ -1981,6 +1981,9 @@ settingsSession:Button({
 
 
 suppress -= 1
+pcall(function()
+	Window:SelectTab(1)
+end)
 
 
 
@@ -10132,6 +10135,12 @@ do
 	end
 	api.RefreshForgottenFang = function()
 		refreshFangProgress()
+	end
+	api.OpenForgottenFangBench = function()
+		return openFangCraftBench()
+	end
+	api.TeleportToForgottenFangSpot = function()
+		return fangTeleportToSpot()
 	end
 	api.LeverTargets = function()
 		return leverEspState.list
