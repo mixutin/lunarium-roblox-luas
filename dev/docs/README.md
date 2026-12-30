@@ -6,6 +6,8 @@ These are markdown copies of the development documentation rendered on the docs 
 - `decompiling.md` — Decompilation guide
 - `tools.md` — Tools & probes
 - `skills.md` — OpenCode skills
+- `board.md` — Requests & suggestions board (GitHub Issues)
+- `contributing.md` — Contributing guidelines
 - `blog.md` — How we made the scripts (and everything else)
 - `decompiled/knifeforanimals.md` — Knife For Animals technical notes
 - `decompiled/fisch.md` — Fisch technical notes

@@ -16,7 +16,7 @@ Want a **new game** added to Lunarium, or a **feature suggestion** for an existi
    - `in-progress` — currently being worked on
    - `completed` — shipped (closed)
    - `declined` — not planned right now
-5. Closed requests stay on GitHub; the board shows open requests by default.
+- Closed requests stay on GitHub; the board shows open requests by default.
 
 ## Guidelines
 
