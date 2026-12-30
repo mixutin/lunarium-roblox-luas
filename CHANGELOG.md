@@ -4,6 +4,13 @@ All notable changes to the Lunarium Roblox script hub are listed here.
 
 ## 2026-12-30
 
+### Fisch 1.5.1 — Money Farm polish
+- Auto-sell now sells only fish caught during the Money Farm session (including rare/expensive Living Garden fish such as Petal Ray, Orchid Anglerfish, Garden Crab and Flower Guardian) and never touches fish already in your inventory.
+- Final flush on stop: the last catch is sold before the farm stops.
+- C$/hour is now a rolling 60 second window (shows "sampling..." for the first 12 seconds instead of inflated numbers).
+- Safer totem use (equip retry + proper not-consumed reporting).
+- Window author line now says "Fisch"; loading animation removed (instant menu).
+
 ### Hub 1.5.0 — scripts from raw GitHub
 - Hub, game scripts and the WindUI mirror are now loaded from `raw.githubusercontent.com/mixutin/lunarium-roblox-luas/main/...` so updates are available the moment they are pushed (no Pages build delay).
 - New loadstring: `loadstring(game:HttpGet("https://raw.githubusercontent.com/mixutin/lunarium-roblox-luas/main/hub.lua"))()`
