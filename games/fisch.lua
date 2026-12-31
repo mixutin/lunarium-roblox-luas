@@ -121,6 +121,10 @@ local DEFAULTS = {
 
 	
 	nukeAutoBalance = true,
+
+	
+	newYearsAutoTubes = false,
+	newYearsAutoHandIn = true,
 }
 
 local cfg = {}
@@ -172,6 +176,8 @@ local apolloStatusPara
 local startFangAuto, stopFangAuto, refreshFangProgress, openFangCraftBench, fangTeleportToSpot
 local fangStatusPara, fangMatsPara
 local nukeStatusPara
+local startNewYearsTubes, stopNewYearsTubes, refreshNewYearsStatus
+local newYearsStatusPara, newYearsInfoPara
 local hudSetMessage, createHUD, hudDestroy
 local loader
 
@@ -267,6 +273,18 @@ local nuke = {
 	failed = false,
 	lastRot = 0,
 	lastSeconds = nil,
+}
+local newYears = {
+	running = false,
+	status = "Idle - Auto Tube Hunt is off.",
+	detail = "",
+	tone = "normal",
+	phase = "IDLE",
+	found = 0,
+	total = 6,
+	handedIn = false,
+	runToken = 0,
+	startedAt = 0,
 }
 local leverState = {
 	running = false,
@@ -1928,6 +1946,51 @@ nukeHelp:Paragraph({
 })
 
 
+local newYearsTab = addTab({ Title = "New Years", Icon = "trophy" })
+local newYearsSection = newYearsTab:Section({
+	Title = "Boomer's Launch Tubes (Tube Hunt)",
+	Desc = "New Years 2027 quest automation. Finds the 6 Launch Tubes scattered around Moosewood and hands Tube Hunt in to Boomer.",
+	Icon = "trophy",
+	Box = true,
+	BoxBorder = true,
+	Opened = true,
+})
+addToggle(newYearsSection, "newYearsAutoTubes", "Auto Tube Hunt (find all 6 + hand in)", "Teleports to each uncollected Launch Tube, picks it up, then talks to Boomer when all 6 are found. Tube Hunt must be active first.", function(value)
+	if value then
+		if startNewYearsTubes then
+			startNewYearsTubes()
+		end
+	else
+		if stopNewYearsTubes then
+			stopNewYearsTubes("Stopped")
+		end
+	end
+end, true)
+addToggle(newYearsSection, "newYearsAutoHandIn", "Hand in to Boomer after 6/6", "After collecting all 6 Launch Tubes, teleport to Boomer in Moosewood and talk to him to finish Tube Hunt.")
+newYearsStatusPara = newYearsSection:Paragraph({ Title = "Status", Desc = "Idle - Auto Tube Hunt is off." })
+newYearsInfoPara = newYearsSection:Paragraph({ Title = "Tube Hunt progress", Desc = "Checking quest..." })
+local newYearsActions = newYearsTab:Section({ Title = "Actions" })
+newYearsActions:Button({
+	Title = "Refresh Tube Hunt status",
+	Desc = "Re-read the quest state, collected tubes and Launch Tube positions",
+	Icon = "refresh-cw",
+	Callback = function()
+		if refreshNewYearsStatus then
+			refreshNewYearsStatus(true)
+		end
+	end,
+})
+local newYearsHelp = newYearsTab:Section({ Title = "Launch Tube locations", Icon = "map-pin", Opened = false })
+newYearsHelp:Paragraph({
+	Title = "Moosewood - 6 Launch Tubes",
+	Desc = "1: (436, 148, 204) - chest and banner near the doorway\n2: (504, 148, 290) - snow pile near the Angler's hut\n3: (606, 161, 257) - crew screen and timer\n4: (402, 132, 332) - near Callie\n5: (582, 161, 206) - poster, banner and chest on the east side\n6: (462, 149, 254) - by the Fish Market",
+})
+newYearsHelp:Paragraph({
+	Title = "How it works",
+	Desc = "The game tags each Launch Tube with its quest objective (1-1 to 1-6). Auto Tube Hunt reads the Tube Hunt quest through QuestShared, skips tubes you already collected, teleports next to each remaining tube, fires its Pick up prompt, waits for the objective to tick, then returns to Boomer.",
+})
+
+
 local settingsTab = addTab({ Title = "Settings", Icon = "settings" })
 local settingsMenu = settingsTab:Section({ Title = "Menu" })
 addKeybind(settingsMenu, "menuKey", "Menu toggle key", "Default: RightShift. Click, then press the new key. Applies immediately.")
@@ -2937,6 +3000,10 @@ do
 				stopApolloAuto("Stopped from the on-screen STOP button")
 				stopped = true
 			end
+			if newYears.running and stopNewYearsTubes then
+				stopNewYearsTubes("Stopped from the on-screen STOP button")
+				stopped = true
+			end
 			if moneyFarm.running and stopMoneyFarm then
 				stopMoneyFarm("Stopped from the on-screen STOP button")
 				stopped = true
@@ -3000,6 +3067,8 @@ do
 			mainText, detailText, tone = moneyFarm.status, moneyFarm.hudDetail, moneyFarm.tone
 		elseif apollo.running then
 			mainText, detailText, tone = apollo.status, apollo.detail, apollo.tone
+		elseif newYears.running then
+			mainText, detailText, tone = newYears.status, newYears.detail, newYears.tone
 		elseif fish.running then
 			mainText, detailText, tone = fish.status, fish.detail, fish.tone
 			if detailText == nil or detailText == "" then
@@ -3038,6 +3107,10 @@ do
 		elseif apollo.running then
 			hud.badge.Text = "APOLLO"
 			hud.badgeBg.BackgroundColor3 = Color3.fromHex("#b45309")
+			hud.badgeBg.Visible = true
+		elseif newYears.running then
+			hud.badge.Text = "TUBES"
+			hud.badgeBg.BackgroundColor3 = Color3.fromHex("#0e7490")
 			hud.badgeBg.Visible = true
 		elseif fish.running then
 			local blatant = cfg.fishPreset ~= "Legit"
@@ -5301,6 +5374,635 @@ do
 				
 			end
 			task.wait(0.2)
+		end
+	end)
+end
+
+
+
+
+do
+	local TUBE_QUEST = "NewYears27_02_LaunchTubes"
+	local BOOMER_FALLBACK = Vector3.new(370.036, 134.55, 217.91)
+	local TUBE_FALLBACK = {
+		{ id = "1-1", name = "Launch Tube 1", pos = Vector3.new(436.36, 147.6, 204.36) },
+		{ id = "1-2", name = "Launch Tube 2", pos = Vector3.new(504.0, 148.4, 290.0) },
+		{ id = "1-3", name = "Launch Tube 3", pos = Vector3.new(606.0, 161.4, 257.0) },
+		{ id = "1-4", name = "Launch Tube 4", pos = Vector3.new(402.0, 131.8, 332.0) },
+		{ id = "1-5", name = "Launch Tube 5", pos = Vector3.new(582.0, 161.2, 206.0) },
+		{ id = "1-6", name = "Launch Tube 6", pos = Vector3.new(462.0, 148.7, 254.0) },
+	}
+	local TUBE_OFFSETS = {
+		Vector3.new(0, 2.8, 4.2),
+		Vector3.new(3.2, 2.8, 2.6),
+		Vector3.new(-3.2, 2.8, 2.6),
+		Vector3.new(0, 3.2, -4.0),
+		Vector3.new(2.8, 3.2, -2.8),
+	}
+
+	local function nylog(...)
+		local parts = {}
+		for i = 1, select("#", ...) do
+			parts[#parts + 1] = tostring(select(i, ...))
+		end
+		log("[newyears]", table.concat(parts, " "))
+	end
+
+	local function setNyStatus(status, detail, tone)
+		local changed = newYears.status ~= status or newYears.detail ~= (detail or "")
+		newYears.status = status
+		newYears.detail = detail or ""
+		newYears.tone = tone or "normal"
+		if changed then
+			nylog(status, detail and detail ~= "" and ("- " .. detail) or "")
+		end
+	end
+
+	local qsModule = nil
+	local function getQuestShared()
+		if qsModule then
+			return qsModule
+		end
+		local ok, mod = pcall(function()
+			return require(ReplicatedStorage.shared.modules.QuestShared)
+		end)
+		if ok and type(mod) == "table" then
+			qsModule = mod
+			return mod
+		end
+		return nil
+	end
+
+	local function getQuestState()
+		local qs = getQuestShared()
+		if not qs then
+			return nil
+		end
+		local ok, st = pcall(function()
+			return qs:GetState(LocalPlayer, TUBE_QUEST)
+		end)
+		if ok then
+			return tonumber(st)
+		end
+		return nil
+	end
+
+	local function normalizeObjective(v)
+		if v == true then
+			return 1
+		end
+		if v == false or v == nil then
+			return 0
+		end
+		return tonumber(v) or 0
+	end
+
+	local function getObjective(id)
+		local qs = getQuestShared()
+		if not qs then
+			return nil
+		end
+		local ok, v = pcall(function()
+			return qs:GetObjectiveValue(LocalPlayer, TUBE_QUEST, id)
+		end)
+		if not ok then
+			return nil
+		end
+		return normalizeObjective(v)
+	end
+
+	local function getMainObjective()
+		local qs = getQuestShared()
+		if not qs then
+			return nil
+		end
+		local ok, v = pcall(function()
+			return qs:GetObjectiveValue(LocalPlayer, TUBE_QUEST, 1)
+		end)
+		if not ok then
+			return nil
+		end
+		return normalizeObjective(v)
+	end
+
+	local function isRewardCollected()
+		local qs = getQuestShared()
+		if not qs then
+			return false
+		end
+		local ok, v = pcall(function()
+			return qs:IsRewardCollected(LocalPlayer, TUBE_QUEST)
+		end)
+		return ok and v == true
+	end
+
+	local function countFound()
+		local st = getQuestState()
+		if st == 4 or isRewardCollected() then
+			return 6
+		end
+		local subFound = 0
+		for _, fb in ipairs(TUBE_FALLBACK) do
+			local v = getObjective(fb.id)
+			if v and v > 0 then
+				subFound += 1
+			end
+		end
+		local main = getMainObjective() or 0
+		local found = math.max(subFound, main)
+		if found > 6 then
+			found = 6
+		end
+		if found < 0 then
+			found = 0
+		end
+		return found
+	end
+
+	local function nyChar()
+		local char = LocalPlayer.Character
+		if not char then
+			return nil
+		end
+		local hum = char:FindFirstChildOfClass("Humanoid")
+		local hrp = char:FindFirstChild("HumanoidRootPart")
+		if not hum or hum.Health <= 0 or not hrp then
+			return nil
+		end
+		return char, hum, hrp
+	end
+
+	local function alive(token)
+		return running and newYears.running and cfg.newYearsAutoTubes and token == newYears.runToken
+	end
+
+	local function waitWhile(token, seconds)
+		local untilAt = os.clock() + (seconds or 0.1)
+		while os.clock() < untilAt do
+			if not alive(token) then
+				return false
+			end
+			task.wait(0.05)
+		end
+		return alive(token)
+	end
+
+	local function waitForChar(token, timeout)
+		local untilAt = os.clock() + (timeout or 4)
+		while alive(token) and os.clock() < untilAt do
+			if nyChar() then
+				return true
+			end
+			task.wait(0.1)
+		end
+		return alive(token) and nyChar() ~= nil
+	end
+
+	local function getNewYearsFolder()
+		local world = Workspace:FindFirstChild("world")
+		local map = world and world:FindFirstChild("map")
+		local mw = map and map:FindFirstChild("Moosewood")
+		return mw and mw:FindFirstChild("NewYears")
+	end
+
+	local function tubeIndexFromId(id)
+		return tonumber(tostring(id):match("(%d+)$") or "")
+	end
+
+	local function findTubeModel(id)
+		local folder = getNewYearsFolder()
+		local idx = tubeIndexFromId(id)
+		if folder and idx then
+			local model = folder:FindFirstChild("launchTube" .. idx)
+			if model then
+				return model
+			end
+		end
+		local ok, tagged = pcall(function()
+			return CollectionService:GetTagged("NewYears27Step")
+		end)
+		if ok and type(tagged) == "table" then
+			for _, d in ipairs(tagged) do
+				if d:GetAttribute("Quest") == TUBE_QUEST and tostring(d:GetAttribute("Objective")) == tostring(id) then
+					return d
+				end
+			end
+		end
+		return nil
+	end
+
+	local function findTubeParts(id)
+		local model = findTubeModel(id)
+		if not model then
+			return nil, nil
+		end
+		local prompt = model:FindFirstChildWhichIsA("ProximityPrompt", true)
+		local part = prompt and prompt.Parent
+		if not (part and part:IsA("BasePart")) then
+			part = model:FindFirstChild("Cube", true) or model:FindFirstChildWhichIsA("BasePart", true)
+		end
+		return prompt, part
+	end
+
+	local function buildTubeList()
+		local list = {}
+		for _, fb in ipairs(TUBE_FALLBACK) do
+			local _, part = findTubeParts(fb.id)
+			local pos = fb.pos
+			local live = false
+			if part and part.Position then
+				pos = part.Position
+				live = true
+			end
+			list[#list + 1] = { id = fb.id, name = fb.name, pos = pos, live = live }
+		end
+		return list
+	end
+
+	local function firePrompt(prompt)
+		if not prompt then
+			return false, "no prompt"
+		end
+		local okE, enabled = pcall(function()
+			return prompt.Enabled
+		end)
+		if okE and enabled == false then
+			return false, "prompt disabled"
+		end
+		if type(fireproximityprompt) == "function" then
+			local ok, err = pcall(fireproximityprompt, prompt)
+			if ok then
+				return true, nil
+			end
+			return false, tostring(err)
+		end
+		return false, "fireproximityprompt is not available in this executor"
+	end
+
+	local function teleportTo(standPos, lookAt)
+		local char, hum = nyChar()
+		if not char then
+			return false
+		end
+		pcall(function()
+			if hum.Sit then
+				hum.Sit = false
+			end
+		end)
+		local cf = CFrame.new(standPos)
+		if lookAt then
+			cf = CFrame.lookAt(standPos, lookAt)
+		end
+		local ok = pcall(function()
+			char:PivotTo(cf)
+		end)
+		return ok
+	end
+
+	local function collectTube(token, entry)
+		local id = entry.id
+		local target = entry.pos
+		local lastReason = "unknown"
+		for attempt = 1, 5 do
+			if not alive(token) then
+				return false, "stopped"
+			end
+			if not waitForChar(token, 4) then
+				return false, "character unavailable"
+			end
+			local offset = TUBE_OFFSETS[((attempt - 1) % #TUBE_OFFSETS) + 1]
+			local stand = Vector3.new(target.X + offset.X, target.Y + offset.Y, target.Z + offset.Z)
+			teleportTo(stand, Vector3.new(target.X, target.Y + 0.4, target.Z))
+			waitWhile(token, 0.55)
+			if not alive(token) then
+				return false, "stopped"
+			end
+			local prompt, part
+			local waitUntil = os.clock() + 2.8
+			while alive(token) and os.clock() < waitUntil do
+				prompt, part = findTubeParts(id)
+				if prompt and part and part.Position then
+					break
+				end
+				task.wait(0.1)
+			end
+			if not alive(token) then
+				return false, "stopped"
+			end
+			local livePos = part and part.Position or target
+			target = livePos
+			local _, _, hrp = nyChar()
+			if hrp then
+				local dist = (hrp.Position - livePos).Magnitude
+				if dist > 6.8 or not prompt then
+					local stand2 = Vector3.new(livePos.X + offset.X, livePos.Y + offset.Y, livePos.Z + offset.Z)
+					teleportTo(stand2, Vector3.new(livePos.X, livePos.Y + 0.4, livePos.Z))
+					waitWhile(token, 0.6)
+					if not alive(token) then
+						return false, "stopped"
+					end
+					prompt, part = findTubeParts(id)
+				end
+			end
+			if prompt then
+				local before = getObjective(id) or 0
+				local fired, ferr = firePrompt(prompt)
+				if fired then
+					local doneUntil = os.clock() + 2.2
+					while alive(token) and os.clock() < doneUntil do
+						local v = getObjective(id)
+						if v and v > 0 then
+							return true, "picked"
+						end
+						task.wait(0.08)
+					end
+					lastReason = "prompt fired but objective stayed " .. tostring(before)
+				else
+					lastReason = "prompt not fired: " .. tostring(ferr)
+				end
+			else
+				lastReason = "prompt not found (not streamed in yet)"
+			end
+			waitWhile(token, 0.25)
+		end
+		return false, lastReason
+	end
+
+	local function handInTubeHunt(token)
+		local st = getQuestState()
+		if st == 4 or isRewardCollected() then
+			return true, "already done"
+		end
+		local boomerPos = BOOMER_FALLBACK
+		local prompt = nil
+		local offsets = {
+			Vector3.new(1.5, 1.0, 5.2),
+			Vector3.new(-1.5, 1.0, 5.0),
+			Vector3.new(0.5, 1.2, 5.4),
+		}
+		local lastReason = "Boomer not found"
+		for attempt = 1, 4 do
+			if not alive(token) then
+				return false, "stopped"
+			end
+			if not waitForChar(token, 4) then
+				return false, "character unavailable"
+			end
+			setNyStatus("Returning to Boomer", string.format("Talking to Boomer in Moosewood (attempt %d/4)", attempt), "normal")
+			local offset = offsets[((attempt - 1) % #offsets) + 1]
+			local stand = Vector3.new(boomerPos.X + offset.X, boomerPos.Y + offset.Y, boomerPos.Z + offset.Z)
+			teleportTo(stand, Vector3.new(boomerPos.X, boomerPos.Y + 1.5, boomerPos.Z))
+			waitWhile(token, 0.85)
+			if not alive(token) then
+				return false, "stopped"
+			end
+			local waitUntil = os.clock() + 2.5
+			while alive(token) and os.clock() < waitUntil do
+				local bm = Workspace:FindFirstChild("Boomer", true)
+				if bm then
+					local okp, p = pcall(function()
+						return bm:GetPivot().Position
+					end)
+					if okp and p then
+						boomerPos = p
+					end
+					prompt = bm:FindFirstChildOfClass("ProximityPrompt") or bm:FindFirstChildWhichIsA("ProximityPrompt", true)
+					if prompt then
+						break
+					end
+				end
+				task.wait(0.1)
+			end
+			if not alive(token) then
+				return false, "stopped"
+			end
+			if prompt then
+				local fired, ferr = firePrompt(prompt)
+				nylog("boomer prompt", fired and "fired" or "failed", ferr or "")
+				if fired then
+					local endAt = os.clock() + 3.0
+					while alive(token) and os.clock() < endAt do
+						local st2 = getQuestState()
+						if st2 == 4 or isRewardCollected() then
+							return true, "turned in"
+						end
+						task.wait(0.1)
+					end
+					lastReason = "talked to Boomer but the quest is still state " .. tostring(getQuestState())
+				else
+					lastReason = "prompt not fired: " .. tostring(ferr)
+				end
+			else
+				lastReason = "Boomer prompt not found"
+			end
+			waitWhile(token, 0.25)
+		end
+		return false, lastReason
+	end
+
+	local function runTubeHunt(token)
+		local st = getQuestState()
+		if st == nil then
+			setNyStatus("Unavailable", "QuestShared not found - this is not the Fisch New Years quest or the game failed to load.", "warn")
+			notify("Auto Tube Hunt error", "Could not read the Tube Hunt quest data.", "triangle-alert", 5, false)
+			return "error"
+		end
+		if st == 4 or isRewardCollected() then
+			setNyStatus("Already complete", "Tube Hunt is already finished on this account.", "good")
+			return "complete"
+		end
+		if st == 1 then
+			setNyStatus("Tube Hunt not active", "Finish The Workshop Accident and accept Tube Hunt from Boomer in Moosewood first.", "warn")
+			return "not_started"
+		end
+		newYears.handedIn = false
+		newYears.found = countFound()
+		if newYears.found < 6 then
+			local entries = buildTubeList()
+			local needLoad = false
+			for _, e in ipairs(entries) do
+				if not e.live then
+					needLoad = true
+				end
+			end
+			if needLoad then
+				setNyStatus("Loading Moosewood", "Moving to Moosewood so the Launch Tubes stream in...", "normal")
+				teleportTo(Vector3.new(371, 137, 226), Vector3.new(370, 135, 218))
+				local untilAt = os.clock() + 4.5
+				while alive(token) and os.clock() < untilAt do
+					local _, part = findTubeParts("1-1")
+					if part then
+						break
+					end
+					task.wait(0.12)
+				end
+				entries = buildTubeList()
+			end
+			for _, entry in ipairs(entries) do
+				if not alive(token) then
+					return "stopped"
+				end
+				local v = getObjective(entry.id)
+				if not (v and v > 0) then
+					setNyStatus("Finding " .. entry.name, string.format("%d/6 collected - moving to (%d, %d, %d)", newYears.found, math.floor(entry.pos.X), math.floor(entry.pos.Y), math.floor(entry.pos.Z)), "normal")
+					local okPick, reason = collectTube(token, entry)
+					if not alive(token) then
+						return "stopped"
+					end
+					if okPick then
+						newYears.found = countFound()
+						nylog("picked", entry.name, newYears.found .. "/6")
+						notify("Launch Tube found", string.format("%s picked up (%d/6)", entry.name, newYears.found), "trophy", 3, false)
+					else
+						setNyStatus("Stuck on " .. entry.name, tostring(reason), "warn")
+						notify("Auto Tube Hunt stopped", "Could not pick up " .. entry.name .. ": " .. tostring(reason), "triangle-alert", 6, false)
+						return "failed"
+					end
+				end
+			end
+		end
+		newYears.found = countFound()
+		if newYears.found < 6 then
+			setNyStatus("Incomplete", string.format("Only %d/6 Launch Tubes collected - stopping.", newYears.found), "warn")
+			return "incomplete"
+		end
+		if not cfg.newYearsAutoHandIn then
+			setNyStatus("All 6 found", "All Launch Tubes collected. Hand in to Boomer in Moosewood.", "good")
+			notify("All Launch Tubes found!", "6/6 collected. Talk to Boomer in Moosewood to hand in Tube Hunt.", "trophy", 5, false)
+			return "collected"
+		end
+		local okHand, reason = handInTubeHunt(token)
+		if not alive(token) then
+			return "stopped"
+		end
+		if okHand then
+			newYears.handedIn = true
+			setNyStatus("Tube Hunt complete", "All 6 Launch Tubes found and handed in to Boomer.", "good")
+			notify("Tube Hunt complete!", "Boomer took the Launch Tubes. Check your quest log for the next quest.", "trophy", 5, false)
+			return "complete"
+		end
+		setNyStatus("6/6 found - talk to Boomer", tostring(reason or "Talk to Boomer in Moosewood to hand in Tube Hunt."), "warn")
+		notify("All 6 Launch Tubes found!", "Talk to Boomer in Moosewood to hand in Tube Hunt.", "info", 6, false)
+		return "handin"
+	end
+
+	startNewYearsTubes = function()
+		if not running then
+			return
+		end
+		if newYears.running then
+			return
+		end
+		local function clearToggle()
+			cfg.newYearsAutoTubes = false
+			setToggleProgrammatic("newYearsAutoTubes", false)
+		end
+		local qs = getQuestShared()
+		if not qs then
+			notify("New Years unavailable", "Could not load the game's QuestShared module in this game.", "triangle-alert", 5, false)
+			clearToggle()
+			return
+		end
+		local st = getQuestState()
+		if st == nil then
+			notify("Quest state unavailable", "Could not read the Tube Hunt quest right now. Try again in a moment.", "triangle-alert", 5, false)
+			clearToggle()
+			return
+		end
+		if st == 4 or isRewardCollected() then
+			notify("Tube Hunt already complete", "This quest is already finished on your account.", "info", 4, false)
+			clearToggle()
+			return
+		end
+		if st == 1 then
+			notify("Tube Hunt not active", "Finish The Workshop Accident and accept Tube Hunt from Boomer in Moosewood first.", "triangle-alert", 6, false)
+			clearToggle()
+			return
+		end
+		newYears.running = true
+		newYears.phase = "STARTING"
+		newYears.runToken += 1
+		local token = newYears.runToken
+		newYears.startedAt = os.clock()
+		cfg.newYearsAutoTubes = true
+		setToggleProgrammatic("newYearsAutoTubes", true)
+		setNyStatus("Starting", "Looking for Boomer's Launch Tubes...", "normal")
+		notify("Auto Tube Hunt started", "Finding the 6 Launch Tubes around Moosewood.", "trophy", 4, false)
+		task.spawn(function()
+			local ok, result = pcall(function()
+				return runTubeHunt(token)
+			end)
+			if not ok then
+				nylog("error:", result)
+				if token == newYears.runToken then
+					setNyStatus("Error", tostring(result), "warn")
+					notify("Auto Tube Hunt error", tostring(result):sub(1, 160), "triangle-alert", 5, false)
+				end
+			end
+			if token == newYears.runToken then
+				newYears.running = false
+				newYears.phase = "IDLE"
+				cfg.newYearsAutoTubes = false
+				setToggleProgrammatic("newYearsAutoTubes", false)
+			end
+		end)
+	end
+
+	stopNewYearsTubes = function(reason)
+		if not newYears.running and not cfg.newYearsAutoTubes then
+			setNyStatus("Idle", "Auto Tube Hunt is off.", "normal")
+			return
+		end
+		newYears.running = false
+		newYears.phase = "IDLE"
+		newYears.runToken += 1
+		cfg.newYearsAutoTubes = false
+		setToggleProgrammatic("newYearsAutoTubes", false)
+		setNyStatus("Stopped", reason or "Auto Tube Hunt is off.", "normal")
+		nylog("stopped:", tostring(reason or "off"))
+	end
+
+	refreshNewYearsStatus = function(showToast)
+		local st = getQuestState()
+		local found = countFound()
+		newYears.found = found
+		local names = {
+			[1] = "Not started",
+			[2] = "In progress",
+			[3] = "Finished - talk to Boomer",
+			[4] = "Complete",
+		}
+		local text = string.format("Tube Hunt: %s  |  Launch Tubes: %d/6", names[st] or "Unknown", found)
+		nylog("refresh:", "state=" .. tostring(st), "found=" .. found .. "/6", "running=" .. tostring(newYears.running))
+		if showToast then
+			notify("Tube Hunt status", text, "info", 4, false)
+		end
+		return st, found
+	end
+
+	task.spawn(function()
+		while running do
+			local ok = pcall(function()
+				if newYearsStatusPara then
+					local desc = newYears.status or "Idle - Auto Tube Hunt is off."
+					if newYears.detail and newYears.detail ~= "" then
+						desc ..= " - " .. newYears.detail
+					end
+					newYearsStatusPara:SetDesc(desc)
+				end
+				if newYearsInfoPara then
+					local st = getQuestState()
+					local names = {
+						[1] = "Not started",
+						[2] = "In progress",
+						[3] = "Finished - talk to Boomer",
+						[4] = "Complete",
+					}
+					local found = countFound()
+					newYearsInfoPara:SetDesc(string.format("Tube Hunt: %s  |  Launch Tubes: %d/6%s", names[st] or "Unknown", found, newYears.handedIn and "  |  Handed in" or ""))
+				end
+			end)
+			task.wait(0.3)
 		end
 	end)
 end
@@ -9816,6 +10518,10 @@ do
 			cfg.fangAutoEnabled = false
 			setToggleProgrammatic("fangAutoEnabled", false)
 		end
+		if not newYears.running and cfg.newYearsAutoTubes then
+			cfg.newYearsAutoTubes = false
+			setToggleProgrammatic("newYearsAutoTubes", false)
+		end
 		if refreshESP then
 			refreshESP()
 		end
@@ -9978,6 +10684,9 @@ do
 		end
 		if apollo.running and stopApolloAuto then
 			pcall(stopApolloAuto, "Unloaded", true)
+		end
+		if newYears.running and stopNewYearsTubes then
+			pcall(stopNewYearsTubes, "Unloaded")
 		end
 		if moneyFarm.running and stopMoneyFarm then
 			pcall(stopMoneyFarm, "Unloaded", true)
@@ -10145,6 +10854,15 @@ do
 	api.TeleportToForgottenFangSpot = function()
 		return fangTeleportToSpot()
 	end
+	api.StartTubeHunt = function()
+		startNewYearsTubes()
+	end
+	api.StopTubeHunt = function()
+		stopNewYearsTubes("Stopped")
+	end
+	api.RefreshTubeHunt = function()
+		return refreshNewYearsStatus(true)
+	end
 	api.LeverTargets = function()
 		return leverEspState.list
 	end
@@ -10163,9 +10881,10 @@ do
 	api.Apollo = apollo
 	api.Fang = fang
 	api.Nuke = nuke
+	api.NewYears = newYears
 	api.Elements = elements
 	api.Window = Window
-	api.Version = "1.6.0"
+	api.Version = "1.7.0"
 	genv[SCRIPT_KEY] = api
 
 	

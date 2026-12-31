@@ -106,6 +106,21 @@ Series `NewYears27/Boomer`, 7 sequential Major quests, `AutoAdvance = true` on s
 
 `CollectionService` tag `NewYears27Step` marks the launch tubes, banners, launch spots, test firework and main fuse. `NewYears27StepController` reads `Quest`/`Objective` attributes and drives their visibility and prompts. Side quest steps complete at the Boomer NPC.
 
+#### Tube Hunt - Launch Tube map (`NewYears27_02_LaunchTubes`)
+
+- Six models under `Workspace.world.map.Moosewood.NewYears`: `launchTube1` to `launchTube6`, tagged `NewYears27Step` with `Quest = "NewYears27_02_LaunchTubes"` and `Objective = "1-1"` to `"1-6"`.
+- Live positions, December 31, 2026 (model pivot, rounded):
+  - Launch Tube 1: `(436.4, 147.6, 204.4)` - prompt `Cube` at `(436.36, 147.81, 204.36)`
+  - Launch Tube 2: `(504.0, 148.4, 290.0)`
+  - Launch Tube 3: `(606.0, 161.4, 257.0)`
+  - Launch Tube 4: `(402.0, 131.8, 332.0)`
+  - Launch Tube 5: `(582.0, 161.2, 206.0)`
+  - Launch Tube 6: `(462.0, 148.7, 254.0)`
+- Prompt layout: `ProximityPrompt` directly under the tube's `Cube` BasePart with `ActionText = "Pick up"`, `ObjectText = "Launch Tube"`, `HoldDuration = 0`, `MaxActivationDistance = 8`, `RequiresLineOfSight = false`.
+- Objective values: `QuestShared:GetObjectiveValue(LP, "NewYears27_02_LaunchTubes", "1-N")` returns 0 or 1 per tube, and index `1` returns the main count 0-6. Firing `fireproximityprompt(prompt)` from within 8 studs set `1-1` to 1 and the main objective to 1. Quest state stays `InProgress` (2) while collecting; after all 6 are collected, talking to Boomer sets `NewYears27_02_LaunchTubes` to `RewardClaimed` (4) and starts `NewYears27_03_Mutations` (state 2).
+- Boomer prompt: `ProximityPrompt` directly under `Workspace.world.map.Moosewood.NewYears.NPCs.Boomer` (`ActionText = "Talk"`, `ObjectText = "Boomer"`, `HoldDuration = 0`, `MaxActivationDistance = 7`, `RequiresLineOfSight = false`). Stand within 7 studs and fire `fireproximityprompt`; in the live Tube Hunt hand-in the first fire did not flip the quest, the second fire (same automation loop) completed it and started the next quest.
+- `lunarium.space` v1.7.0 adds a `New Years` tab with `newYearsAutoTubes` (active toggle, `noFlag`, never saved) and `newYearsAutoHandIn` (default true). It reads `QuestShared`, skips collected tubes, teleports to each remaining tube using the live `Cube` position or fallback coordinates, waits for streaming, fires the prompt, waits for the objective tick, then returns to Boomer and fires his prompt up to 4 times until the quest reaches state 4. Live run: started at 1/6, picked tubes 2-6 in order, fired Boomer prompt twice, ended with Tube Hunt state 4 and A Splash of Color state 2.
+
 ### Quest items (`shared.modules.library.items`)
 
 - Gunpowder Pouch: icon `rbxassetid://127765763820903`, Rarity Limited, "Quest Item\nOne of Boomer's missing Firework Supplies. Still dry, somehow.", `Untradeable = true`, `BlockStorage = true`, `OnlyBuyOne = true`.
@@ -116,7 +131,7 @@ Series `NewYears27/Boomer`, 7 sequential Major quests, `AutoAdvance = true` on s
   - Gunpowder Pouch: Roslit inner bay docks at `(-1494, 135, 636)` facing north; dropped on the 5th bay catch (Common Crate, Ribbon Eel, Pufferfish, Clownfish, Translator Core). Outer ocean spot at `(-1436, 134, 742)` gave Roslit Bay Ocean fish only and no drop in 9 casts.
   - Fuse Spool: Sunstone shore at `(-1056, 138, -1132)` facing east; dropped after a long session, alongside Sunstone fish (Longtail Bass, Red Tang, Sweetfish, Glassfish, Trumpetfish, Chinfish, Voltfish, etc.).
   - Shell Casings: Terrapin west beach at `(-270, 142, 1950)` facing west; dropped on the first catch (Largemouth Bass) after ~6.6 s.
-- Hand-in was not completed during the probe (the dialog prompt did not open from a raw prompt fire); the quest `CompletedDescription` and `Prerequisites.QuestComplete` confirm talking to Boomer is the turn-in step.
+- Hand-in: after all three items are in inventory, talk to Boomer in Moosewood (within 7 studs of his prompt). The quest `CompletedDescription` is "Bring the supplies back to Boomer." and the next quest requires `QuestComplete`; in the same live session the account advanced from The Workshop Accident to Tube Hunt, confirming the dialog turn-in. The raw Boomer prompt did not show anything when fired from 8.6 studs (outside his 7-stud `MaxActivationDistance`).
 
 ### Countdown Caster (`shared.modules.library.rods`)
 

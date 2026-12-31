@@ -4,6 +4,12 @@ All notable changes to Lunarium. The canonical file is [`CHANGELOG.md`](https://
 
 ## 2026-12-31
 
+### Fisch 1.7.0 - New Years Auto Tube Hunt + blog Launch Tube locations
+- New **New Years** tab in the Fisch hub: **Auto Tube Hunt (find all 6 + hand in)**. Reads Tube Hunt via `QuestShared`, skips collected tubes, teleports to each remaining Launch Tube around Moosewood, fires **Pick up**, then returns to Boomer and talks to him to hand in. Active toggle is never saved or auto-started; **Hand in to Boomer after 6/6** is on by default.
+- HUD **TUBES** badge + STOP button integration; API `StartTubeHunt()`, `StopTubeHunt()`, `RefreshTubeHunt()`, `NewYears`.
+- Live-tested from 1/6 to 6/6 and Boomer hand-in: Tube Hunt complete, **A Splash of Color** active.
+- Blog guide now lists [all 6 Launch Tube locations](/blog/fisch-new-years-2027/#tube-hunt-all-6-launch-tube-locations) and explains Auto Tube Hunt; technical notes updated with the [Tube Hunt map](/dev/decompiled/fisch/#new-years-2027-update-dec-31-2026-dump).
+
 ### Fisch New Years 2027 update guide (blog)
 - New blog section and first post in our Fisch New Years 2027 series: [how to get the Gunpowder Pouch, Fuse Spool and Shell Casings](/blog/fisch-new-years-2027/) for Boomer's **The Workshop Accident** quest.
 - Built from the Dec 31, 2026 Fisch dump (4,667 decompiled scripts) and verified live: fishing areas and coordinates for Roslit Bay, Sunstone Island and Terrapin Island, the full 7-quest Boomer questline and rewards, Countdown Caster, New Year Nessie, Firecracker bait, Boomer's fireworks shop, New Years Exclusives spin table, Message in a Bottle and event dates.

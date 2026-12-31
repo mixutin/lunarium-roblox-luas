@@ -4,6 +4,14 @@ All notable changes to the Lunarium Roblox script hub are listed here.
 
 ## 2026-12-31
 
+### Fisch 1.7.0 - New Years Auto Tube Hunt + blog Launch Tube locations
+- Added a **New Years** tab to `lunarium.space.luau` / `games/fisch.lua` (v1.7.0) with **Auto Tube Hunt (find all 6 + hand in)** and a saved **Hand in to Boomer after 6/6** toggle (on by default).
+- Auto Tube Hunt reads `Tube Hunt` (`NewYears27_02_LaunchTubes`) through `QuestShared`, skips tubes already collected, teleports to each remaining Launch Tube around Moosewood, waits for streaming, fires the **Pick up** prompt, waits for the objective (`1-1` to `1-6`) to tick, then returns to Boomer and talks to him until the quest completes and **A Splash of Color** starts.
+- The active toggle is `noFlag` and never saved or auto-started from config. HUD shows **TUBES** with live status and the STOP button stops it. API: `StartTubeHunt()`, `StopTubeHunt()`, `RefreshTubeHunt()`, `NewYears`.
+- Live-tested on December 31, 2026 from 1/6 (Launch Tube 1 already collected): tubes 2-6 picked up in order, Boomer prompt fired twice, Tube Hunt reached state 4 (complete) and A Splash of Color became the active quest.
+- Blog guide updated with all 6 Launch Tube coordinates and landmarks, how to hand in to Boomer, and Auto Tube Hunt usage: [Fisch New Years 2027 update - Boomer's supplies and all 6 Launch Tube locations](https://mixutin.github.io/lunarium-roblox-luas/blog/fisch-new-years-2027/).
+- Added the Tube Hunt map, prompt settings, objective keys and live results to the [Fisch technical notes](https://mixutin.github.io/lunarium-roblox-luas/dev/decompiled/fisch/); updated the Fisch script page, README, BLOG copies and site metadata.
+
 ### Fisch New Years 2027 update guide (blog)
 - Added the first post in our Fisch New Years 2027 series: [how to get the Gunpowder Pouch, Fuse Spool and Shell Casings](https://mixutin.github.io/lunarium-roblox-luas/blog/fisch-new-years-2027/) for Boomer's **The Workshop Accident** quest.
 - The guide is built from the Dec 31, 2026 Fisch dump (4,667 decompiled scripts) and verified live: exact fishing areas and coordinates for Roslit Bay, Sunstone Island and Terrapin Island, full 7-quest Boomer questline and rewards, Countdown Caster stats and passive, New Year Nessie odds and passive, Firecracker bait, Boomer's fireworks shop, New Years Exclusives spin table, Message in a Bottle and event/reward windows.

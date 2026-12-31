@@ -2,7 +2,7 @@
 
 *A behind-the-scenes blog about building a multi-game Roblox script hub, researching games with decompilation and live probes, and open-sourcing every tool we use.*
 
-> **Newest post:** [Fisch New Years 2027 update - how to get the Gunpowder Pouch, Fuse Spool and Shell Casings](/blog/fisch-new-years-2027/) - the first post in our Fisch New Years 2027 series, built from the new update dump and tested live.
+> **Newest post:** [Fisch New Years 2027 update - Boomer's supplies and all 6 Launch Tube locations](/blog/fisch-new-years-2027/) - how to get the Gunpowder Pouch, Fuse Spool and Shell Casings, all Tube Hunt Launch Tube coordinates and the hub's Auto Tube Hunt, built from the new update dump and tested live.
 
 ## Where it started
 

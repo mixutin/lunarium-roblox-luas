@@ -1,10 +1,10 @@
-# Fisch New Years 2027 update: how to get the Gunpowder Pouch, Fuse Spool and Shell Casings
+# Fisch New Years 2027 update: Boomer's supplies and all 6 Launch Tube locations
 
 *Posted 2026-12-31 - first post in our Fisch New Years 2027 update series*
 
 The Fisch New Years 2027 update went live on **December 31, 2026 at 17:00 UTC** and runs until **January 9, 2027 at 17:00 UTC**. The first quest from **Boomer** in Moosewood is **The Workshop Accident**: Boomer blew up his own workshop and his Firework Supplies landed in the sea around three islands.
 
-This guide covers exactly how to get all three quest items from that screenshot: **Gunpowder Pouch** at Roslit Bay, **Fuse Spool** at Sunstone Island and **Shell Casings** at Terrapin Island. We pulled the quest data from the new update dump and then verified the catches and drops live on a real client.
+This guide covers exactly how to get all three quest items from Boomer's first quest: **Gunpowder Pouch** at Roslit Bay, **Fuse Spool** at Sunstone Island and **Shell Casings** at Terrapin Island. It also lists all **6 Launch Tube locations** for the next quest, **Tube Hunt**, and how the Lunarium Fisch hub's new **Auto Tube Hunt** does it for you. We pulled the quest data from the new update dump and then verified the catches, drops and Tube Hunt live on a real client.
 
 > **Note:** every one of the three items is a random bonus catch while fishing in the right area. You do not need a special rod, bait or the Firecracker bait for this quest. Just fish in the correct spot until each counter reads 1/1.
 
@@ -80,7 +80,7 @@ The quest chain is `NewYears27/Boomer`, sequential, and expires on January 9, 20
 | # | Quest | What to do | Reward |
 | --- | --- | --- | --- |
 | 1 | **The Workshop Accident** | Fish up the Gunpowder Pouch at Roslit Bay, Fuse Spool at Sunstone Island and Shell Casings at Terrapin Island, then return to Boomer | None (unlocks Tube Hunt) |
-| 2 | **Tube Hunt** | Find 6 Launch Tubes scattered around Moosewood | 25x Firecracker bait |
+| 2 | **Tube Hunt** | Find 6 Launch Tubes scattered around Moosewood (all locations below), then tell Boomer | 25x Firecracker bait |
 | 3 | **A Splash of Color** | Bring Boomer 3 fish that each have a different mutation | None |
 | 4 | **The Test Launch** | Light the test firework | Random Fisch Fireworks |
 | 5 | **The Festival Committee** | Hang 8 Festival Banners around Moosewood and complete the Festival Baker side quest | 1,000 Peppermints |
@@ -88,6 +88,38 @@ The quest chain is `NewYears27/Boomer`, sequential, and expires on January 9, 20
 | 7 | **Light It Up** | Light the main fuse and start the show | **Countdown Caster** rod, 5x New Year Nessie Firework, 50x Firecracker bait |
 
 For **The Festival Committee**, the Festival Baker in Moosewood wants **5 Cookies** of any kind (Sugar Cookie, Molasses Cookie, Heart Cookie or Cookie). She stands in the Moosewood New Years area near Boomer and is part of the same event.
+
+### Tube Hunt: all 6 Launch Tube locations
+
+After you hand in the three supplies, Boomer starts **Tube Hunt**: "Find the Launch Tubes scattered around Moosewood (0/6)". All six Launch Tubes are in **Moosewood**. You can pick them up in any order; each one has a **Pick up** prompt and counts as soon as you are within about 8 studs and press it.
+
+These are the six live positions from the December 31, 2026 game data (rounded to the nearest stud):
+
+| Tube | Coordinates (X, Y, Z) | Where to look |
+| --- | --- | --- |
+| **Launch Tube 1** | `436, 148, 204` | North side of Moosewood, by the chest and banner near the doorway |
+| **Launch Tube 2** | `504, 148, 290` | South-east side, next to a snow pile near the Angler's hut |
+| **Launch Tube 3** | `606, 161, 257` | Far east side, by the crew screen and timer |
+| **Launch Tube 4** | `402, 132, 332` | South-west side, near Callie |
+| **Launch Tube 5** | `582, 161, 206` | East side, by the poster, banner and chest |
+| **Launch Tube 6** | `462, 149, 254` | Right by the Fish Market in the centre of Moosewood |
+
+Once all six are picked up, the quest reads **6/6** and says **"Tell Boomer you found his Launch Tubes."** Go back to **Boomer** in Moosewood and talk to him. He takes the tubes, gives you **25x Firecracker bait**, finishes Tube Hunt and starts the next quest, **A Splash of Color** (bring Boomer 3 fish that each have a different mutation).
+
+We verified this live from 1/6 to 6/6: all five remaining tubes were picked up with their prompts, and after returning to Boomer the quest completed and **A Splash of Color** became the active quest.
+
+### Auto Tube Hunt in the Lunarium Fisch hub (v1.7.0)
+
+The Fisch hub now has a **New Years** tab with **Auto Tube Hunt (find all 6 + hand in)**. It is an active automation toggle, so it never starts by itself from a saved config.
+
+- Reads **Tube Hunt** through the game's `QuestShared` module and checks which of objectives `1-1` to `1-6` are already done.
+- Skips tubes you already collected; for each remaining tube it teleports next to the tube, waits for the Moosewood map to stream in, fires the **Pick up** prompt and waits for the quest counter to tick.
+- Shows **Status** and **Tube Hunt progress** live, with a `TUBES` badge on the on-screen pill and a STOP button.
+- When all 6 are found it returns to **Boomer** and talks to him to hand in. The **Hand in to Boomer after 6/6** toggle is on by default, and `A Splash of Color` starts right after the hand-in.
+- If Tube Hunt is not active (for example you have not finished The Workshop Accident yet), it tells you and switches itself back off instead of running.
+- Launch Tube locations are also listed in the **Launch Tube locations** section of the New Years tab.
+
+Live test of the hub automation: started at **1/6** with Launch Tube 1 already collected, picked up Launch Tubes 2, 3, 4, 5 and 6 in order, returned to Boomer, handed in the quest and ended with **Tube Hunt complete** on the first run. API: `StartTubeHunt()`, `StopTubeHunt()`, `RefreshTubeHunt()` and `NewYears` on `getgenv().LunariumSpace`.
 
 ## What else is in the New Years 2027 update
 
@@ -167,5 +199,6 @@ From `EventConfig.NewYears27`:
 3. Fish the shore at **Sunstone Island** until the **Fuse Spool** drops.
 4. Fish the west beach at **Terrapin Island** until the **Shell Casings** drop.
 5. Return to **Boomer** to hand in all three and unlock **Tube Hunt**.
+6. Pick up the 6 Launch Tubes around Moosewood at the locations above (or use the hub's **New Years -> Auto Tube Hunt**), then talk to **Boomer** again to finish Tube Hunt and start **A Splash of Color**.
 
-That is the first quest of the New Years 2027 event done. Keep an eye on the blog for the next posts in this series, where we will cover the rest of Boomer's questline, the Countdown Caster and the New Year Nessie hunt in detail. Raw numbers and remote names from the same dump are in the [Fisch technical notes](/dev/decompiled/fisch/).
+That is the first two quests of the New Years 2027 event done. Keep an eye on the blog for the next posts in this series, where we will cover the rest of Boomer's questline, the Countdown Caster and the New Year Nessie hunt in detail. Raw numbers, tube coordinates and remote names from the same dump are in the [Fisch technical notes](/dev/decompiled/fisch/).

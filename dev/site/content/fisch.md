@@ -2,7 +2,7 @@
 
 **Free Lunarium hub script for Fisch** — Auto Fish, Money Farm, Grandpa Horseshoe Crab ESP + harpoon automation, a dedicated Rods tab with Rod of the Forgotten Fang automation, Heaven's Rod, Apollo's Song of Light / Sunshot, Nuke auto-balance (on by default), teleports and Forsaken Shores levers.
 
-**PlaceId:** `16732694052` · **Version:** 1.6.0 · **Menu key:** `RightShift`
+**PlaceId:** `16732694052` · **Version:** 1.7.0 · **Menu key:** `RightShift`
 
 > **New Years 2027 update (Dec 31, 2026):** new Boomer questline, Countdown Caster rod, New Year Nessie and Firecracker bait. Step-by-step guide: [Fisch New Years 2027 update](/blog/fisch-new-years-2027/).
 
@@ -13,6 +13,14 @@ loadstring(game:HttpGet("https://raw.githubusercontent.com/mixutin/lunarium-robl
 ```
 
 The hub detects Fisch and loads it automatically. Direct script: `games/fisch.lua`. Standalone Grandpa Horseshoe Crab ESP: `games/grandpa_horseshoe_esp.lua`.
+
+## What's new in 1.7.0
+
+- **New Years tab — Auto Tube Hunt:** completes **Tube Hunt** (Boomer's second New Years 2027 quest) automatically. It reads the quest state, skips tubes you already picked up, teleports to each remaining Launch Tube around Moosewood, fires the **Pick up** prompt, waits for the counter to tick, then returns to Boomer and talks to him to hand in. Completing Tube Hunt starts **A Splash of Color**.
+- **Hand in to Boomer after 6/6** toggle (on by default); active automation never auto-starts from a saved config.
+- **Launch Tube locations** listed in the tab and in the [blog guide](/blog/fisch-new-years-2027/#tube-hunt-all-6-launch-tube-locations): `(436, 148, 204)`, `(504, 148, 290)`, `(606, 161, 257)`, `(402, 132, 332)`, `(582, 161, 206)` and `(462, 149, 254)`.
+- Live-tested from 1/6 to 6/6 plus Boomer hand-in on the real game: Tube Hunt complete, next quest active.
+- API: `StartTubeHunt()`, `StopTubeHunt()`, `RefreshTubeHunt()`, `NewYears`.
 
 ## What's new in 1.6.0
 
@@ -56,9 +64,15 @@ The hub detects Fisch and loads it automatically. Direct script: `games/fisch.lu
 - Teleport next to other players with optional zone unlock check (`antizone` message for locked zones).
 - Forsaken Shores: auto-pull only the levers you still need, grab the TNT when the vault opens, return you, plus lever ESP.
 
+### New Years 2027 — Tube Hunt
+- **Auto Tube Hunt (find all 6 + hand in)** toggle in the **New Years** tab. Requires **Tube Hunt** to be active; if the quest is not started or already complete, the toggle switches itself back off and tells you why.
+- Teleports to each uncollected Launch Tube in Moosewood, waits for the map to stream in, fires its **Pick up** prompt and checks the quest objective (`1-1` to `1-6`) before moving on. The HUD shows **TUBES** with live status and the STOP button also stops this automation.
+- After 6/6 it teleports to Boomer in Moosewood and talks to him to finish Tube Hunt (optional **Hand in to Boomer after 6/6** toggle, on by default).
+- **Status** and **Tube Hunt progress** paragraphs plus a **Refresh Tube Hunt status** button; the tab lists all six Launch Tube coordinates under **Launch Tube locations**.
+
 ### Settings & API
 - Menu keybind, auto-saved config (`knifeforanimals`-style per-game config in `WindUI/lunarium/config/default.json`), save/reload/reset, Unload.
-- API: `getgenv().LunariumSpace` exposes `StartFish/StopFish/ToggleFish`, `StartMoneyFarm(method)/StopMoneyFarm`, `StartHeaven/StopHeaven`, `StartApollo/StopApollo`, `StartForgottenFang/StopForgottenFang`, `OpenForgottenFangBench`, `TeleportToForgottenFangSpot`, `TeleportTo`, `Config`, `Fang`, `Nuke`, `MoneyFarm`, `Apollo`, `Window`, `Unload`.
+- API: `getgenv().LunariumSpace` exposes `StartFish/StopFish/ToggleFish`, `StartMoneyFarm(method)/StopMoneyFarm`, `StartHeaven/StopHeaven`, `StartApollo/StopApollo`, `StartForgottenFang/StopForgottenFang`, `OpenForgottenFangBench`, `TeleportToForgottenFangSpot`, `StartTubeHunt/StopTubeHunt/RefreshTubeHunt`, `TeleportTo`, `Config`, `Fang`, `Nuke`, `NewYears`, `MoneyFarm`, `Apollo`, `Window`, `Unload`.
 
 ## FAQ
 
@@ -69,6 +83,10 @@ Turn on **Auto-get Rod of the Forgotten Fang** in the Rods tab (or call `getgenv
 ### Does Nuke auto-balance start turned on?
 
 Yes — the Nuke tab option defaults to on as requested. It is a passive guard: it does nothing until the Nuke minigame starts, then keeps the pointer centred with Q/E until the 10-second timer finishes.
+
+### How do I complete Tube Hunt automatically?
+
+Open the **New Years** tab and turn on **Auto Tube Hunt (find all 6 + hand in)** (or call `getgenv().LunariumSpace.StartTubeHunt()`). It picks up all remaining Launch Tubes around Moosewood and hands the quest in to Boomer. See the [New Years 2027 guide](/blog/fisch-new-years-2027/#tube-hunt-all-6-launch-tube-locations) for all six coordinates.
 
 ### Is the Fisch script free?
 
