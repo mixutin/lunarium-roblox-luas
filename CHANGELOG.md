@@ -2,6 +2,20 @@
 
 All notable changes to the Lunarium Roblox script hub are listed here.
 
+## 2026-12-31
+
+### Snipe For Anime 1.0.0 - new game + hub 1.8.0
+- Added `games/snipeforanime.lua` (PlaceId `119411665146303`) and registered it in `hub.lua` (hub v1.8.0).
+- **Auto Snipe:** steps onto `SnipeAnime.ScopeSpot`, enters scope and invokes the game's `Shoot` RemoteFunction for the best reachable wanderer. Priorities: Best Zone / Highest Rarity / New (Index) / Closest; minimum rarity, zone range, reach margin with adaptive fail margin, shot interval, Lucky Snipes and auto hold of new catches.
+- **Catch notifications:** every catch pops a WindUI notification with character, rarity, zone, size, mutation, NEW tag, income and hotbar slot.
+- **Auto Train + x2 tap boost:** teleports to the plot training pad, runs the `trainPhase` intro (`ready/grab/toss/flip/down`), keeps `TrainReady` active and clicks the purple x2 hand `TapBubble` offer automatically. Training pays Range and cash based on dummy tier.
+- **Auto Equip Best:** sends the game's `equipBest` action on a timer (toggle + interval).
+- **Progression:** auto upgrade dummy, auto buy stands, auto buy and equip guns (best affordable / next in order), auto place hotbar characters in the pen, auto sell with threshold + interval.
+- **Extras:** auto spin Lucky Wheel (walks next to wheel, checks `status`, spins with credits / free spin / optional ornaments), auto open gifts, daily and group reward claims, Auto Tutorial helper for every tutorial step.
+- **Full AFK Loop (Knife For Animals style):** progression sweep -> training phase -> sniping phase -> repeat, with configurable training and sniping times (10-300 seconds each). One toggle turns on all helper features and stops cleanly.
+- Config `snipeforanime.json`; active automation toggles are never auto-started from a saved config and never saved as active.
+- Docs: new [Snipe For Anime page](https://mixutin.github.io/lunarium-roblox-luas/snipeforanime/) and [technical notes](https://mixutin.github.io/lunarium-roblox-luas/dev/decompiled/snipeforanime/).
+
 ## 2026-12-30
 
 ### Steal An Egg 1.0.0 — new game + hub 1.7.0

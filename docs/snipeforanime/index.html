@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Snipe For Anime | Lunarium Docs</title>
+<meta name="description" content="Free Snipe For Anime script: Auto Snipe, Auto Train with x2 tap boost, Auto Equip Best, dummy/stand/gun upgrades, Lucky Wheel, Auto Tutorial and full AFK loop with training and sniping times.">
+<meta name="robots" content="index, follow">
+<meta name="author" content="lunarium">
+<link rel="canonical" href="https://mixutin.github.io/lunarium-roblox-luas/snipeforanime/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Lunarium Docs">
+<meta property="og:title" content="Snipe For Anime | Lunarium Docs">
+<meta property="og:description" content="Free Snipe For Anime script: Auto Snipe, Auto Train with x2 tap boost, Auto Equip Best, dummy/stand/gun upgrades, Lucky Wheel, Auto Tutorial and full AFK loop with training and sniping times.">
+<meta property="og:url" content="https://mixutin.github.io/lunarium-roblox-luas/snipeforanime/">
+<meta property="og:image" content="https://mixutin.github.io/lunarium-roblox-luas/assets/social-preview.png">
+<meta property="og:image:width" content="1280">
+<meta property="og:image:height" content="640">
+<meta property="og:image:alt" content="lunarium.space — Roblox Script Hub banner">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://mixutin.github.io/lunarium-roblox-luas/assets/social-preview.png">
+<link rel="icon" type="image/png" href="../assets/logo.png">
+<link rel="apple-touch-icon" href="../assets/logo-512.png">
+<link rel="stylesheet" href="../assets/style.css?v=aeb2bfdc00">
+<script>(function(){try{var t=localStorage.getItem('lunarium-theme');if(t)document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Lunarium Snipe For Anime Script","operatingSystem":"Roblox","applicationCategory":"GameApplication","url":"https://mixutin.github.io/lunarium-roblox-luas/snipeforanime/","downloadUrl":"https://raw.githubusercontent.com/mixutin/lunarium-roblox-luas/main/games/snipeforanime.lua","description":"Free Snipe For Anime script: Auto Snipe, Auto Train with x2 tap boost, Auto Equip Best, dummy/stand/gun upgrades, Lucky Wheel, Auto Tutorial and full AFK loop with training and sniping times.","isAccessibleForFree":true,"license":"https://opensource.org/license/0bsd","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}</script>
+</head>
+<body>
+<header class="topbar">
+  <button class="icon-btn menu-btn" id="menuBtn" aria-label="Open navigation"><span></span><span></span><span></span></button>
+  <a class="brand" href="../"><img class="brand-logo" src="../assets/logo.png" alt="lunarium logo" width="30" height="30" style="width:30px;height:30px;object-fit:contain;display:block"><span class="brand-name">lunarium</span><span class="brand-badge">docs</span></a>
+  <div class="search-wrap"><input id="navSearch" type="search" placeholder="Search documentation..." autocomplete="off" aria-label="Search documentation"><kbd>/</kbd></div>
+  <div class="topbar-actions">
+    <a class="top-link" href="https://github.com/mixutin/lunarium-roblox-luas" target="_blank" rel="noopener">GitHub</a>
+    <button class="icon-btn" id="themeBtn" aria-label="Toggle dark mode" title="Toggle light / dark">◐</button>
+  </div>
+</header>
+<div class="layout">
+  <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+  <aside class="sidebar" id="sidebar">
+    <nav class="nav" aria-label="Documentation">
+      <div class="nav-section"><div class="nav-title">Getting started</div><a class="nav-link" href="../" data-nav>Introduction</a></div>
+<div class="nav-section"><div class="nav-title">Scripts</div><a class="nav-link" href="../knifeforanimals/" data-nav>Knife For Animals</a>
+<a class="nav-link" href="../fisch/" data-nav>Fisch</a>
+<a class="nav-link" href="../gakuran/" data-nav>Gakuran</a>
+<a class="nav-link" href="../rivals/" data-nav>Rivals</a>
+<a class="nav-link" href="../killstreak/" data-nav>Killstreak</a>
+<a class="nav-link" href="../sabersim/" data-nav>Saber Simulator</a>
+<a class="nav-link" href="../stealanegg/" data-nav>Steal An Egg</a>
+<a class="nav-link active" href="../snipeforanime/" data-nav>Snipe For Anime</a></div>
+<div class="nav-section"><div class="nav-title">Development</div><a class="nav-link" href="../dev/" data-nav>How we make the scripts</a>
+<a class="nav-link" href="../dev/decompiling/" data-nav>Decompiling games</a>
+<a class="nav-link" href="../dev/decompiled/" data-nav>Decompiled game docs</a>
+<a class="nav-link" href="../dev/decompiled/knifeforanimals/" data-nav>Knife For Animals internals</a>
+<a class="nav-link" href="../dev/decompiled/fisch/" data-nav>Fisch internals</a>
+<a class="nav-link" href="../dev/decompiled/gakuran/" data-nav>Gakuran internals</a>
+<a class="nav-link" href="../dev/decompiled/stealanegg/" data-nav>Steal An Egg internals</a>
+<a class="nav-link" href="../dev/decompiled/snipeforanime/" data-nav>Snipe For Anime internals</a>
+<a class="nav-link" href="../dev/tools/" data-nav>Tools &amp; probes</a>
+<a class="nav-link" href="../dev/skills/" data-nav>OpenCode skills</a>
+<a class="nav-link" href="../blog/" data-nav>Blog</a></div>
+<div class="nav-section"><div class="nav-title">Community</div><a class="nav-link" href="../board/" data-nav>Requests &amp; suggestions</a></div>
+<div class="nav-section"><div class="nav-title">Project</div><a class="nav-link" href="../changelog/" data-nav>Changelog</a>
+<a class="nav-link" href="../contributing/" data-nav>Contributing</a>
+<a class="nav-link" href="../disclaimer/" data-nav>Disclaimer &amp; License</a></div>
+      <div class="no-results" id="noResults" hidden>No matching pages</div>
+    </nav>
+    <div class="sidebar-foot">Free software under <strong>0BSD</strong> · copy anything</div>
+  </aside>
+  <main class="main">
+    <div class="content-wrap">
+      
+      <article class="markdown">
+<h1 id="snipe-for-anime-script">Snipe For Anime Script<a class="anchor" href="#snipe-for-anime-script" aria-hidden="true">#</a></h1>
+<p><strong>Free Lunarium hub script for Snipe For Anime</strong> - Auto Snipe wanderers, Auto Train with automatic x2 tap boost, Auto Equip Best, dummy / stand / gun upgrades, Lucky Wheel, rewards, Auto Tutorial and a full AFK loop with configurable training and sniping times.</p>
+<p><strong>PlaceId:</strong> <code>119411665146303</code> | <strong>Version:</strong> 1.0.0 | <strong>Menu key:</strong> <code>RightShift</code></p>
+<h2 id="load">Load<a class="anchor" href="#load" aria-hidden="true">#</a></h2>
+<pre><code class="language-lua">loadstring(game:HttpGet(&quot;https://raw.githubusercontent.com/mixutin/lunarium-roblox-luas/main/hub.lua&quot;))()</code></pre>
+<p>The hub detects Snipe For Anime and loads the script automatically. You can also run <code>games/snipeforanime.lua</code> directly.</p>
+<h2 id="what-it-does">What it does<a class="anchor" href="#what-it-does" aria-hidden="true">#</a></h2>
+<ul><li><strong>Auto Snipe:</strong> steps onto the shooting zone (ScopeSpot), enters scope and fires the game's own <code>Shoot</code> remote at the best reachable wanderer on the lane. No camera snapping, no cinematic wait - catches are instant.</li><li>Target priority: <strong>Best Zone</strong>, <strong>Highest Rarity</strong>, <strong>New (Index)</strong> or <strong>Closest</strong>.</li><li>Filters: minimum rarity, min / max zone, reach margin, adaptive margin after rejected shots, shot interval.</li><li>Lucky Snipes: optional flag when you own Lucky Snipes and the target zone is at or above your chosen minimum zone.</li><li>Auto hold new catches so they land in your hotbar like the normal scope flow.</li><li><strong>Catch notifications:</strong> every catch pops a WindUI notification with character name, rarity, Zone, size, mutation, NEW tag, income and hotbar slot - so you always see what you got.</li><li><strong>Auto Train:</strong> teleports to your plot training pad, sends the intro phases (<code>ready / grab / toss / flip / down</code>), keeps requesting <code>TrainReady</code> and keeps training active. The dummy pays <strong>Range and cash on every hit</strong>.</li><li><strong>Auto tap boost (x2 hand):</strong> clicks the purple x2 hand bubble automatically whenever the server offers a new <code>TapBubble</code> during training.</li><li><strong>Auto Equip Best:</strong> sends the game's <code>equipBest</code> action on a timer so your pen always runs your best characters.</li><li><strong>Progression:</strong></li><li>Auto upgrade dummy (next dummy tier pays far more Range and cash per hit).</li><li>Auto buy stands (more pen slots = more income).</li><li>Auto buy guns (best affordable or next in order) and auto equip them; guns give more cards / dice on catches.</li><li>Auto place: holds unplaced characters from your hotbar and places them on free pen stands.</li><li>Auto sell: <code>sellAll</code> when your inventory reaches the threshold, on a timer.</li><li><strong>Extras:</strong></li><li>Auto spin Lucky Wheel (walks next to the wheel, checks <code>status</code>, spins when a free / credit spin is ready, optional ornaments / gems spending).</li><li>Auto open gift boxes when ready, auto claim daily reward, auto claim group reward.</li><li><strong>Auto Tutorial:</strong> completes every tutorial step automatically (shoot, hold, place, buy dummy, train, buy gun, shoot again).</li><li><strong>Full AFK Loop (Knife For Animals style):</strong> one toggle that runs everything:</li></ul>
+<ol><li><strong>Progression sweep:</strong> upgrades, guns, stands, Equip Best, sell, place, Lucky Wheel, gifts, daily / group claims.</li><li><strong>Training phase:</strong> goes to the pad, trains, clicks the x2 tap boost bubble. Length configurable in seconds.</li><li><strong>Sniping phase:</strong> enters scope and snipes wanderers with catch popups. Length configurable in seconds.</li><li>Repeat forever while enabled.</li></ol>
+<ul><li><strong>Config:</strong> <code>snipeforanime.json</code> via WindUI ConfigManager. Active automation toggles are never auto-started from a saved config and are never saved as active.</li></ul>
+<h2 id="menu-tabs">Menu tabs<a class="anchor" href="#menu-tabs" aria-hidden="true">#</a></h2>
+<div class="table-wrap"><table><thead><tr><th>Tab</th><th>What is inside</th></tr></thead><tbody><tr><td><strong>Overview</strong></td><td>Presets (Full AFK, Snipe &amp; Sell, Train &amp; Upgrade, Extras, Clear), live account status, session stats, quick actions (Snipe Once, Sell All, Spin Wheel, Equip Best, Start / Stop Full AFK Loop)</td></tr><tr><td><strong>Auto Snipe</strong></td><td>Auto Snipe, Auto hold, catch notifications, priority, minimum rarity, zone range, reach margin, shot interval, Lucky Snipes, status / stats</td></tr><tr><td><strong>Auto Train</strong></td><td>Auto Train, teleport to pad, intro phases, Auto tap boost (x2 hand), TrainReady retry interval, status / stats</td></tr><tr><td><strong>Progression</strong></td><td>Auto upgrade dummy, Auto buy stands, Auto buy guns + mode, Auto Equip Best + interval, Auto place, Auto sell + threshold / interval, Equip Best Now, Sell All Now, account info</td></tr><tr><td><strong>Extras</strong></td><td>Auto spin Lucky Wheel, use ornaments, interval, Spin Wheel Now, Auto open gifts, Auto daily, Auto group reward, Auto Tutorial, status / details</td></tr><tr><td><strong>AFK Loop</strong></td><td>Enable Full AFK Loop toggle, status, current phase + time left, session stats, training phase length (10 - 300 s), sniping phase length (10 - 300 s), help</td></tr><tr><td><strong>Settings</strong></td><td>Menu keybind, config save / load / reset, About, Unload</td></tr></tbody></table></div>
+<h2 id="how-auto-snipe-works">How Auto Snipe works<a class="anchor" href="#how-auto-snipe-works" aria-hidden="true">#</a></h2>
+<ol><li>The hub reads the live lane state from <code>Workspace.Wanderers</code> (every active model has <code>Zone</code>, <code>Row</code>, <code>K</code>, <code>Gun</code>, <code>Rarity</code> attributes) and your current reach from <code>Config.reachRange</code> / <code>Config.reachZ</code>.</li><li>It filters targets in reach (with a safety margin and extra margin after rejections), inside your zone / rarity rules, sorted by your chosen priority.</li><li>It moves to <code>Workspace.SnipeAnime.ScopeSpot</code> (the server only accepts <code>enterScope</code> in the shooting zone), sends <code>enterScope</code>, then invokes the game's <code>Shoot</code> RemoteFunction with <code>(zone, luckyFlag, { row, k, gun })</code>.</li><li>A table result means the catch landed: character, size, mutation, rarity, income, NEW flag, uid and hotbar slot are shown in a notification. <code>nil</code> means the shot was rejected (target moved out of reach or was already taken) - that target is skipped and the loop retries.</li></ol>
+<h2 id="auto-train-and-the-x2-tap-boost">Auto Train and the x2 tap boost<a class="anchor" href="#auto-train-and-the-x2-tap-boost" aria-hidden="true">#</a></h2>
+<ul><li>Standing on your plot pad and sending <code>train</code> makes the server start training; <code>TrainReady</code> is granted after the intro phases (<code>ready / grab / toss / flip / down</code>).</li><li>While <code>Training</code> and <code>TrainReady</code> are active, every training hit pays Range and cash based on your dummy tier:</li></ul>
+<div class="table-wrap"><table><thead><tr><th>Dummy tier</th><th>Cash per hit</th><th>Upgrade price</th></tr></thead><tbody><tr><td>Straw</td><td>10</td><td>5</td></tr><tr><td>Timber</td><td>35</td><td>250</td></tr><tr><td>Jade</td><td>120</td><td>2,500</td></tr><tr><td>Stone</td><td>400</td><td>20,000</td></tr><tr><td>Iron</td><td>1,400</td><td>100,000</td></tr><tr><td>Gilded</td><td>5,000</td><td>1,500,000</td></tr><tr><td>Frost</td><td>18,000</td><td>20,000,000</td></tr></tbody></table></div>
+<ul><li>The purple <strong>x2 hand</strong> button that pops up during training is a tap boost offer. The on-screen button only sends <code>Remotes.Act:FireServer(&quot;tapBoost&quot;)</code>; Auto tap boost sends the same action once for every new <code>TapBubble</code> timestamp the server sets on your player.</li></ul>
+<h2 id="afk-loop-timings">AFK Loop timings<a class="anchor" href="#afk-loop-timings" aria-hidden="true">#</a></h2>
+<ul><li><strong>Training phase length:</strong> 10 - 300 seconds (default 45 s).</li><li><strong>Sniping phase length:</strong> 10 - 300 seconds (default 45 s).</li><li>Every cycle starts with a short progression sweep (about 1.3 s) before the training phase, then snipes, then increments the cycle counter. Progression and extras also keep running in the background during the phases.</li><li>Stopping the loop (toggle or Stop Full AFK Loop) turns off Auto Snipe / Auto Train, sends <code>train false</code> and <code>exitScope</code> cleanly.</li></ul>
+<h2 id="notes">Notes<a class="anchor" href="#notes" aria-hidden="true">#</a></h2>
+<ul><li>Tested on <strong>Project Frost</strong> (free, https://projectfrost.live/) and <strong>Volt</strong> (paid, https://volt.rs).</li><li>Free and open source under the <strong>0BSD license</strong> - copy, modify and reuse anything.</li><li><strong>Use at your own risk. Not responsible for bans. For educational purposes and learning only.</strong></li><li>Technical write-up from decompiling the game: <a href="../dev/decompiled/snipeforanime/">Snipe For Anime technical notes</a>.</li></ul>
+      </article>
+      <nav class="pager">
+    <a class="pager-prev" href="../stealanegg/"><span>Previous</span><strong>Steal An Egg</strong></a>
+    <a class="pager-next" href="../dev/"><span>Next</span><strong>How we make the scripts</strong></a>
+  </nav>
+      <footer class="site-footer">
+        <span>lunarium · free &amp; open source under 0BSD · tested on <a href="https://projectfrost.live/" target="_blank" rel="noopener">Project Frost</a> (free) and <a href="https://volt.rs/" target="_blank" rel="noopener">Volt</a> (paid)</span>
+        <span>Use at your own risk — not responsible for bans. Educational purposes and learning only.</span>
+      </footer>
+    </div>
+    <aside class="toc"><div class="toc-title">On this page</div><a href="#load">Load</a><a href="#what-it-does">What it does</a><a href="#menu-tabs">Menu tabs</a><a href="#how-auto-snipe-works">How Auto Snipe works</a><a href="#auto-train-and-the-x2-tap-boost">Auto Train and the x2 tap boost</a><a href="#afk-loop-timings">AFK Loop timings</a><a href="#notes">Notes</a></aside>
+  </main>
+</div>
+<script src="../assets/app.js?v=aeb2bfdc00"></script>
+
+</body>
+</html>

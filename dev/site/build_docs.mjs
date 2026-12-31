@@ -29,6 +29,7 @@ const SECTIONS = [
       { slug: "killstreak", file: "killstreak.md", title: "Killstreak", nav: "Killstreak", desc: "Free Killstreak script: ESP, aim assist, silent aim, rage tools and presets.", script: "games/killstreak.lua" },
       { slug: "sabersim", file: "sabersim.md", title: "Saber Simulator", nav: "Saber Simulator", desc: "Free Saber Simulator script: auto swing, auto sell, instant sell.", script: "games/sabersim.lua" },
       { slug: "stealanegg", file: "stealanegg.md", title: "Steal An Egg", nav: "Steal An Egg", desc: "Free Steal An Egg script: Auto Steal best egg, Ground Glide + Speed Boost, Auto Treadmill Speed Power, Auto Place & Hatch, Auto Equip Best, trails, upgrades and full AFK loop.", script: "games/stealanegg.lua" },
+      { slug: "snipeforanime", file: "snipeforanime.md", title: "Snipe For Anime", nav: "Snipe For Anime", desc: "Free Snipe For Anime script: Auto Snipe, Auto Train with x2 tap boost, Auto Equip Best, dummy/stand/gun upgrades, Lucky Wheel, Auto Tutorial and full AFK loop with training and sniping times.", script: "games/snipeforanime.lua" },
     ],
   },
   {
@@ -41,6 +42,7 @@ const SECTIONS = [
       { slug: "dev/decompiled/fisch", file: "decompiled-fisch.md", title: "Fisch — technical notes", nav: "Fisch internals", desc: "Fisch technical notes: fishing rod states, inventory and SellAll, Nuke minigame math, Rod of the Forgotten Fang recipe and drop pool, WindUI layout internals." },
       { slug: "dev/decompiled/gakuran", file: "decompiled-gakuran.md", title: "Gakuran — technical notes", nav: "Gakuran internals", desc: "Gakuran combat model notes: victim-confirmed hits, BlockAck, CombatActionToken lockout, parry window, evade i-frames and automation design." },
       { slug: "dev/decompiled/stealanegg", file: "decompiled-stealanegg.md", title: "Steal An Egg — technical notes", nav: "Steal An Egg internals", desc: "Steal An Egg remote map, egg lifecycle, guard escape math, Speed Power treadmill formulas, anti-cheat movement tests (ground glide vs flying) and the WindUI duplicate-menu fix." },
+      { slug: "dev/decompiled/snipeforanime", file: "decompiled-snipeforanime.md", title: "Snipe For Anime - technical notes", nav: "Snipe For Anime internals", desc: "Snipe For Anime technical notes: Act action map, Shoot RemoteFunction payload, enterScope zone requirement, lane reach math, training phases, TapBubble x2 tap boost, Lucky Wheel and tutorial states." },
       { slug: "dev/tools", file: "tools.md", title: "Tools & probes", nav: "Tools & probes", desc: "Open-source Lunarium development tools: publish_github.mjs, dumper.lua, volt_dump_scripts.luau, batch_decompile.py and research probes." },
       { slug: "dev/skills", file: "skills.md", title: "OpenCode skills", nav: "OpenCode skills", desc: "Our OpenCode AI agent skills for Volt and Roblox script development, published under 0BSD so you can make AI scripts too." },
       { slug: "blog", file: "blog.md", title: "Blog — how we made everything", nav: "Blog", desc: "How we built the Lunarium Roblox script hub: WindUI top tabs, Fisch nuke math, Knife For Animals research, decompilation pipeline, open-source tools and skills." },

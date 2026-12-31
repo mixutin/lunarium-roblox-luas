@@ -8,5 +8,6 @@ Technical notes from our decompilation and live research, published for **educat
 | [Fisch](/dev/decompiled/fisch/) | `16732694052` | Fishing rod state machine, inventory/sell All, Nuke minigame math, Rod of the Forgotten Fang recipe and drop pool, Ruinous Oath notes, WindUI layout internals |
 | [Gakuran](/dev/decompiled/gakuran/) | `128736949265057` | Combat model, block/parry timing, attack lockout, evade i-frames, automation design |
 | [Steal An Egg](/dev/decompiled/stealanegg/) | `107778070777162` | Remote map, egg lifecycle, guard escape math, Speed Power treadmill formulas, anti-cheat movement tests (ground glide vs flying), WindUI duplicate-menu fix |
+| [Snipe For Anime](/dev/decompiled/snipeforanime/) | `119411665146303` | Act action map, Shoot RemoteFunction payload, enterScope shooting-zone requirement, lane reach math, training phases, TapBubble x2 tap boost, Lucky Wheel, tutorial states |
 
 > Want to know how we produced these notes? See the [Decompilation guide](/dev/decompiling/) and the [Tools](/dev/tools/) page.

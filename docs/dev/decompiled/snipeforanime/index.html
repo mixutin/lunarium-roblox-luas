@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Snipe For Anime - technical notes | Lunarium Docs</title>
+<meta name="description" content="Snipe For Anime technical notes: Act action map, Shoot RemoteFunction payload, enterScope zone requirement, lane reach math, training phases, TapBubble x2 tap boost, Lucky Wheel and tutorial states.">
+<meta name="robots" content="index, follow">
+<meta name="author" content="lunarium">
+<link rel="canonical" href="https://mixutin.github.io/lunarium-roblox-luas/dev/decompiled/snipeforanime/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Lunarium Docs">
+<meta property="og:title" content="Snipe For Anime - technical notes | Lunarium Docs">
+<meta property="og:description" content="Snipe For Anime technical notes: Act action map, Shoot RemoteFunction payload, enterScope zone requirement, lane reach math, training phases, TapBubble x2 tap boost, Lucky Wheel and tutorial states.">
+<meta property="og:url" content="https://mixutin.github.io/lunarium-roblox-luas/dev/decompiled/snipeforanime/">
+<meta property="og:image" content="https://mixutin.github.io/lunarium-roblox-luas/assets/social-preview.png">
+<meta property="og:image:width" content="1280">
+<meta property="og:image:height" content="640">
+<meta property="og:image:alt" content="lunarium.space — Roblox Script Hub banner">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://mixutin.github.io/lunarium-roblox-luas/assets/social-preview.png">
+<link rel="icon" type="image/png" href="../../../assets/logo.png">
+<link rel="apple-touch-icon" href="../../../assets/logo-512.png">
+<link rel="stylesheet" href="../../../assets/style.css?v=aeb2bfdc00">
+<script>(function(){try{var t=localStorage.getItem('lunarium-theme');if(t)document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Snipe For Anime - technical notes","description":"Snipe For Anime technical notes: Act action map, Shoot RemoteFunction payload, enterScope zone requirement, lane reach math, training phases, TapBubble x2 tap boost, Lucky Wheel and tutorial states.","url":"https://mixutin.github.io/lunarium-roblox-luas/dev/decompiled/snipeforanime/","isPartOf":{"@type":"WebSite","name":"Lunarium Docs","url":"https://mixutin.github.io/lunarium-roblox-luas/"},"license":"https://opensource.org/license/0bsd"}</script>
+</head>
+<body>
+<header class="topbar">
+  <button class="icon-btn menu-btn" id="menuBtn" aria-label="Open navigation"><span></span><span></span><span></span></button>
+  <a class="brand" href="../../../"><img class="brand-logo" src="../../../assets/logo.png" alt="lunarium logo" width="30" height="30" style="width:30px;height:30px;object-fit:contain;display:block"><span class="brand-name">lunarium</span><span class="brand-badge">docs</span></a>
+  <div class="search-wrap"><input id="navSearch" type="search" placeholder="Search documentation..." autocomplete="off" aria-label="Search documentation"><kbd>/</kbd></div>
+  <div class="topbar-actions">
+    <a class="top-link" href="https://github.com/mixutin/lunarium-roblox-luas" target="_blank" rel="noopener">GitHub</a>
+    <button class="icon-btn" id="themeBtn" aria-label="Toggle dark mode" title="Toggle light / dark">◐</button>
+  </div>
+</header>
+<div class="layout">
+  <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+  <aside class="sidebar" id="sidebar">
+    <nav class="nav" aria-label="Documentation">
+      <div class="nav-section"><div class="nav-title">Getting started</div><a class="nav-link" href="../../../" data-nav>Introduction</a></div>
+<div class="nav-section"><div class="nav-title">Scripts</div><a class="nav-link" href="../../../knifeforanimals/" data-nav>Knife For Animals</a>
+<a class="nav-link" href="../../../fisch/" data-nav>Fisch</a>
+<a class="nav-link" href="../../../gakuran/" data-nav>Gakuran</a>
+<a class="nav-link" href="../../../rivals/" data-nav>Rivals</a>
+<a class="nav-link" href="../../../killstreak/" data-nav>Killstreak</a>
+<a class="nav-link" href="../../../sabersim/" data-nav>Saber Simulator</a>
+<a class="nav-link" href="../../../stealanegg/" data-nav>Steal An Egg</a>
+<a class="nav-link" href="../../../snipeforanime/" data-nav>Snipe For Anime</a></div>
+<div class="nav-section"><div class="nav-title">Development</div><a class="nav-link" href="../../../dev/" data-nav>How we make the scripts</a>
+<a class="nav-link" href="../../../dev/decompiling/" data-nav>Decompiling games</a>
+<a class="nav-link" href="../../../dev/decompiled/" data-nav>Decompiled game docs</a>
+<a class="nav-link" href="../../../dev/decompiled/knifeforanimals/" data-nav>Knife For Animals internals</a>
+<a class="nav-link" href="../../../dev/decompiled/fisch/" data-nav>Fisch internals</a>
+<a class="nav-link" href="../../../dev/decompiled/gakuran/" data-nav>Gakuran internals</a>
+<a class="nav-link" href="../../../dev/decompiled/stealanegg/" data-nav>Steal An Egg internals</a>
+<a class="nav-link active" href="../../../dev/decompiled/snipeforanime/" data-nav>Snipe For Anime internals</a>
+<a class="nav-link" href="../../../dev/tools/" data-nav>Tools &amp; probes</a>
+<a class="nav-link" href="../../../dev/skills/" data-nav>OpenCode skills</a>
+<a class="nav-link" href="../../../blog/" data-nav>Blog</a></div>
+<div class="nav-section"><div class="nav-title">Community</div><a class="nav-link" href="../../../board/" data-nav>Requests &amp; suggestions</a></div>
+<div class="nav-section"><div class="nav-title">Project</div><a class="nav-link" href="../../../changelog/" data-nav>Changelog</a>
+<a class="nav-link" href="../../../contributing/" data-nav>Contributing</a>
+<a class="nav-link" href="../../../disclaimer/" data-nav>Disclaimer &amp; License</a></div>
+      <div class="no-results" id="noResults" hidden>No matching pages</div>
+    </nav>
+    <div class="sidebar-foot">Free software under <strong>0BSD</strong> · copy anything</div>
+  </aside>
+  <main class="main">
+    <div class="content-wrap">
+      
+      <article class="markdown">
+<h1 id="snipe-for-anime---technical-notes">Snipe For Anime - technical notes<a class="anchor" href="#snipe-for-anime---technical-notes" aria-hidden="true">#</a></h1>
+<p>Technical notes from decompiling and live-probing <strong>Snipe For Anime</strong> (PlaceId <code>119411665146303</code>) for the Lunarium hub script, published for <strong>educational purposes and learning only</strong>.</p>
+<p>The client was dumped with <code>getscriptbytecode</code> (984 scripts from ReplicatedStorage, ReplicatedFirst, StarterPlayer, PlayerScripts, PlayerGui and Workspace) and decompiled in batch. Live probes verified every remote below on the live game.</p>
+<h2 id="client-architecture">Client architecture<a class="anchor" href="#client-architecture" aria-hidden="true">#</a></h2>
+<div class="table-wrap"><table><thead><tr><th>Area</th><th>What is inside</th></tr></thead><tbody><tr><td><code>ReplicatedStorage.Shared</code></td><td><code>Config</code> (zones, biomes, rarities, characters, guns, training targets, prices), <code>Upgrades</code>, <code>CatchOdds</code>, <code>Luck</code>, <code>LuckyWheel</code>, <code>Objectives</code>, plus <code>Remotes</code> folder</td></tr><tr><td><code>ReplicatedStorage.Shared.Remotes</code></td><td>14 remotes: <code>Shoot</code>, <code>Fx</code>, <code>Sync</code>, <code>Act</code>, <code>Codes</code>, <code>Profile</code>, <code>Plaza</code>, <code>GoblinShoot</code>, <code>Goblin</code>, <code>RareCatch</code>, <code>AdminCommand</code>, <code>AdminBroadcast</code>, <code>Pvp</code>, <code>Guild</code></td></tr><tr><td><code>ReplicatedStorage.LuckyWheelRequest</code></td><td>RemoteFunction for Lucky Wheel <code>status</code> and <code>spin</code></td></tr><tr><td><code>StarterPlayerScripts.Client</code></td><td>main LocalScript wiring <code>ClientModules</code> (154 modules), <code>UIKit</code> (33) and <code>Pvp</code> (55)</td></tr><tr><td>Key client modules</td><td><code>State</code> (holds <code>State.data</code>), <code>Wanderers</code> (lane simulation + <code>pick</code>), <code>Scope</code> (scope + <code>Shoot</code> invoke), <code>Training</code>, <code>TrainIntro</code>, <code>TapBoost</code>, <code>HotbarUI</code>, <code>InventoryPanel</code>, <code>SellUI</code>, <code>GunShopUI</code>, <code>ClassUI</code>, <code>LuckyWheel</code> LocalScript, <code>Tutorial</code></td></tr></tbody></table></div>
+<p><code>Remotes.Sync</code> pushes the whole player save (<code>State.data</code>) to the client on every change. Important fields: <code>Money</code>, <code>Range</code>, <code>Shots</code>, <code>Gun</code>, <code>Guns</code>, <code>Inv</code> (uid -&gt; <code>{c, s, m}</code>), <code>Index</code>, <code>Hotbar</code> (slot -&gt; uid), <code>Placed</code> (stand -&gt; uid), <code>Stands</code>, <code>BestCatch</code>, <code>Best</code>, <code>LuckySnipes</code>, <code>Ornaments</code>, <code>Gifts</code>, <code>Daily</code>, <code>Mastery</code>, <code>Obj</code>, <code>Tut</code> (via player attribute).</p>
+<h2 id="act-remote-action-names-selected-from-client-code">Act remote action names (selected, from client code)<a class="anchor" href="#act-remote-action-names-selected-from-client-code" aria-hidden="true">#</a></h2>
+<p><code>Act</code> is a single RemoteEvent carrying an action string as the first argument:</p>
+<div class="table-wrap"><table><thead><tr><th>Action</th><th>Arguments</th><th>Use</th></tr></thead><tbody><tr><td><code>enterScope</code> / <code>exitScope</code></td><td><code>test</code> boolean (optional)</td><td>enter / leave scope; server sets <code>Scoping</code> attribute</td></tr><tr><td><code>train</code></td><td><code>true</code> / <code>false</code></td><td>start / stop plot dummy training</td></tr><tr><td><code>trainPhase</code></td><td><code>&quot;ready&quot;</code>, <code>&quot;grab&quot;</code>, <code>&quot;toss&quot;</code>, <code>&quot;flip&quot;</code>, <code>&quot;down&quot;</code></td><td>training intro + readiness phases</td></tr><tr><td><code>tapBoost</code></td><td>none</td><td>click the purple x2 hand training offer (<code>TapBubble</code>)</td></tr><tr><td><code>hold</code> / <code>holdUid</code></td><td>slot number / uid</td><td>hold a hotbar character (or egg)</td></tr><tr><td><code>placeHeld</code></td><td><code>Vector3</code> ground point</td><td>place held character on a free pen stand</td></tr><tr><td><code>equipBest</code></td><td>none</td><td>Equip Best for the pen</td></tr><tr><td><code>sellAll</code>, <code>sellMany</code>, <code>sell</code>, <code>pickUp</code></td><td>none / <code>{[uid]=count}</code> / uid</td><td>inventory selling</td></tr><tr><td><code>buyGun</code></td><td>gun id (e.g. <code>&quot;Bamboo&quot;</code>)</td><td>buy if unowned, equip if owned</td></tr><tr><td><code>signTap</code></td><td><code>&quot;dummy&quot;</code> / <code>&quot;stand&quot;</code></td><td>buy / upgrade training dummy or pen stand</td></tr><tr><td><code>buyStand</code></td><td>none</td><td>same as stand sign</td></tr><tr><td><code>openEgg</code></td><td>hotbar egg key</td><td>open an egg</td></tr><tr><td><code>OpenGift</code></td><td>gift index</td><td>open ready gift box</td></tr><tr><td><code>ClaimDaily</code>, <code>ClaimGroupReward</code></td><td>none</td><td>rewards</td></tr><tr><td><code>Purchase</code>, <code>classRoll</code>, <code>tutPing</code>, <code>tutCelebrated</code>, <code>introPing</code></td><td>varies</td><td>shops, class rolls, tutorial telemetry</td></tr></tbody></table></div>
+<h2 id="shoot-remotefunction-snipe-protocol">Shoot RemoteFunction (snipe protocol)<a class="anchor" href="#shoot-remotefunction-snipe-protocol" aria-hidden="true">#</a></h2>
+<p>The scope flow in <code>ClientModules.Scope</code>:</p>
+<pre><code class="language-lua">Remotes.Shoot:InvokeServer(zoneIndex, luckyArg, {
+    row = target:GetAttribute(&quot;Row&quot;),
+    k = target:GetAttribute(&quot;K&quot;),
+    gun = target:GetAttribute(&quot;Gun&quot;),
+})</code></pre>
+<ul><li><code>zoneIndex</code> is the wanderer zone number returned by <code>Wanderers.pick</code> (<code>zi</code>).</li><li><code>luckyArg</code> is <code>&quot;snipe&quot;</code> when the player toggles Lucky Snipes with <code>LuckySnipes &gt; 0</code>, otherwise <code>nil</code>.</li><li><code>enterScope</code> must succeed first: the server sets the <code>Scoping</code> player attribute. <strong>The server only accepts <code>enterScope</code> when the character is in the shooting zone near <code>Workspace.SnipeAnime.ScopeSpot</code> (0, 1, -30).</strong> Standing at a plot or the wheel returns no <code>Scoping</code> attribute and <code>Shoot</code> returns <code>nil</code>.</li><li>Live result table fields: <code>char</code>, <code>uid</code>, <code>slot</code>, <code>zone</code>, <code>isNew</code>, <code>size</code>, <code>mutation</code>, <code>income</code>, <code>luck</code>, <code>diceLuck</code>, <code>odds</code>, <code>luckySnipesLeft</code>, <code>maxRange</code>, <code>overshoot</code>, <code>cards</code>, <code>dice</code>.</li><li><code>nil</code> means rejected: target already taken, out of reach, or stale attributes. Rapid probing showed borderline targets near the reach wall fail first - an adaptive reach margin fixes most of it.</li><li>Result <code>slot</code> means the caught character went to that hotbar slot; the normal flow sends <code>hold &lt;slot&gt;</code> after the cinematic, or <code>holdUid &lt;uid&gt;</code> when no slot was used.</li></ul>
+<h3 id="lane-zones-and-reach">Lane, zones and reach<a class="anchor" href="#lane-zones-and-reach" aria-hidden="true">#</a></h3>
+<ul><li><code>Config.LANE_ORIGIN_Z = -28</code>, <code>LANE_WIDTH = 78</code>, <code>LANE_FLOOR = -15</code>.</li><li>22 zones, each 96 studs (192 for the last few) along -Z with gate Z positions in <code>Config.GATES</code>. Zone range requirements start at 0, 500, 15,000, 96,000, 384,000 ... (<code>ZONE_RANGE_GROWTH = 4</code>).</li><li><code>Config.reachZ(Config.reachRange(data))</code> converts your <code>Range</code> stat into the reachable Z line. Targets with <code>pivot.Z &gt;= reachZ - 0.5</code> are in reach.</li><li><code>RangeCap.pick(LocalPlayer, range)</code> can clamp reach when the player attribute <code>RangeCap</code> is lower (events); client <code>Scope.wallZ</code> honours it.</li><li>Wanderer models live in <code>Workspace.Wanderers</code> with attributes <code>Zone</code>, <code>Row</code>, <code>K</code>, <code>Gun</code>, <code>Rarity</code>, <code>RestSlot</code>. Resting pool models sit at Y around 14,000; active lane models sit around Y -15.</li></ul>
+<h2 id="training-protocol">Training protocol<a class="anchor" href="#training-protocol" aria-hidden="true">#</a></h2>
+<ul><li><code>Act(&quot;train&quot;, true)</code> starts training when on your plot pad; <code>Training</code>, <code>TrainReady</code>, <code>TrainAnim</code>, <code>TrainPhase</code> and <code>TrainGun</code> are player attributes replicated by the server.</li><li>The first time (<code>TrainAnim = true</code>) the client cinematic (<code>TrainIntro</code>) sends <code>trainPhase</code> <code>grab -&gt; toss -&gt; flip -&gt; down</code>, then retries <code>ready</code> every second until the server sets <code>TrainReady</code>.</li><li>While <code>Training</code> and <code>TrainReady</code> are true, server training hits pay <code>Range</code> and cash equal to the dummy tier's <code>perHit</code>:</li></ul>
+<div class="table-wrap"><table><thead><tr><th>Tier</th><th>perHit</th><th>Price</th></tr></thead><tbody><tr><td>Straw</td><td>10</td><td>5</td></tr><tr><td>Timber</td><td>35</td><td>250</td></tr><tr><td>Jade</td><td>120</td><td>2,500</td></tr><tr><td>Stone</td><td>400</td><td>20,000</td></tr><tr><td>Iron</td><td>1,400</td><td>100,000</td></tr><tr><td>Gilded</td><td>5,000</td><td>1,500,000</td></tr><tr><td>Frost</td><td>18,000</td><td>20,000,000</td></tr><tr><td>Samurai</td><td>65,000</td><td>240,000,000</td></tr></tbody></table></div>
+<ul><li>The dummy sign (<code>SA.DummySign</code>) and stand sign (<code>SA.SlotSign</code>) expose their next <code>Price</code> as an attribute; <code>Act(&quot;signTap&quot;, &quot;dummy&quot; | &quot;stand&quot;)</code> buys / upgrades them.</li><li><strong>Tap boost (x2 hand):</strong> <code>TapBoost</code> module shows the purple hand bubble while <code>LocalPlayer:GetAttribute(&quot;TapBubble&quot;)</code> is a future server timestamp. Tapping the button sends <code>Remotes.Act:FireServer(&quot;tapBoost&quot;)</code>; the module only fires once per <code>TapBubble</code> value. The hub sends the same action whenever <code>TapBubble</code> changes and is still active.</li></ul>
+<h2 id="lucky-wheel">Lucky Wheel<a class="anchor" href="#lucky-wheel" aria-hidden="true">#</a></h2>
+<ul><li><code>LuckyWheelRequest:InvokeServer(&quot;status&quot;)</code> -&gt; <code>{ canBuy, credits, ornaments, ready, ... }</code>; <code>ready</code> is the next free-spin server time, <code>credits</code> are free spin credits, <code>ornaments</code> are gems (<code>SpinCost = 2</code>).</li><li><code>LuckyWheelRequest:InvokeServer(&quot;spin&quot;)</code> returns the prize or <code>{ error = &quot;Step closer to the wheel&quot; }</code> when the character is not near the wheel (face part at about <code>-107.7, 8.3, -14.7</code>). Teleporting next to the wheel face works; the wheel check is skipped while <code>Training</code> is active because the training module pins the character to the pad.</li></ul>
+<h2 id="tutorial-states">Tutorial states<a class="anchor" href="#tutorial-states" aria-hidden="true">#</a></h2>
+<p><code>LocalPlayer:GetAttribute(&quot;Tut&quot;)</code> walks through: <code>ENTER_SHOOT_ZONE -&gt; OBTAIN_CHARACTER -&gt; EQUIP_CHARACTER -&gt; PLACE_CHARACTER -&gt; BUY_DUMMY -&gt; EARN_CASH -&gt; TRAIN -&gt; BUY_UPGRADE / EQUIP_GUN -&gt; USE_UPGRADE -&gt; COMPLETED</code>, with <code>TutInfo</code> JSON giving <code>step</code>, <code>total</code>, <code>price</code>, <code>kind</code>, <code>gun</code>, <code>gunName</code>, <code>slot</code>, <code>money</code>.</p>
+<ul><li><code>ENTER_SHOOT_ZONE</code>, <code>OBTAIN_CHARACTER</code>, <code>USE_UPGRADE</code>: one successful <code>Shoot</code> invoke advances the step.</li><li><code>EQUIP_CHARACTER</code>: <code>Act(&quot;hold&quot;, slot)</code> (or <code>holdUid</code>), then <code>PLACE_CHARACTER</code>: <code>Act(&quot;placeHeld&quot;, groundPointInsidePen)</code>.</li><li><code>BUY_DUMMY</code>: <code>Act(&quot;signTap&quot;, &quot;dummy&quot;)</code>; <code>TRAIN</code>: auto training; <code>BUY_UPGRADE</code> / <code>EQUIP_GUN</code>: <code>Act(&quot;buyGun&quot;, TutInfo.gun)</code>.</li></ul>
+<h2 id="gun-shop-progression-data">Gun shop &amp; progression data<a class="anchor" href="#gun-shop-progression-data" aria-hidden="true">#</a></h2>
+<ul><li><code>Config.Guns</code> has 24 entries with <code>id</code>, <code>name</code>, <code>model</code>, <code>price</code>, <code>rarity</code>, <code>cards</code>, <code>scoped</code>, <code>pistol</code>. Buying / equipping both use <code>Act(&quot;buyGun&quot;, id)</code>; the button label decides whether it becomes owned or equipped.</li><li><code>State.data.Guns</code> is a map of owned gun ids, <code>State.data.Gun</code> is the equipped id.</li><li>Money / Range / Income are mirrored on player attributes (<code>Money</code>, <code>Range</code>, <code>Income</code>) so UI updates are instant.</li></ul>
+<h2 id="anti-cheat-notes-live-probe">Anti-cheat notes (live probe)<a class="anchor" href="#anti-cheat-notes-live-probe" aria-hidden="true">#</a></h2>
+<ul><li>No local <code>Kick</code> or heap-monitor trap was found in the dumped client scripts (unlike some other games).</li><li>Server-side validation seen live: <code>enterScope</code> needs the shooting zone position, <code>Shoot</code> validates zone / row / spawn key / gun against live lane spawns and reach, <code>spin</code> needs proximity to the wheel. Rejections simply return <code>nil</code> / an error table; no kicks were observed during probing.</li></ul>
+<h2 id="files">Files<a class="anchor" href="#files" aria-hidden="true">#</a></h2>
+<ul><li>Script catalogue and map: <code>sfa_map.txt</code> (990 entries, 984 dumped scripts) in the Volt workspace during research.</li><li>Hub script: <code>games/snipeforanime.lua</code> (source <code>lunarium.snipeforanime.luau</code>, comment-stripped on publish).</li></ul>
+      </article>
+      <nav class="pager">
+    <a class="pager-prev" href="../../../dev/decompiled/stealanegg/"><span>Previous</span><strong>Steal An Egg — technical notes</strong></a>
+    <a class="pager-next" href="../../../dev/tools/"><span>Next</span><strong>Tools &amp; probes</strong></a>
+  </nav>
+      <footer class="site-footer">
+        <span>lunarium · free &amp; open source under 0BSD · tested on <a href="https://projectfrost.live/" target="_blank" rel="noopener">Project Frost</a> (free) and <a href="https://volt.rs/" target="_blank" rel="noopener">Volt</a> (paid)</span>
+        <span>Use at your own risk — not responsible for bans. Educational purposes and learning only.</span>
+      </footer>
+    </div>
+    <aside class="toc"><div class="toc-title">On this page</div><a href="#client-architecture">Client architecture</a><a href="#act-remote-action-names-selected-from-client-code">Act remote action names (selected, from client code)</a><a href="#shoot-remotefunction-snipe-protocol">Shoot RemoteFunction (snipe protocol)</a><a href="#training-protocol">Training protocol</a><a href="#lucky-wheel">Lucky Wheel</a><a href="#tutorial-states">Tutorial states</a><a href="#gun-shop-progression-data">Gun shop &amp; progression data</a><a href="#anti-cheat-notes-live-probe">Anti-cheat notes (live probe)</a><a href="#files">Files</a></aside>
+  </main>
+</div>
+<script src="../../../assets/app.js?v=aeb2bfdc00"></script>
+
+</body>
+</html>

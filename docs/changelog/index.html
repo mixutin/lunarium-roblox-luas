@@ -46,7 +46,8 @@
 <a class="nav-link" href="../rivals/" data-nav>Rivals</a>
 <a class="nav-link" href="../killstreak/" data-nav>Killstreak</a>
 <a class="nav-link" href="../sabersim/" data-nav>Saber Simulator</a>
-<a class="nav-link" href="../stealanegg/" data-nav>Steal An Egg</a></div>
+<a class="nav-link" href="../stealanegg/" data-nav>Steal An Egg</a>
+<a class="nav-link" href="../snipeforanime/" data-nav>Snipe For Anime</a></div>
 <div class="nav-section"><div class="nav-title">Development</div><a class="nav-link" href="../dev/" data-nav>How we make the scripts</a>
 <a class="nav-link" href="../dev/decompiling/" data-nav>Decompiling games</a>
 <a class="nav-link" href="../dev/decompiled/" data-nav>Decompiled game docs</a>
@@ -54,6 +55,7 @@
 <a class="nav-link" href="../dev/decompiled/fisch/" data-nav>Fisch internals</a>
 <a class="nav-link" href="../dev/decompiled/gakuran/" data-nav>Gakuran internals</a>
 <a class="nav-link" href="../dev/decompiled/stealanegg/" data-nav>Steal An Egg internals</a>
+<a class="nav-link" href="../dev/decompiled/snipeforanime/" data-nav>Snipe For Anime internals</a>
 <a class="nav-link" href="../dev/tools/" data-nav>Tools &amp; probes</a>
 <a class="nav-link" href="../dev/skills/" data-nav>OpenCode skills</a>
 <a class="nav-link" href="../blog/" data-nav>Blog</a></div>
@@ -71,6 +73,9 @@
       <article class="markdown">
 <h1 id="changelog">Changelog<a class="anchor" href="#changelog" aria-hidden="true">#</a></h1>
 <p>All notable changes to Lunarium. The canonical file is <a href="https://github.com/mixutin/lunarium-roblox-luas/blob/main/CHANGELOG.md" target="_blank" rel="noopener"><code>CHANGELOG.md</code></a> in the repository.</p>
+<h2 id="2026-12-31">2026-12-31<a class="anchor" href="#2026-12-31" aria-hidden="true">#</a></h2>
+<h3 id="snipe-for-anime-100---new-game-hub-180">Snipe For Anime 1.0.0 - new game + hub 1.8.0<a class="anchor" href="#snipe-for-anime-100---new-game-hub-180" aria-hidden="true">#</a></h3>
+<ul><li>Added <code>games/snipeforanime.lua</code> (PlaceId <code>119411665146303</code>) and registered it in <code>hub.lua</code> (hub v1.8.0). Docs: <a href="../snipeforanime/">Snipe For Anime script</a> and <a href="../dev/decompiled/snipeforanime/">technical notes</a>.</li><li><strong>Auto Snipe:</strong> invokes the game's <code>Shoot</code> remote for the best reachable wanderer after stepping onto <code>ScopeSpot</code> and entering scope; priorities Best Zone / Highest Rarity / New (Index) / Closest, min rarity, zone range, reach margin with adaptive retry, Lucky Snipes and auto hold.</li><li><strong>Catch notifications:</strong> WindUI popup for every catch with character, rarity, zone, size, mutation, NEW tag, income and slot.</li><li><strong>Auto Train + x2 tap boost:</strong> pad teleport, intro phases, TrainReady retries, automatic click of the purple x2 hand <code>TapBubble</code> offer; pays Range and cash per dummy tier.</li><li><strong>Auto Equip Best</strong> on a timer, auto upgrade dummy, auto buy stands, auto buy / equip guns, auto place hotbar characters, auto sell with threshold + interval.</li><li><strong>Extras:</strong> Lucky Wheel auto spin (with optional ornaments), gift boxes, daily / group rewards, Auto Tutorial helper.</li><li><strong>Full AFK Loop:</strong> progression sweep -&gt; training phase -&gt; sniping phase -&gt; repeat with configurable training and sniping times (10-300 s). Active toggles never auto-start from config.</li></ul>
 <h2 id="2026-12-30">2026-12-30<a class="anchor" href="#2026-12-30" aria-hidden="true">#</a></h2>
 <h3 id="steal-an-egg-100-new-game-hub-170">Steal An Egg 1.0.0 — new game + hub 1.7.0<a class="anchor" href="#steal-an-egg-100-new-game-hub-170" aria-hidden="true">#</a></h3>
 <ul><li>Added <code>games/stealanegg.lua</code> (PlaceId <code>107778070777162</code>) and registered it in <code>hub.lua</code> (hub v1.7.0). Full docs: <a href="../stealanegg/">Steal An Egg script</a> and <a href="../dev/decompiled/stealanegg/">technical notes</a>.</li><li><strong>Auto Steal (best egg you can):</strong> ranks eggs by expected pet income, targets only areas you can really escape (sign requirements + guard chase-speed check), carries eggs to the safe line, retries or trains more Speed Power if caught.</li><li><strong>Ground Glide:</strong> ground-level slide in normal Running state; tested safe at 1.25×/1.30×/1.35×/1.40×, rubber-banded at 1.50×, killed at 2.00×; flying in the air gets killed, so glide stays grounded.</li><li><strong>Speed Boost (risky, optional):</strong> capped at 1.40×, default 1.35×.</li><li><strong>Auto Train (treadmill Speed Power), Auto Place &amp; Hatch, Auto Equip Best, auto-sell rarities, weak pet cleanup, auto base/treadmill upgrades, auto-buy &amp; equip best trail, codex redeem and a Full AFK Loop</strong> (progression → place &amp; hatch → steal → place &amp; hatch → train).</li><li><strong>Fixes:</strong> WindUI sandboxed into <code>PlayerGui</code> so reloads destroy old menus (one menu only), plot routes avoid the treadmill pad, knocked-down handling before carrying.</li></ul>
@@ -102,7 +107,7 @@
         <span>Use at your own risk — not responsible for bans. Educational purposes and learning only.</span>
       </footer>
     </div>
-    <aside class="toc"><div class="toc-title">On this page</div><a href="#2026-12-30">2026-12-30</a></aside>
+    <aside class="toc"><div class="toc-title">On this page</div><a href="#2026-12-31">2026-12-31</a><a href="#2026-12-30">2026-12-30</a></aside>
   </main>
 </div>
 <script src="../assets/app.js?v=aeb2bfdc00"></script>

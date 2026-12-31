@@ -8,7 +8,7 @@
 
 # Lunarium — Free Roblox Scripts Hub & Documentation
 
-**Free, open-source Roblox scripts for anyone to use — and free software you can copy.** Lunarium is a multi-game Roblox script hub with loadstring scripts for **Knife For Animals**, **Fisch**, **Steal An Egg**, **Gakuran**, **Rivals**, **Killstreak** and **Saber Simulator**. No key system, no ads, hosted on GitHub Pages, and every update is committed to this public repository. A mirror of **WindUI** is included so the scripts load fast and reliably.
+**Free, open-source Roblox scripts for anyone to use — and free software you can copy.** Lunarium is a multi-game Roblox script hub with loadstring scripts for **Knife For Animals**, **Fisch**, **Steal An Egg**, **Gakuran**, **Rivals**, **Killstreak**, **Saber Simulator** and **Snipe For Anime**. No key system, no ads, hosted on GitHub Pages, and every update is committed to this public repository. A mirror of **WindUI** is included so the scripts load fast and reliably.
 
 [![GitHub Pages](https://img.shields.io/badge/docs-GitHub%20Pages-3ddc84)](https://mixutin.github.io/lunarium-roblox-luas/)
 [![License: 0BSD](https://img.shields.io/badge/license-0BSD-blue)](LICENSE)
@@ -41,6 +41,7 @@ Run it in any supported game. The hub reads your game's `PlaceId` and downloads 
 | **Rivals** | `17625359962`, `117398147513099` | [`games/rivals.lua`](https://raw.githubusercontent.com/mixutin/lunarium-roblox-luas/main/games/rivals.lua) | ESP, silent aim, auto shoot, wallbang, Anti-Katana, gun mods (rapid fire, infinite ammo, no recoil, no spread, fast reload, instant equip, fast projectiles), auto respawn, presets |
 | **Killstreak** | `138485390344924` | [`games/killstreak.lua`](https://raw.githubusercontent.com/mixutin/lunarium-roblox-luas/main/games/killstreak.lua) | ESP, aim assist, silent aim, rage tools, presets |
 | **Saber Simulator** | `3823781113` | [`games/sabersim.lua`](https://raw.githubusercontent.com/mixutin/lunarium-roblox-luas/main/games/sabersim.lua) | Auto swing, auto sell, instant sell |
+| **Snipe For Anime** | `119411665146303` | [`games/snipeforanime.lua`](https://raw.githubusercontent.com/mixutin/lunarium-roblox-luas/main/games/snipeforanime.lua) | Auto Snipe with catch notifications, Auto Train with automatic x2 tap boost, Auto Equip Best, dummy/stand/gun upgrades, Auto Place, Auto Sell, Lucky Wheel, gifts, Auto Tutorial and Full AFK Loop with training + sniping times |
 
 ## Script documentation
 
@@ -52,7 +53,8 @@ Full docs with feature lists, how-it-works notes and technical notes are on the 
 - [Gakuran script](https://mixutin.github.io/lunarium-roblox-luas/gakuran/) — ESP, Auto Parry, Rage Parry, Target Rage orbit, fly
 - [Rivals script](https://mixutin.github.io/lunarium-roblox-luas/rivals/) — ESP, silent aim, auto shoot
 - [Killstreak script](https://mixutin.github.io/lunarium-roblox-luas/killstreak/) — ESP, aim assist, silent aim
-- [Saber Simulator script](https://mixutin.github.io/lunarium-roblox-luas/sabersim/) — auto swing, auto sell
+- [Saber Simulator script](https://mixutin.github.io/lunarium-roblox-luas/sabersim/)
+- [Snipe For Anime script](https://mixutin.github.io/lunarium-roblox-luas/snipeforanime/) - auto snipe, auto train with x2 tap boost, auto equip best, upgrades, lucky wheel, full AFK loop — auto swing, auto sell
 
 ## Documentation for developers
 
@@ -60,7 +62,7 @@ Everything we use to build, research and test the scripts is open source in this
 
 - **[How we make the scripts](https://mixutin.github.io/lunarium-roblox-luas/dev/)** — architecture, hub loader, publish pipeline, WindUI layout surgery, config policy, testing with Project Frost & Volt
 - **[Decompilation guide](https://mixutin.github.io/lunarium-roblox-luas/dev/decompiling/)** — how we dump client scripts, inspect remotes and document game mechanics without redistributing game code
-- **[Decompiled game docs](https://mixutin.github.io/lunarium-roblox-luas/dev/decompiled/)** — technical write-ups for [Knife For Animals](https://mixutin.github.io/lunarium-roblox-luas/dev/decompiled/knifeforanimals/), [Fisch](https://mixutin.github.io/lunarium-roblox-luas/dev/decompiled/fisch/), [Gakuran](https://mixutin.github.io/lunarium-roblox-luas/dev/decompiled/gakuran/) and [Steal An Egg](https://mixutin.github.io/lunarium-roblox-luas/dev/decompiled/stealanegg/) (remote map, guard escape math, anti-cheat movement tests)
+- **[Decompiled game docs](https://mixutin.github.io/lunarium-roblox-luas/dev/decompiled/)** — technical write-ups for [Knife For Animals](https://mixutin.github.io/lunarium-roblox-luas/dev/decompiled/knifeforanimals/), [Fisch](https://mixutin.github.io/lunarium-roblox-luas/dev/decompiled/fisch/), [Gakuran](https://mixutin.github.io/lunarium-roblox-luas/dev/decompiled/gakuran/) [Steal An Egg](https://mixutin.github.io/lunarium-roblox-luas/dev/decompiled/stealanegg/) (remote map, guard escape math, anti-cheat movement tests) and [Snipe For Anime](https://mixutin.github.io/lunarium-roblox-luas/dev/decompiled/snipeforanime/) (Shoot protocol, training phases, tap boost, Lucky Wheel)
 - **[Tools](https://mixutin.github.io/lunarium-roblox-luas/dev/tools/)** — `publish_github.mjs`, script dumper, batch decompiler, probe scripts
 - **[OpenCode skills](https://mixutin.github.io/lunarium-roblox-luas/dev/skills/)** — our AI agent skills: `roblox-game-decompilation`, `lunarium-hub-development`, `roblox-automation-patterns`, `volt-cli`, `volt-roblox-script-dev` — free to copy into your own AI workflow
 - **[Blog: how we made everything](BLOG.md)** — the full story and engineering notes
@@ -88,6 +90,7 @@ games/gakuran.lua                Gakuran script
 games/rivals.lua                 Rivals script
 games/killstreak.lua             Killstreak script
 games/sabersim.lua               Saber Simulator script
+games/snipeforanime.lua          Snipe For Anime script
 windui/main.lua                  WindUI mirror (UI library)
 windui/icons.lua                 WindUI icons mirror
 docs/                            GitBook-style documentation site (GitHub Pages)

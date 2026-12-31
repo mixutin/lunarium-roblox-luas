@@ -2,6 +2,17 @@
 
 All notable changes to Lunarium. The canonical file is [`CHANGELOG.md`](https://github.com/mixutin/lunarium-roblox-luas/blob/main/CHANGELOG.md) in the repository.
 
+## 2026-12-31
+
+### Snipe For Anime 1.0.0 - new game + hub 1.8.0
+- Added `games/snipeforanime.lua` (PlaceId `119411665146303`) and registered it in `hub.lua` (hub v1.8.0). Docs: [Snipe For Anime script](/snipeforanime/) and [technical notes](/dev/decompiled/snipeforanime/).
+- **Auto Snipe:** invokes the game's `Shoot` remote for the best reachable wanderer after stepping onto `ScopeSpot` and entering scope; priorities Best Zone / Highest Rarity / New (Index) / Closest, min rarity, zone range, reach margin with adaptive retry, Lucky Snipes and auto hold.
+- **Catch notifications:** WindUI popup for every catch with character, rarity, zone, size, mutation, NEW tag, income and slot.
+- **Auto Train + x2 tap boost:** pad teleport, intro phases, TrainReady retries, automatic click of the purple x2 hand `TapBubble` offer; pays Range and cash per dummy tier.
+- **Auto Equip Best** on a timer, auto upgrade dummy, auto buy stands, auto buy / equip guns, auto place hotbar characters, auto sell with threshold + interval.
+- **Extras:** Lucky Wheel auto spin (with optional ornaments), gift boxes, daily / group rewards, Auto Tutorial helper.
+- **Full AFK Loop:** progression sweep -> training phase -> sniping phase -> repeat with configurable training and sniping times (10-300 s). Active toggles never auto-start from config.
+
 ## 2026-12-30
 
 ### Steal An Egg 1.0.0 — new game + hub 1.7.0

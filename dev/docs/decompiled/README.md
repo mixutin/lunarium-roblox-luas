@@ -9,3 +9,6 @@ Technical notes from our decompilation and live research, published for **educat
 | [Gakuran](/dev/decompiled/gakuran/) | `128736949265057` | Combat model, block/parry timing, attack lockout, evade i-frames, automation design |
 
 > Want to know how we produced these notes? See the [Decompilation guide](/dev/decompiling/) and the [Tools](/dev/tools/) page.
+
+- [Snipe For Anime](snipeforanime.md) - Act action map, Shoot RemoteFunction, ScopeSpot requirement, lane reach, training, TapBubble x2 tap boost, Lucky Wheel, tutorial.
+

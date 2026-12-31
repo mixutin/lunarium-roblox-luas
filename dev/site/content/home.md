@@ -2,7 +2,7 @@
 
 **Free, open-source Roblox scripts — and free software you can copy.**
 
-Lunarium is a multi-game Roblox script hub with loadstring scripts for **Knife For Animals**, **Fisch**, **Steal An Egg**, **Gakuran**, **Rivals**, **Killstreak** and **Saber Simulator**. Every script opens instantly with a WindUI menu, wider window and a horizontally scrollable tab bar at the top. No key system, no ads, no waiting.
+Lunarium is a multi-game Roblox script hub with loadstring scripts for **Knife For Animals**, **Fisch**, **Steal An Egg**, **Gakuran**, **Rivals**, **Killstreak**, **Saber Simulator** and **Snipe For Anime**. Every script opens instantly with a WindUI menu, wider window and a horizontally scrollable tab bar at the top. No key system, no ads, no waiting.
 
 > **You are free to copy our scripts and features into your own work.** Everything is released under the **0BSD license** — copy, modify, redistribute or build your own tools from it, with or without attribution.
 
@@ -27,10 +27,11 @@ Run it in any supported game. The hub reads your game's `PlaceId` and downloads 
 | **Rivals** | `17625359962`, `117398147513099` | `games/rivals.lua` | ESP, silent aim, auto shoot, wallbang, Anti-Katana, gun mods, presets |
 | **Killstreak** | `138485390344924` | `games/killstreak.lua` | ESP, aim assist, silent aim, rage tools, presets |
 | **Saber Simulator** | `3823781113` | `games/sabersim.lua` | Auto swing, auto sell, instant sell |
+| **Snipe For Anime** | `119411665146303` | `games/snipeforanime.lua` | Auto Snipe wanderers with catch popups, Auto Train with automatic x2 tap boost, Auto Equip Best, dummy/stand/gun upgrades, Auto Place, Auto Sell, Lucky Wheel, gifts, Auto Tutorial and a Full AFK Loop with configurable training and sniping times |
 
 ## Explore the docs
 
-- **Script docs:** [Knife For Animals](/knifeforanimals/) · [Fisch](/fisch/) · [Steal An Egg](/stealanegg/) · [Gakuran](/gakuran/) · [Rivals](/rivals/) · [Killstreak](/killstreak/) · [Saber Simulator](/sabersim/)
+- **Script docs:** [Knife For Animals](/knifeforanimals/) · [Fisch](/fisch/) · [Steal An Egg](/stealanegg/) · [Gakuran](/gakuran/) · [Rivals](/rivals/) · [Killstreak](/killstreak/) · [Saber Simulator](/sabersim/), [Snipe For Anime](/snipeforanime/)
 - **Development:** [How we make the scripts](/dev/) · [Decompilation guide](/dev/decompiling/) · [Decompiled game docs](/dev/decompiled/) · [Tools](/dev/tools/) · [OpenCode skills](/dev/skills/)
 - **Community:** [Requests & suggestions board](/board/) — send game requests and feature ideas, vote with 👍 on GitHub
 - **Project:** [Blog — how we made everything](/blog/) · [Changelog](/changelog/) · [Contributing](/contributing/) · [Disclaimer](/disclaimer/)

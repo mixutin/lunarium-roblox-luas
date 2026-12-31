@@ -1,16 +1,10 @@
 // Rebuilds the published (comment-stripped) Lua files in the GitHub repo folder.
-//
-// Usage:
-//   LUNARIUM_SRC=/path/to/your/source/folder LUNARIUM_REPO=/path/to/lunarium-roblox-luas node publish_github.mjs
-// or edit the two paths below (defaults are the original development workspace).
-//
-// Source of truth stays in the development workspace; run this, compile-check the
-// output, then commit + push the public repo.
+// Source of truth stays in OJBS-OPENCODE; run this then commit + push the repo.
 import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
 import { dirname, join } from "node:path";
 
-const SRC_DIR = process.env.LUNARIUM_SRC || "C:/Users/lollygags/Downloads/OJBS-OPENCODE";
-const REPO_DIR = process.env.LUNARIUM_REPO || "C:/Users/lollygags/Downloads/lunarium-roblox-luas";
+const SRC_DIR = "C:/Users/lollygags/Downloads/OJBS-OPENCODE";
+const REPO_DIR = "C:/Users/lollygags/Downloads/lunarium-roblox-luas";
 
 const files = {
   "hub.lua": "lunarium.hub.luau",
@@ -21,6 +15,7 @@ const files = {
   "games/fisch.lua": "lunarium.space.luau",
   "games/knifeforanimals.lua": "lunarium.knifeanimals.luau",
   "games/stealanegg.lua": "lunarium.stealanegg.luau",
+  "games/snipeforanime.lua": "lunarium.snipeforanime.luau",
   "games/grandpa_horseshoe_esp.lua": "fisch-grandpa-crab-esp/grandpa_horseshoe_esp.luau",
 };
 
