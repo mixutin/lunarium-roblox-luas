@@ -2,6 +2,8 @@
 
 *A behind-the-scenes blog about building a multi-game Roblox script hub, researching games with decompilation and live probes, and open-sourcing every tool we use.*
 
+> **Newest post:** [Fisch New Years 2027 update - how to get the Gunpowder Pouch, Fuse Spool and Shell Casings](/blog/fisch-new-years-2027/) - the first post in our Fisch New Years 2027 series, built from the new update dump and tested live.
+
 ## Where it started
 
 Lunarium began as a small collection of Roblox scripts shared with friends: a Fisch automation hub, a Gakuran combat suite, Rivals and Killstreak aim tools, and a tiny Saber Simulator helper. They all shared the same idea — a clean [WindUI](https://github.com/Footagesus/WindUI) menu with a blue dark theme, instant startup (no loading animation), per-game saved config, and public API functions under `getgenv().LunariumSpace`.

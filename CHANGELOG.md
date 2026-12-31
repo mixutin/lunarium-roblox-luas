@@ -4,6 +4,11 @@ All notable changes to the Lunarium Roblox script hub are listed here.
 
 ## 2026-12-31
 
+### Fisch New Years 2027 update guide (blog)
+- Added the first post in our Fisch New Years 2027 series: [how to get the Gunpowder Pouch, Fuse Spool and Shell Casings](https://mixutin.github.io/lunarium-roblox-luas/blog/fisch-new-years-2027/) for Boomer's **The Workshop Accident** quest.
+- The guide is built from the Dec 31, 2026 Fisch dump (4,667 decompiled scripts) and verified live: exact fishing areas and coordinates for Roslit Bay, Sunstone Island and Terrapin Island, full 7-quest Boomer questline and rewards, Countdown Caster stats and passive, New Year Nessie odds and passive, Firecracker bait, Boomer's fireworks shop, New Years Exclusives spin table, Message in a Bottle and event/reward windows.
+- Added a new **Blog** docs section with the guide as the first post; added the New Years 2027 notes to the [Fisch technical notes](https://mixutin.github.io/lunarium-roblox-luas/dev/decompiled/fisch/) and linked the guide from the home page, Fisch page and README/BLOG copies.
+
 ### Snipe For Anime 1.0.1 + hub 1.8.1 - WindUI hover / click fix
 - Fixed buttons, toggles and tabs in the WindUI menu being affected by the game's `ClientModules.UIJuice` module: hovering used to tilt elements off screen and clicking shrank them.
 - WindUI buttons are now marked `NoJuice` + `NoTilt` synchronously before `UIJuice`'s deferred attach runs, existing `JuiceScale` UIScale / `JuiceGlint` artifacts are destroyed, rotation is reset and every new WindUI descendant is guarded automatically.

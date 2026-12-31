@@ -4,6 +4,11 @@ All notable changes to Lunarium. The canonical file is [`CHANGELOG.md`](https://
 
 ## 2026-12-31
 
+### Fisch New Years 2027 update guide (blog)
+- New blog section and first post in our Fisch New Years 2027 series: [how to get the Gunpowder Pouch, Fuse Spool and Shell Casings](/blog/fisch-new-years-2027/) for Boomer's **The Workshop Accident** quest.
+- Built from the Dec 31, 2026 Fisch dump (4,667 decompiled scripts) and verified live: fishing areas and coordinates for Roslit Bay, Sunstone Island and Terrapin Island, the full 7-quest Boomer questline and rewards, Countdown Caster, New Year Nessie, Firecracker bait, Boomer's fireworks shop, New Years Exclusives spin table, Message in a Bottle and event dates.
+- Added the raw New Years 2027 dump notes to the [Fisch technical notes](/dev/decompiled/fisch/#new-years-2027-update-dec-31-2026-dump).
+
 ### Snipe For Anime 1.0.1 + hub 1.8.1 - WindUI hover / click fix
 - Fixed WindUI buttons and toggles being tilted off screen on hover and shrunken on click by the game's `UIJuice` module. WindUI buttons are marked `NoJuice` + `NoTilt` before `UIJuice` attaches, `JuiceScale` / `JuiceGlint` artifacts are removed and new descendants are guarded.
 

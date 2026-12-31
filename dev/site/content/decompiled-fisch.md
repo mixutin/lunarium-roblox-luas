@@ -77,3 +77,71 @@ WindUI's window object exposes `UIElements.SideBar` (ScrollingFrame), `UIElement
 - `SharedDataHelper.indexNewFormat(player, {"Rods", "<name>"})` returns a table when the rod is owned and `nil` otherwise.
 - `require(ReplicatedStorage.shared.modules.library).fish[name]` gives fish definitions (`Chance`, `Rarity`, `IncomePerSecond`-like prices, `From`, `NonFish`, `WeightPool`, ...); `library.zones[name]` gives zone pools and `RarityLuckFactorBoosts`.
 - `Workspace.zones.fishing` holds invisible zone parts used for fishing pools. `Library.zones` keys and `Workspace.zones.fishing` children can be listed live for coordinates.
+
+## New Years 2027 update (Dec 31, 2026 dump)
+
+Dumped and decompiled on 2026-12-31 (4,667 scripts). The update is `NewYears27` in the config and quest modules. A guide version of these notes is on the blog: [Fisch New Years 2027 update guide](/blog/fisch-new-years-2027/).
+
+### Event config (`shared.modules.EventConfig.NewYears27`)
+
+- `StartsAt = DateTime.fromUniversalTime(2026, 12, 31, 17)`, `ExpiresAt = DateTime.fromUniversalTime(2027, 1, 9, 17)` (UTC).
+- `RewardStartsAt = DateTime.fromUniversalTime(2026, 12, 31, 23)`, `RewardExpiresAt = DateTime.fromUniversalTime(2027, 1, 2, 5)`.
+- `NessieName = "New Year Nessie"`, `NessieRequiredQuestId = "NewYears27_07_MainFuse"`.
+- `NessieFirstCatchOdds = 0.006666666666666667` (~1/150), `NessieBaseCatchOdds = 0.001`, `NessieGroupCatchOdds = { 0.001, 0.0011111111111111111, 0.00125, 0.0014285714285714286, 0.0016666666666666668, 0.002, 0.0025, 0.0033333333333333335, 0.005, 0.01 }`.
+- `ExclusivesSpinPrice = 1000` Peppermints, `ExclusivesDuplicateRefund = 250` Peppermints, `BottleMessageLength = 200`.
+- `LimitedBaitChances`: Bait Crate -> Firecracker 1, Tropical Bait Crate -> Firecracker 1, Quality Bait Crate -> Firecracker 5; `LimitedBaitAmountRange = { 1, 1 }`.
+- `Exclusives` (name, type, chance): Party Hat / CompanionHat 35, Super Sparkler / Lantern 25, Disco Ball / Bobber 18, Balloon Husky / CompanionSkin 12, Sparkler Rudolph / CompanionSkin 7, Golden Hour / RodSkin 2, New Year's Wishkeeper / RodSkin 1.
+
+### Boomer questline (`shared.modules.Quests.NewYears27.BoomerQuestline`)
+
+Series `NewYears27/Boomer`, 7 sequential Major quests, `AutoAdvance = true` on some steps, `ExpiresAt = NewYears27.ExpiresAt`, Boomer NPC at `Workspace.world.map.Moosewood.NewYears.NPCs.Boomer` (`370, 134, 218`). Quests in order:
+
+1. `NewYears27_01_Supplies` - "The Workshop Accident": `lib.ObtainItem` Gunpowder Pouch (Roslit Bay), Fuse Spool (Sunstone Island), Shell Casings (Terrapin Island), all `ForNpc = "Boomer"` (so the items are returned to Boomer). `CompletedDescription = "Bring the supplies back to Boomer."` No rewards. After all three items are obtained the quest is finished but stays tracked and `NewYears27_02_LaunchTubes` stays `NotStarted` until the player hands in to Boomer.
+2. `NewYears27_02_LaunchTubes` - "Tube Hunt": find Launch Tube 1-6 around Moosewood; reward 25x Firecracker bait.
+3. `NewYears27_03_Mutations` - "A Splash of Color": 3 fish with different mutations; no rewards.
+4. `NewYears27_04_TestLaunch` - "The Test Launch": light the test firework; reward random Fisch Fireworks (`DisplayOnly`).
+5. `NewYears27_05_Committee` - "The Festival Committee": 8 Festival Banners around Moosewood plus `SFQ-Festival Baker`; reward 1000 Peppermints. Festival Baker (`SimpleFetchQuests`, `New Year's 2027: Festival Baker`) wants 5 of `{ "Sugar Cookie", "Molasses Cookie", "Heart Cookie", "Cookie" }` and gives no extra reward.
+6. `NewYears27_06_LaunchSpots` - "The Grand Finale": 3 launch spots along the docks; no rewards.
+7. `NewYears27_07_MainFuse` - "Light It Up": light the main fuse; rewards `Rod` Countdown Caster, `ItemOrFish` New Year Nessie Firework x5, `Bait` Firecracker x50.
+
+`CollectionService` tag `NewYears27Step` marks the launch tubes, banners, launch spots, test firework and main fuse. `NewYears27StepController` reads `Quest`/`Objective` attributes and drives their visibility and prompts. Side quest steps complete at the Boomer NPC.
+
+### Quest items (`shared.modules.library.items`)
+
+- Gunpowder Pouch: icon `rbxassetid://127765763820903`, Rarity Limited, "Quest Item\nOne of Boomer's missing Firework Supplies. Still dry, somehow.", `Untradeable = true`, `BlockStorage = true`, `OnlyBuyOne = true`.
+- Fuse Spool: icon `rbxassetid://113767672143866`, same flags, "Keep it away from open flames."
+- Shell Casings: icon `rbxassetid://103294151618226`, same flags, "Launched clean across the sea."
+- The client dump does not contain drop percentages (server-only). Live behavior on 2026-12-31: the three items are bonus catches while fishing in the right area, any rod, no Firecracker bait needed. They tick the objective when caught and stay in inventory until handed to Boomer.
+- Verified live spots and results (Heaven's Rod; Lunarium Auto Fish for the Sunstone part):
+  - Gunpowder Pouch: Roslit inner bay docks at `(-1494, 135, 636)` facing north; dropped on the 5th bay catch (Common Crate, Ribbon Eel, Pufferfish, Clownfish, Translator Core). Outer ocean spot at `(-1436, 134, 742)` gave Roslit Bay Ocean fish only and no drop in 9 casts.
+  - Fuse Spool: Sunstone shore at `(-1056, 138, -1132)` facing east; dropped after a long session, alongside Sunstone fish (Longtail Bass, Red Tang, Sweetfish, Glassfish, Trumpetfish, Chinfish, Voltfish, etc.).
+  - Shell Casings: Terrapin west beach at `(-270, 142, 1950)` facing west; dropped on the first catch (Largemouth Bass) after ~6.6 s.
+- Hand-in was not completed during the probe (the dialog prompt did not open from a raw prompt fire); the quest `CompletedDescription` and `Prerequisites.QuestComplete` confirm talking to Boomer is the turn-in step.
+
+### Countdown Caster (`shared.modules.library.rods`)
+
+- Icon `rbxassetid://102202423502286`, `Unregistered = true`, `Unpurchasable = true`, `From = "New Years"`, Hint "Obtainable during New Years."
+- `ProgressEfficiency = 0.27`, `Luck = 127`, `LureSpeed = -27`, `Strength = 2027000`, `LineDistance = 27`, `Resilience = 27`, `Control = 0.27`.
+- Description: "Only obtainable during New Years;\nA rod that counts down from 10 as you reel! At 0, fireworks burst across the bar and stun the fish for 2 seconds. All fish have a 25% chance to be Countdown."
+- `MutationPool = { Countdown = 25 }`, `ClientFishingPassives.CountdownCaster = { Countdown = 10, BreakThreshold = 0.2, CountThreshold = 0.7, BreakTime = 0.5, CooldownTime = 2, FireworkCount = 7, FireworkInterval = 0.15, CompleteStunTime = 2, CompleteProgress = 15 }`.
+- Passive module `LocalPassive.CountdownCaster`: `OnBarDirectionChange` calls `OnClick`; clicks under 0.2 s fail, clicks under 0.7 s (or before countdown starts) decrement the countdown, otherwise fail. At 0, `Complete` stuns the fish, plays 7 firework bursts at 0.15 s intervals, each adding `CompleteProgress / FireworkCount` (15 total), then starts a 2 s cooldown.
+
+### New Year Nessie (`shared.modules.library.fish`)
+
+- `WeightPool = { 20000, 40000 }`, `Chance = 0`, `BlockPassiveCapture = 2`, Rarity Limited, Resilience -20.27, `ForcedProgressEfficiency = 0.27`, `Price = 20270`, `XP = 20270`, Seasons Winter, Weather Clear, `FavouriteBait = "Truffle Worm"`, `FavouriteTime = "Night"`, `AnnounceInChat = true`, `FromLimited = "New Years 2027"`, `From = "New Years 2027"`.
+- Hint: "Only obtainable during New Years. Help Boomer put on his firework show first; she's drawn to wherever anglers are celebrating together!"; `NewYears27.NessieRequiredQuestId = "NewYears27_07_MainFuse"`.
+- `ClientFishingPassives.NewYearsNessieBehavior = { Countdown = 10, CooldownTime = 2, FireworkCount = 7, FireworkInterval = 0.15, FireworkSize = 0.15, HitProgress = -5 }` - fireworks that overlap the player's bar subtract 5 progress (`LocalPassive.NewYearsNessieBehavior`).
+- `shared.modules.library.statuseffects.Celebration`: boosts `LuckMultiply`, `ProgressSpeed` and `New Year Nessie` catch chance via `Generic_BoostFishChances`; text says "Fish near other players to increase!".
+
+### Firecracker bait (`shared.modules.library.bait`)
+
+- `Firecracker`: Limited, Lure 15, PreferredLuck 0, Luck 90, Resilience 15, Disturbance 1, `Limited = true`, `Mutation = "Firecracking"`.
+- `ClientFishingPassives.FirecrackerBait = { IntervalMin = 5, IntervalMax = 6, ProgressGain = 2, StunTime = 0.25, IsSlash = true }` (`LocalPassive.FirecrackerBait` launches a firework slash every 5-6 s, adds +2 progress and stuns the fish for 0.25 s).
+
+### Items, fireworks, bottle and remotes
+
+- Fireworks in `library.items`: Fish Skeleton, C$, Fishing Rod, Megalodon, Kraken, Fisch Logo and 2027 Firework all have `Price = 2500`, `Rarity = "Limited"`, `LogEconomy = "Fisch Fireworks"`. New Year Nessie Firework is Limited, unpurchasable (`Price = 1e999`). Legacy New Years Firework is unpurchasable, New Years Firework Rocket is untradeable/unpurchasable.
+- Boomer's firework shop: client at `client.legacyControllers.NewYears27Controller.Controllers.BoomerShopController`, remotes `BoomerShop/Open` (RemoteEvent, server sends the firework list, balance and max amount) and `BoomerShop/Purchase` (RemoteFunction, `InvokeServer(selected, amount)` -> `ok, reason, balance`).
+- New Years Exclusives: client `client.legacyControllers.NewYearsExclusivesController`, remotes `NewYearsExclusives/Open` (RE), `NewYearsExclusives/Spin` (RF, returns spin index), `NewYearsExclusives/Claim` (RE). Spin costs 1000 Peppermints; duplicate refund 250.
+- New Years Message in a Bottle: item `Price = 500`, `OnlyBuyOne = true`, `Untradeable = true`, `BlockStorage = true`; `Requirements.DataValues` path `NewYears27.Bottle` expected nil. Controller `client.legacyControllers.NewYearsBottleController`, remote `NewYearsBottle/Send` (RemoteFunction `InvokeServer(fishId, message)`); dialog warns the fish is gone until next New Year's and its mutation becomes Vintage.
+- Firework display cutscene: `client.legacyControllers.CutsceneController.Cutscenes.NewYears27Fireworks` (Boomer line "She's... she's out there somewhere now. Go catch her!"); `NewYears27/TestLaunch` RemoteEvent launches the player at the test firework.

@@ -10,13 +10,13 @@ const ROOT = resolve(__dirname, "../..");
 const DOCS = join(ROOT, "docs");
 const CONTENT = join(__dirname, "content");
 const SITE_URL = "https://mixutin.github.io/lunarium-roblox-luas/";
-const TODAY = "2026-12-30";
+const TODAY = "2026-12-31";
 
 const SECTIONS = [
   {
     name: "Getting started",
     pages: [
-      { slug: "", file: "home.md", title: "Home", nav: "Introduction", desc: "Free, open-source Roblox scripts hub with docs: Knife For Animals, Fisch, Steal An Egg, Gakuran, Rivals, Killstreak and Saber Simulator. 0BSD — free to copy." },
+      { slug: "", file: "home.md", title: "Home", nav: "Introduction", desc: "Free, open-source Roblox scripts hub with docs: Knife For Animals, Fisch, Steal An Egg, Gakuran, Rivals, Killstreak, Saber Simulator and Snipe For Anime. 0BSD — free to copy." },
     ],
   },
   {
@@ -45,7 +45,13 @@ const SECTIONS = [
       { slug: "dev/decompiled/snipeforanime", file: "decompiled-snipeforanime.md", title: "Snipe For Anime - technical notes", nav: "Snipe For Anime internals", desc: "Snipe For Anime technical notes: Act action map, Shoot RemoteFunction payload, enterScope zone requirement, lane reach math, training phases, TapBubble x2 tap boost, Lucky Wheel and tutorial states." },
       { slug: "dev/tools", file: "tools.md", title: "Tools & probes", nav: "Tools & probes", desc: "Open-source Lunarium development tools: publish_github.mjs, dumper.lua, volt_dump_scripts.luau, batch_decompile.py and research probes." },
       { slug: "dev/skills", file: "skills.md", title: "OpenCode skills", nav: "OpenCode skills", desc: "Our OpenCode AI agent skills for Volt and Roblox script development, published under 0BSD so you can make AI scripts too." },
-      { slug: "blog", file: "blog.md", title: "Blog — how we made everything", nav: "Blog", desc: "How we built the Lunarium Roblox script hub: WindUI top tabs, Fisch nuke math, Knife For Animals research, decompilation pipeline, open-source tools and skills." },
+    ],
+  },
+  {
+    name: "Blog",
+    pages: [
+      { slug: "blog/fisch-new-years-2027", file: "blog-fisch-new-years-2027.md", title: "Fisch New Years 2027 update - how to get Boomer's supplies", nav: "Fisch New Years 2027 guide", desc: "Fisch New Years 2027 guide: how to get the Gunpowder Pouch at Roslit Bay, Fuse Spool at Sunstone Island and Shell Casings at Terrapin Island for Boomer's The Workshop Accident quest, plus the full questline, Countdown Caster, New Year Nessie and event details." },
+      { slug: "blog", file: "blog.md", title: "Blog — how we made everything", nav: "How we made the hub", desc: "How we built the Lunarium Roblox script hub: WindUI top tabs, Fisch nuke math, Knife For Animals research, decompilation pipeline, open-source tools and skills." },
     ],
   },
   {

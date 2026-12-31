@@ -4,6 +4,8 @@
 
 **PlaceId:** `16732694052` · **Version:** 1.6.0 · **Menu key:** `RightShift`
 
+> **New Years 2027 update (Dec 31, 2026):** new Boomer questline, Countdown Caster rod, New Year Nessie and Firecracker bait. Step-by-step guide: [Fisch New Years 2027 update](/blog/fisch-new-years-2027/).
+
 ## Load
 
 ```lua

@@ -54,7 +54,7 @@ Full docs with feature lists, how-it-works notes and technical notes are on the 
 - [Rivals script](https://mixutin.github.io/lunarium-roblox-luas/rivals/) — ESP, silent aim, auto shoot
 - [Killstreak script](https://mixutin.github.io/lunarium-roblox-luas/killstreak/) — ESP, aim assist, silent aim
 - [Saber Simulator script](https://mixutin.github.io/lunarium-roblox-luas/sabersim/)
-- [Snipe For Anime script](https://mixutin.github.io/lunarium-roblox-luas/snipeforanime/) - auto snipe, auto train with x2 tap boost, auto equip best, upgrades, lucky wheel, full AFK loop — auto swing, auto sell
+- [Snipe For Anime script](https://mixutin.github.io/lunarium-roblox-luas/snipeforanime/) - auto snipe, auto train with x2 tap boost, auto equip best, upgrades, lucky wheel, full AFK loop
 
 ## Documentation for developers
 
@@ -62,9 +62,10 @@ Everything we use to build, research and test the scripts is open source in this
 
 - **[How we make the scripts](https://mixutin.github.io/lunarium-roblox-luas/dev/)** — architecture, hub loader, publish pipeline, WindUI layout surgery, config policy, testing with Project Frost & Volt
 - **[Decompilation guide](https://mixutin.github.io/lunarium-roblox-luas/dev/decompiling/)** — how we dump client scripts, inspect remotes and document game mechanics without redistributing game code
-- **[Decompiled game docs](https://mixutin.github.io/lunarium-roblox-luas/dev/decompiled/)** — technical write-ups for [Knife For Animals](https://mixutin.github.io/lunarium-roblox-luas/dev/decompiled/knifeforanimals/), [Fisch](https://mixutin.github.io/lunarium-roblox-luas/dev/decompiled/fisch/), [Gakuran](https://mixutin.github.io/lunarium-roblox-luas/dev/decompiled/gakuran/) [Steal An Egg](https://mixutin.github.io/lunarium-roblox-luas/dev/decompiled/stealanegg/) (remote map, guard escape math, anti-cheat movement tests) and [Snipe For Anime](https://mixutin.github.io/lunarium-roblox-luas/dev/decompiled/snipeforanime/) (Shoot protocol, training phases, tap boost, Lucky Wheel)
+- **[Decompiled game docs](https://mixutin.github.io/lunarium-roblox-luas/dev/decompiled/)** — technical write-ups for [Knife For Animals](https://mixutin.github.io/lunarium-roblox-luas/dev/decompiled/knifeforanimals/), [Fisch](https://mixutin.github.io/lunarium-roblox-luas/dev/decompiled/fisch/) (including the [New Years 2027 update](https://mixutin.github.io/lunarium-roblox-luas/dev/decompiled/fisch/#new-years-2027-update-dec-31-2026-dump)), [Gakuran](https://mixutin.github.io/lunarium-roblox-luas/dev/decompiled/gakuran/), [Steal An Egg](https://mixutin.github.io/lunarium-roblox-luas/dev/decompiled/stealanegg/) (remote map, guard escape math, anti-cheat movement tests) and [Snipe For Anime](https://mixutin.github.io/lunarium-roblox-luas/dev/decompiled/snipeforanime/) (Shoot protocol, training phases, tap boost, Lucky Wheel)
 - **[Tools](https://mixutin.github.io/lunarium-roblox-luas/dev/tools/)** — `publish_github.mjs`, script dumper, batch decompiler, probe scripts
 - **[OpenCode skills](https://mixutin.github.io/lunarium-roblox-luas/dev/skills/)** — our AI agent skills: `roblox-game-decompilation`, `lunarium-hub-development`, `roblox-automation-patterns`, `volt-cli`, `volt-roblox-script-dev` — free to copy into your own AI workflow
+- **[Blog: Fisch New Years 2027 update guide](https://mixutin.github.io/lunarium-roblox-luas/blog/fisch-new-years-2027/)** — how to get the Gunpowder Pouch, Fuse Spool and Shell Casings for Boomer's The Workshop Accident quest, plus the full questline, Countdown Caster, New Year Nessie and event data from the Dec 31, 2026 dump (markdown copy: [`BLOG-FISCH-NEW-YEARS-2027.md`](BLOG-FISCH-NEW-YEARS-2027.md))
 - **[Blog: how we made everything](BLOG.md)** — the full story and engineering notes
 
 ## Features

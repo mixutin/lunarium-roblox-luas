@@ -9,6 +9,7 @@ These are markdown copies of the development documentation rendered on the docs 
 - `board.md` — Requests & suggestions board (GitHub Issues)
 - `contributing.md` — Contributing guidelines
 - `blog.md` — How we made the scripts (and everything else)
+- `blog-fisch-new-years-2027.md` — Fisch New Years 2027 update guide: how to get Boomer's three Firework Supplies and the full event data
 - `decompiled/knifeforanimals.md` — Knife For Animals technical notes
 - `decompiled/fisch.md` — Fisch technical notes
 - `decompiled/gakuran.md` — Gakuran technical notes
