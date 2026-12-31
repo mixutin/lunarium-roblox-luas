@@ -73,7 +73,7 @@
       <article class="markdown">
 <h1 id="snipe-for-anime-script">Snipe For Anime Script<a class="anchor" href="#snipe-for-anime-script" aria-hidden="true">#</a></h1>
 <p><strong>Free Lunarium hub script for Snipe For Anime</strong> - Auto Snipe wanderers, Auto Train with automatic x2 tap boost, Auto Equip Best, dummy / stand / gun upgrades, Lucky Wheel, rewards, Auto Tutorial and a full AFK loop with configurable training and sniping times.</p>
-<p><strong>PlaceId:</strong> <code>119411665146303</code> | <strong>Version:</strong> 1.0.0 | <strong>Menu key:</strong> <code>RightShift</code></p>
+<p><strong>PlaceId:</strong> <code>119411665146303</code> | <strong>Version:</strong> 1.0.1 | <strong>Menu key:</strong> <code>RightShift</code></p>
 <h2 id="load">Load<a class="anchor" href="#load" aria-hidden="true">#</a></h2>
 <pre><code class="language-lua">loadstring(game:HttpGet(&quot;https://raw.githubusercontent.com/mixutin/lunarium-roblox-luas/main/hub.lua&quot;))()</code></pre>
 <p>The hub detects Snipe For Anime and loads the script automatically. You can also run <code>games/snipeforanime.lua</code> directly.</p>
@@ -92,7 +92,7 @@
 <h2 id="afk-loop-timings">AFK Loop timings<a class="anchor" href="#afk-loop-timings" aria-hidden="true">#</a></h2>
 <ul><li><strong>Training phase length:</strong> 10 - 300 seconds (default 45 s).</li><li><strong>Sniping phase length:</strong> 10 - 300 seconds (default 45 s).</li><li>Every cycle starts with a short progression sweep (about 1.3 s) before the training phase, then snipes, then increments the cycle counter. Progression and extras also keep running in the background during the phases.</li><li>Stopping the loop (toggle or Stop Full AFK Loop) turns off Auto Snipe / Auto Train, sends <code>train false</code> and <code>exitScope</code> cleanly.</li></ul>
 <h2 id="notes">Notes<a class="anchor" href="#notes" aria-hidden="true">#</a></h2>
-<ul><li>Tested on <strong>Project Frost</strong> (free, https://projectfrost.live/) and <strong>Volt</strong> (paid, https://volt.rs).</li><li>Free and open source under the <strong>0BSD license</strong> - copy, modify and reuse anything.</li><li><strong>Use at your own risk. Not responsible for bans. For educational purposes and learning only.</strong></li><li>Technical write-up from decompiling the game: <a href="../dev/decompiled/snipeforanime/">Snipe For Anime technical notes</a>.</li></ul>
+<ul><li><strong>1.0.1 UI fix:</strong> the game's <code>UIJuice</code> module used to attach hover tilt, glint and click-squash scaling to WindUI buttons (toggles tilted off screen on hover and shrank on click). All WindUI buttons are now marked <code>NoJuice</code> + <code>NoTilt</code> before <code>UIJuice</code> can attach, existing <code>JuiceScale</code> / <code>JuiceGlint</code> artifacts are removed, and new elements are guarded automatically.</li><li>Tested on <strong>Project Frost</strong> (free, https://projectfrost.live/) and <strong>Volt</strong> (paid, https://volt.rs).</li><li>Free and open source under the <strong>0BSD license</strong> - copy, modify and reuse anything.</li><li><strong>Use at your own risk. Not responsible for bans. For educational purposes and learning only.</strong></li><li>Technical write-up from decompiling the game: <a href="../dev/decompiled/snipeforanime/">Snipe For Anime technical notes</a>.</li></ul>
       </article>
       <nav class="pager">
     <a class="pager-prev" href="../stealanegg/"><span>Previous</span><strong>Steal An Egg</strong></a>

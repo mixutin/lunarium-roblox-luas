@@ -13,7 +13,7 @@ local SCRIPT_KEY = "LunariumSnipeForAnime"
 local WINDUI_URL = "https://raw.githubusercontent.com/mixutin/lunarium-roblox-luas/main/windui/main.lua"
 local CONFIG_NAME = "snipeforanime"
 local GAME_NAME = "Snipe For Anime"
-local VERSION = "1.0.0"
+local VERSION = "1.0.1"
 
 
 
@@ -1753,6 +1753,71 @@ for _, key in ipairs({ "ScreenGui", "NotificationGui", "DropdownGui", "TooltipGu
 	end
 end
 
+
+
+
+
+
+local winduiJuiceGuarded = {}
+local function cleanWindUIJuice(d)
+	if not d then
+		return
+	end
+	if d:IsA("GuiButton") then
+		pcall(function()
+			if d:GetAttribute("NoJuice") ~= true then
+				d:SetAttribute("NoJuice", true)
+			end
+			if d:GetAttribute("NoTilt") ~= true then
+				d:SetAttribute("NoTilt", true)
+			end
+			if d.Rotation ~= 0 then
+				d.Rotation = 0
+			end
+			local glint = d:FindFirstChild("JuiceGlint")
+			if glint then
+				glint:Destroy()
+			end
+		end)
+	end
+	if d:IsA("UIScale") and d.Name == "JuiceScale" then
+		pcall(function()
+			d:Destroy()
+		end)
+	end
+end
+
+local function protectWindUIFromJuice()
+	for _, screen in ipairs(winduiScreens) do
+		if screen then
+			pcall(function()
+				screen:SetAttribute("NoJuice", true)
+				screen:SetAttribute("NoTilt", true)
+			end)
+			local okD, descendants = pcall(function()
+				return screen:GetDescendants()
+			end)
+			if okD and type(descendants) == "table" then
+				for _, d in ipairs(descendants) do
+					cleanWindUIJuice(d)
+				end
+			end
+			if not winduiJuiceGuarded[screen] then
+				winduiJuiceGuarded[screen] = true
+				local okC, conn = pcall(function()
+					return screen.DescendantAdded:Connect(function(d)
+						cleanWindUIJuice(d)
+					end)
+				end)
+				if okC then
+					track(conn)
+				end
+			end
+		end
+	end
+end
+pcall(protectWindUIFromJuice)
+
 pcall(function()
 	WindUI:AddTheme({
 		Name = "Lunarium Blue",
@@ -1793,6 +1858,7 @@ if not okWindow or not windowResult then
 	return
 end
 Window = windowResult
+pcall(protectWindUIFromJuice)
 
 local TAB_BAR_HEIGHT = 42
 local addTab
@@ -2439,10 +2505,12 @@ settingsSession:Button({
 })
 
 suppress -= 1
+pcall(protectWindUIFromJuice)
 
 pcall(function()
 	Window:SelectTab(1)
 end)
+pcall(protectWindUIFromJuice)
 
 
 

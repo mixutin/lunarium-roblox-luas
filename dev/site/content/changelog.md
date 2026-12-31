@@ -4,6 +4,9 @@ All notable changes to Lunarium. The canonical file is [`CHANGELOG.md`](https://
 
 ## 2026-12-31
 
+### Snipe For Anime 1.0.1 + hub 1.8.1 - WindUI hover / click fix
+- Fixed WindUI buttons and toggles being tilted off screen on hover and shrunken on click by the game's `UIJuice` module. WindUI buttons are marked `NoJuice` + `NoTilt` before `UIJuice` attaches, `JuiceScale` / `JuiceGlint` artifacts are removed and new descendants are guarded.
+
 ### Snipe For Anime 1.0.0 - new game + hub 1.8.0
 - Added `games/snipeforanime.lua` (PlaceId `119411665146303`) and registered it in `hub.lua` (hub v1.8.0). Docs: [Snipe For Anime script](/snipeforanime/) and [technical notes](/dev/decompiled/snipeforanime/).
 - **Auto Snipe:** invokes the game's `Shoot` remote for the best reachable wanderer after stepping onto `ScopeSpot` and entering scope; priorities Best Zone / Highest Rarity / New (Index) / Closest, min rarity, zone range, reach margin with adaptive retry, Lucky Snipes and auto hold.

@@ -2,7 +2,7 @@
 
 **Free Lunarium hub script for Snipe For Anime** - Auto Snipe wanderers, Auto Train with automatic x2 tap boost, Auto Equip Best, dummy / stand / gun upgrades, Lucky Wheel, rewards, Auto Tutorial and a full AFK loop with configurable training and sniping times.
 
-**PlaceId:** `119411665146303` | **Version:** 1.0.0 | **Menu key:** `RightShift`
+**PlaceId:** `119411665146303` | **Version:** 1.0.1 | **Menu key:** `RightShift`
 
 ## Load
 
@@ -85,6 +85,7 @@ The hub detects Snipe For Anime and loads the script automatically. You can also
 
 ## Notes
 
+- **1.0.1 UI fix:** the game's `UIJuice` module used to attach hover tilt, glint and click-squash scaling to WindUI buttons (toggles tilted off screen on hover and shrank on click). All WindUI buttons are now marked `NoJuice` + `NoTilt` before `UIJuice` can attach, existing `JuiceScale` / `JuiceGlint` artifacts are removed, and new elements are guarded automatically.
 - Tested on **Project Frost** (free, https://projectfrost.live/) and **Volt** (paid, https://volt.rs).
 - Free and open source under the **0BSD license** - copy, modify and reuse anything.
 - **Use at your own risk. Not responsible for bans. For educational purposes and learning only.**

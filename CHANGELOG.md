@@ -4,6 +4,10 @@ All notable changes to the Lunarium Roblox script hub are listed here.
 
 ## 2026-12-31
 
+### Snipe For Anime 1.0.1 + hub 1.8.1 - WindUI hover / click fix
+- Fixed buttons, toggles and tabs in the WindUI menu being affected by the game's `ClientModules.UIJuice` module: hovering used to tilt elements off screen and clicking shrank them.
+- WindUI buttons are now marked `NoJuice` + `NoTilt` synchronously before `UIJuice`'s deferred attach runs, existing `JuiceScale` UIScale / `JuiceGlint` artifacts are destroyed, rotation is reset and every new WindUI descendant is guarded automatically.
+
 ### Snipe For Anime 1.0.0 - new game + hub 1.8.0
 - Added `games/snipeforanime.lua` (PlaceId `119411665146303`) and registered it in `hub.lua` (hub v1.8.0).
 - **Auto Snipe:** steps onto `SnipeAnime.ScopeSpot`, enters scope and invokes the game's `Shoot` RemoteFunction for the best reachable wanderer. Priorities: Best Zone / Highest Rarity / New (Index) / Closest; minimum rarity, zone range, reach margin with adaptive fail margin, shot interval, Lucky Snipes and auto hold of new catches.
