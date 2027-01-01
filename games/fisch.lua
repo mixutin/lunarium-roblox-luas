@@ -5698,8 +5698,8 @@ do
 		living = {
 			name = "Living Garden",
 			flag = "moneyFarmLivingGarden",
-			pos = Vector3.new(-2346, -320, -2956),
-			look = Vector3.new(-2346, -324.5, -2930),
+			pos = Vector3.new(-2468.86, -316.672, -2908.448),
+			look = Vector3.new(-2465.25, -316.672, -2899.12),
 			totems = { "Northstar Borealis Totem", "Clearcast Totem" },
 		},
 		castaway = {
@@ -6226,50 +6226,6 @@ do
 					return
 				end
 				
-				do
-					local pref = { "Seraphic Rod", "No-Life Rod", "Heaven's Rod", "Zeus Rod", "Poseidon Rod", "Maelstrom", "Rod Of The Depths", "Abyssal Specter Rod", "Miku's Melody", "Fortune Rod", "Avalanche Rod", "Volcanic Rod" }
-					local pk = ReplicatedStorage:FindFirstChild("packages")
-					local net = pk and pk:FindFirstChild("Net")
-					local eqRF = net and net:FindFirstChild("RF/Rod/Equip")
-					local curRod = nil
-					local okL, lpd = pcall(function()
-						return require(ReplicatedStorage.client.modules.legacyLocalPlayerData).fetch()
-					end)
-					if okL and lpd and lpd:FindFirstChild("Stats") and lpd.Stats:FindFirstChild("rod") then
-						curRod = tostring(lpd.Stats.rod.Value)
-					end
-					local strong = false
-					for _, nm in ipairs(pref) do
-						if nm == curRod then
-							strong = true
-							break
-						end
-					end
-					if not strong and eqRF then
-						for _, nm in ipairs(pref) do
-							if not (running and moneyFarm.running and moneyFarm.method == methodKey) then
-								break
-							end
-							local okEq, resEq = pcall(function()
-								return eqRF:InvokeServer(nm)
-							end)
-							if okEq and resEq then
-								moneyFarm.status = "Equipping " .. nm
-								moneyFarm.detail = method.name
-								moneyFarm.hudDetail = "Equipping " .. nm
-								task.wait(0.9)
-								pcall(function()
-									local bpMod = require(ReplicatedStorage.client.modules.ui.Backpack)
-									if bpMod and bpMod.equipRod then
-										bpMod.equipRod()
-									end
-								end)
-								task.wait(0.5)
-								break
-							end
-						end
-					end
-				end
 				
 				resetFishingRod()
 				task.wait(0.6)

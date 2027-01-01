@@ -13,7 +13,7 @@ These features are already live in the hub:
 | Area | What works now |
 | --- | --- |
 | **Auto Fish** | Legit + Blatant presets, Auto Shake, cast power/delay, auto-equip rod, status pill with STOP |
-| **Money Farm** | Living Garden, Castaway Cliffs and The Depths with session auto-sell, real C$/hour stats and best-rod equip (Seraphine / No-Life instead of a leftover Flimsy Rod) |
+| **Money Farm** | Living Garden, Castaway Cliffs and The Depths with session auto-sell, real C$/hour stats and keeps whatever rod you have equipped (pick Tryhard Rod for 10x money) |
 | **Rods tab** | Rod of the Forgotten Fang, Heaven's Rod, Apollo's Song of Light, **Auto Tryhard Rod** (RoRed Parts 1-3, Keeper Warden chain, Sovereign First Ritual, Hasty + Cosmic Tryhard, Megalodon Hunt) |
 | **Relic Farm** | Auto-buy Cosmic Relics with C$ (Kaito weekly 50k, Rare Goods Dealer 125 S$), loot Fallen Stars during Starfall, Starfall Totem use and Money Farm while waiting |
 | **Teleports** | Teleport to players, **52 locations + 589 NPCs** with `antizone` zone-unlock check and safe ground raycasts |
