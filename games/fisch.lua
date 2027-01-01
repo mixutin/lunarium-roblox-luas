@@ -8562,20 +8562,20 @@ do
 					task.wait(1.0)
 					continue
 				end
-				local offerIdR = nil
-				if not altarHasRelic("Enchant") then
-					offerIdR = findOfferRelicId("Enchant")
-					if offerIdR then
-						local okOR, resOR, msgOR = pcall(function()
-							return offerRF:InvokeServer(pillarR, offerIdR)
-						end)
-						if not okOR or resOR == false then
-							thlog("ritual offer enchant relic", tostring(resOR), tostring(msgOR))
-						end
-						task.wait(0.5)
+				local offerIdR = findOfferRelicId("Enchant")
+				local offerROk = false
+				if offerIdR then
+					local okOR, resOR, msgOR = pcall(function()
+						return offerRF:InvokeServer(pillarR, offerIdR)
+					end)
+					if okOR and resOR ~= false then
+						offerROk = true
+					else
+						thlog("ritual offer enchant relic", tostring(resOR), tostring(msgOR))
 					end
+					task.wait(0.5)
 				end
-				if not altarHasRelic("Enchant") and not offerIdR then
+				if not offerROk and not altarHasRelic("Enchant") then
 					setThStatus("First Ritual needs an Enchant Relic", "Offer an Enchant Relic with a Sovereign Relic held in hand to complete the First Ritual.", "warn")
 					equipAnyRod(FLIMSY_ROD)
 					task.wait(1.0)
