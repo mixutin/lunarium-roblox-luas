@@ -7605,6 +7605,194 @@ do
 		return goalFn and goalFn() or false
 	end
 
+	tryhard.keeperHardAvoid = { "goodbye", "bye", "leave", "later", "nevermind", "not yet", "not ready", "need a minute", "maybe later" }
+	tryhard.keeperSoftAvoid = { "lantern keeper", "oscar", "why did you appear" }
+	tryhard.miners = { "Evelyn", "Harper", "Colton", "Asher", "Caleb" }
+
+	tryhard.findNpcModel = function(name)
+		local world = Workspace:FindFirstChild("world")
+		local npcs = world and world:FindFirstChild("npcs")
+		if npcs then
+			for _, n in ipairs(npcs:GetDescendants()) do
+				if n:IsA("Model") and n.Name == name then
+					return n
+				end
+			end
+		end
+		return Workspace:FindFirstChild(name, true)
+	end
+	tryhard.standNearNpc = function(npc)
+		if not npc then
+			return false
+		end
+		local ok, np = pcall(function()
+			return npc:GetPivot().Position
+		end)
+		if not ok or not np then
+			return false
+		end
+		local char = thChar()
+		if not char then
+			return false
+		end
+		local stand = Vector3.new(np.X - 2, np.Y + 1.5, np.Z + 2)
+		local look = Vector3.new(np.X, np.Y + 1, np.Z)
+		pcall(function()
+			char:PivotTo(CFrame.lookAt(stand, look))
+		end)
+		task.wait(0.45)
+		return true
+	end
+	tryhard.minerFlag = function(name)
+		local lpd = getLPD()
+		local c = lpd and lpd:FindFirstChild("Cache")
+		local f = c and c:FindFirstChild("MinerWake_" .. name)
+		return f ~= nil and f.Value == true
+	end
+	tryhard.allMinersChecked = function()
+		for _, m in ipairs(tryhard.miners) do
+			if not tryhard.minerFlag(m) then
+				return false
+			end
+		end
+		return true
+	end
+	tryhard.pickKeeperOption = function(opts)
+		for _, o in ipairs(opts) do
+			local t = o.text:lower()
+			local bad = false
+			for _, w in ipairs(tryhard.keeperHardAvoid) do
+				if t:find(w, 1, true) then
+					bad = true
+					break
+				end
+			end
+			if not bad then
+				for _, w in ipairs(tryhard.keeperSoftAvoid) do
+					if t:find(w, 1, true) then
+						bad = true
+						break
+					end
+				end
+			end
+			if not bad and not isAvoidText(o.text) then
+				return o
+			end
+		end
+		return nil
+	end
+	tryhard.talkWarden = function(token, goalFn, budget)
+		local t0 = os.clock()
+		local lastSig, same = nil, 0
+		while alive(token) and os.clock() - t0 < (budget or 45) do
+			if goalFn and goalFn() then
+				return true
+			end
+			local npc = tryhard.findNpcModel("Keeper Warden")
+			if not npc then
+				task.wait(0.3)
+				continue
+			end
+			tryhard.standNearNpc(npc)
+			pressETh()
+			local opts = {}
+			local untilAt = os.clock() + 2.2
+			while os.clock() < untilAt and alive(token) do
+				task.wait(0.12)
+				opts = getRealOptions()
+				if #opts > 0 then
+					break
+				end
+			end
+			if #opts > 0 then
+				local texts = {}
+				for i, o in ipairs(opts) do
+					texts[i] = o.name .. ":" .. o.text:gsub("\n", " "):sub(1, 50)
+				end
+				local sig = table.concat(texts, "|")
+				if sig == lastSig then
+					same += 1
+				else
+					lastSig = sig
+					same = 0
+				end
+				if same >= 4 then
+					thlog("warden dialog stuck", sig:sub(1, 120))
+					break
+				end
+				local pick = tryhard.pickKeeperOption(opts)
+				if not pick then
+					break
+				end
+				clickOption(pick.btn)
+				tryhard.lastTalkOption = pick.text:gsub("\n", " "):sub(1, 80)
+				thlog("warden dialog", pick.text:gsub("\n", " "):sub(1, 60))
+				task.wait(1.15)
+			else
+				task.wait(0.15)
+			end
+		end
+		return goalFn and goalFn() or false
+	end
+	tryhard.talkMiner = function(token, name, budget)
+		local t0 = os.clock()
+		local lastSig, same = nil, 0
+		while alive(token) and os.clock() - t0 < (budget or 45) do
+			if tryhard.minerFlag(name) then
+				return true
+			end
+			local npc = tryhard.findNpcModel(name)
+			if not npc then
+				task.wait(0.3)
+				continue
+			end
+			tryhard.standNearNpc(npc)
+			local prompt = npc:FindFirstChildWhichIsA("ProximityPrompt", true)
+			if prompt and type(fireproximityprompt) == "function" then
+				pcall(function()
+					fireproximityprompt(prompt)
+				end)
+			end
+			local t1 = os.clock()
+			local nextE = 3.6
+			while alive(token) and os.clock() - t1 < 16 do
+				task.wait(0.25)
+				local opts = getRealOptions()
+				if #opts > 0 then
+					local texts = {}
+					for i, o in ipairs(opts) do
+						texts[i] = o.name .. ":" .. o.text:gsub("\n", " "):sub(1, 40)
+					end
+					local sig = table.concat(texts, "|")
+					if sig == lastSig then
+						same += 1
+					else
+						lastSig = sig
+						same = 0
+					end
+					if same >= 6 then
+						return tryhard.minerFlag(name)
+					end
+					local pick = tryhard.pickKeeperOption(opts)
+					if pick then
+						clickOption(pick.btn)
+						task.wait(1.0)
+					end
+				elseif os.clock() - t1 >= nextE then
+					nextE += 3.2
+					pressETh()
+				end
+				if tryhard.minerFlag(name) then
+					return true
+				end
+			end
+			if tryhard.minerFlag(name) then
+				return true
+			end
+		end
+		return tryhard.minerFlag(name)
+	end
+
 	local function saveFishSettings()
 		if tryhard.prevPreset ~= nil then
 			return
@@ -7768,13 +7956,86 @@ do
 	end
 
 	local popTotemTh
+	local keCache = nil
+	local function getKeeperEnchant()
+		if keCache then
+			return keCache
+		end
+		local ok, mod = pcall(function()
+			return require(ReplicatedStorage.shared.modules.SharedKeeperEnchant)
+		end)
+		if ok and type(mod) == "table" then
+			keCache = mod
+		end
+		return keCache
+	end
+	local function pillarUsable(pillar)
+		if not pillar then
+			return false
+		end
+		local parent = pillar.Parent
+		if parent and parent:GetAttribute("Active") == true then
+			return true
+		end
+		local ke = getKeeperEnchant()
+		if ke and type(ke.IsPillarActive) == "function" and parent then
+			local ok, res = pcall(function()
+				return ke.IsPillarActive(LocalPlayer, parent)
+			end)
+			if ok and res then
+				return true
+			end
+		end
+		return false
+	end
 	local function getPillarByType(relicType)
 		for _, inst in ipairs(CollectionService:GetTagged("AltarRelicInput")) do
-			if inst:GetAttribute("RelicType") == relicType and inst.Parent and inst.Parent:GetAttribute("Active") == true then
+			if inst:GetAttribute("RelicType") == relicType and pillarUsable(inst) then
 				return inst
 			end
 		end
 		return nil
+	end
+	local function findOfferRelicId(relicType)
+		local ke = getKeeperEnchant()
+		if ke and type(ke.FindOfferRelic) == "function" then
+			local ok, res = pcall(function()
+				return ke.FindOfferRelic(LocalPlayer, relicType)
+			end)
+			if ok and type(res) == "string" and res ~= "" then
+				return res
+			end
+		end
+		return nil
+	end
+	local function altarHasRelic(relicType)
+		local st = getNewFormat({ "StatuesSecret", "AltarState" })
+		if type(st) == "table" and st[relicType] ~= nil then
+			return true
+		end
+		return false
+	end
+	local function holdRelic(name)
+		local ok, mod = pcall(function()
+			return require(ReplicatedStorage.client.modules.ui.Backpack)
+		end)
+		if not ok or type(mod) ~= "table" or type(mod.equipItemByName) ~= "function" then
+			return false, nil
+		end
+		pcall(function()
+			mod.equipItemByName(name)
+		end)
+		task.wait(0.35)
+		local okI, inv = pcall(function()
+			return require(ReplicatedStorage.client.legacyControllers.InventoryController)
+		end)
+		if okI and type(inv) == "table" and type(inv.EquippedItem) == "table" then
+			local heldName = tostring(inv.EquippedItem.name or "")
+			if heldName == name then
+				return true, heldName
+			end
+		end
+		return false, nil
 	end
 	local function findAltarStand()
 		local zp = Workspace:FindFirstChild("zones")
@@ -7817,6 +8078,189 @@ do
 		task.wait(0.25)
 	end
 
+	tryhard.creviceSpot = { pos = Vector3.new(807, -756.5, -466), lookPoint = Vector3.new(775, -770, -437) }
+	tryhard.keeperGoCrevice = function()
+		local char = thChar()
+		if not char then
+			return false
+		end
+		local p = char:GetPivot().Position
+		if math.abs(p.X - 807) < 130 and math.abs(p.Z + 466) < 150 and p.Y < -600 then
+			return true
+		end
+		gotoPoint(tryhard.creviceSpot.pos, tryhard.creviceSpot.lookPoint)
+		task.wait(0.5)
+		return true
+	end
+	tryhard.keeperLeaveCrevice = function()
+		local stand = findAltarStand()
+		gotoPoint(stand, stand + Vector3.new(0, 0, -8))
+		task.wait(0.3)
+	end
+	tryhard.runCreviceFishing = function(token)
+		if not getRodRecord(FLIMSY_ROD) then
+			setThStatus("Flimsy Rod missing", "You need the starter Flimsy Rod in your inventory.", "warn")
+			return false
+		end
+		equipRodTh(FLIMSY_ROD)
+		waitAlive(token, 0.4)
+		if not alive(token) then
+			return false
+		end
+		saveFishSettings()
+		ensureFlimsyBait()
+		applyBlatantFishSettings()
+		local resetRE = getNetChild("RE/FishingRod/Reset")
+		tryhard.keeperGoCrevice()
+		waitAlive(token, 0.9)
+		if resetRE then
+			pcall(function()
+				resetRE:FireServer()
+			end)
+		end
+		waitAlive(token, 0.45)
+		tryhard.keeperGoCrevice()
+		waitAlive(token, 0.45)
+		if not alive(token) then
+			return false
+		end
+		startAutoFish()
+		if not fish.running then
+			setThStatus("Auto Fish failed to start", fish.detail or "Check rod and settings", "warn")
+			return false
+		end
+		thlog("crevice fishing started")
+		local lastLine = ""
+		while alive(token) do
+			local st = questState("Keeper_CrevicePower")
+			local prog = questProgress("Keeper_CrevicePower")
+			tryhard.stage = "Keeper: Enchanted Crevice"
+			tryhard.progress = prog
+			tryhard.target = 5
+			if st ~= 2 or prog >= 5 then
+				stopAutoFish("Crevice fish done")
+				return true
+			end
+			if not fish.running then
+				startAutoFish()
+			end
+			local fishLine = tostring(fish.status or "Fishing")
+			if fish.detail and fish.detail ~= "" then
+				fishLine ..= " - " .. tostring(fish.detail)
+			end
+			if fishLine ~= lastLine then
+				lastLine = fishLine
+				tryhard.fishLine = fishLine
+				tryhard.status = string.format("Keepers Guidance: Enchanted Crevice %d/5", prog)
+				tryhard.detail = fishLine
+				tryhard.tone = "normal"
+			end
+			local char, _, hrp = thChar()
+			if char and hrp and (hrp.Position - tryhard.creviceSpot.pos).Magnitude > 14 then
+				tryhard.keeperGoCrevice()
+			end
+			task.wait(0.3)
+		end
+		stopAutoFish("Tryhard automation stopped")
+		return false
+	end
+	tryhard.runKeeperQuests = function(token)
+		if getKeeperLevel() >= 2 then
+			return true
+		end
+		thlog("keeper quests: start", "level", getKeeperLevel(), "check", tostring(questState("Keeper_CheckOnMiners")), "crevice", tostring(questState("Keeper_CrevicePower")), "ritual", tostring(questState("Keeper_FirstRitual")))
+		tryhard.keeperGoCrevice()
+		waitAlive(token, 1.5)
+		if not alive(token) then
+			return false
+		end
+		local s1 = questState("Keeper_CheckOnMiners")
+		if s1 == 1 then
+			setThStatus("Keeper Warden: Check On Miners", "Accepting Keepers Guidance: Check On Miners", "normal")
+			tryhard.talkWarden(token, function()
+				return questState("Keeper_CheckOnMiners") == 2
+			end, 40)
+			if not alive(token) then
+				return false
+			end
+			s1 = questState("Keeper_CheckOnMiners")
+		end
+		if s1 == 2 then
+			for _, m in ipairs(tryhard.miners) do
+				if not alive(token) then
+					return false
+				end
+				if not tryhard.minerFlag(m) and questState("Keeper_CheckOnMiners") == 2 then
+					setThStatus("Keeper Warden: checking on " .. m, "Talking to the miners in the Enchanted Crevice", "normal")
+					tryhard.keeperGoCrevice()
+					waitAlive(token, 0.6)
+					tryhard.talkMiner(token, m, 45)
+					thlog("miner", m, "flag", tostring(tryhard.minerFlag(m)))
+				end
+			end
+			s1 = questState("Keeper_CheckOnMiners")
+		end
+		if s1 == 3 or (s1 == 2 and tryhard.allMinersChecked()) then
+			setThStatus("Keeper Warden: handing in Check On Miners", "Talking to the Keeper Warden", "normal")
+			tryhard.keeperGoCrevice()
+			waitAlive(token, 0.8)
+			tryhard.talkWarden(token, function()
+				local a = questState("Keeper_CheckOnMiners")
+				local b = questState("Keeper_CrevicePower")
+				return b == 2 or b == 3 or b == 4 or (a == 4 and b ~= 1)
+			end, 45)
+			if not alive(token) then
+				return false
+			end
+		end
+		local cp = questState("Keeper_CrevicePower")
+		if cp == 1 then
+			setThStatus("Keeper Warden: Power Burst quest", "Accepting Keepers Guidance: Power Burst", "normal")
+			tryhard.talkWarden(token, function()
+				return questState("Keeper_CrevicePower") == 2
+			end, 40)
+			if not alive(token) then
+				return false
+			end
+			cp = questState("Keeper_CrevicePower")
+		end
+		if cp == 2 then
+			tryhard.runCreviceFishing(token)
+			if not alive(token) then
+				return false
+			end
+			cp = questState("Keeper_CrevicePower")
+		end
+		if cp == 3 then
+			setThStatus("Keeper Warden: handing in Power Burst", "Talking to the Keeper Warden", "normal")
+			tryhard.keeperGoCrevice()
+			waitAlive(token, 0.8)
+			tryhard.talkWarden(token, function()
+				return questState("Keeper_CrevicePower") == 4
+			end, 45)
+			if not alive(token) then
+				return false
+			end
+			cp = questState("Keeper_CrevicePower")
+		end
+		if cp == 4 then
+			local fr = questState("Keeper_FirstRitual")
+			if fr == 1 then
+				setThStatus("Keeper Warden: First Ritual", "Accepting Keepers Guidance: First Ritual", "normal")
+				tryhard.talkWarden(token, function()
+					local f = questState("Keeper_FirstRitual")
+					return f == 2 or f == 3 or getKeeperLevel() >= 2
+				end, 40)
+			end
+		end
+		if not alive(token) then
+			return false
+		end
+		tryhard.keeperLeaveCrevice()
+		thlog("keeper quests: step done", "level", getKeeperLevel(), "crevice", tostring(questState("Keeper_CrevicePower")), "ritual", tostring(questState("Keeper_FirstRitual")))
+		return true
+	end
+
 	local function runAltarEnchant(token)
 		local offerRF = getNetRF("EnchantAltar/OfferRelic")
 		local interactRF = getNetRF("EnchantAltar/Interact")
@@ -7838,10 +8282,36 @@ do
 		local lastNotice = 0
 		local lastOfferAt = 0
 		while alive(token) do
+			local ritualState = questState("Keeper_FirstRitual")
+			if ritualState == 3 then
+				setThStatus("Keeper Warden: First Ritual done", "Turning in the First Ritual (+150 Keeper XP) to unlock the Cosmic pillar", "normal")
+				tryhard.keeperGoCrevice()
+				waitAlive(token, 1.0)
+				if not alive(token) then
+					return false, "stopped"
+				end
+				tryhard.talkWarden(token, function()
+					return questState("Keeper_FirstRitual") == 4
+				end, 45)
+				if not alive(token) then
+					return false, "stopped"
+				end
+				thlog("First Ritual turned in", "keeper level", getKeeperLevel())
+				tryhard.keeperLeaveCrevice()
+				stand = findAltarStand()
+				gotoPoint(stand, stand + Vector3.new(0, 0, -8))
+				waitAlive(token, 1.2)
+				if not alive(token) then
+					return false, "stopped"
+				end
+				lastNotice = 0
+			end
 			local rec = getRodRecord(FLIMSY_ROD) or {}
 			local primary = tostring(rec.enchant or "none")
 			local secondary = tostring(rec.secondaryEnchant or "none")
-			local needPrimary = primary ~= "Hasty"
+			local keeperLevelNow = getKeeperLevel()
+			local needRitual = ritualState == 2 and keeperLevelNow < 2
+			local needPrimary = primary ~= "Hasty" or needRitual
 			local needSecondary = secondary ~= "Tryhard"
 			tryhard.quest = 3
 			tryhard.stage = "Enchant"
@@ -7904,22 +8374,34 @@ do
 					setThStatus("Not enough Enchant Relics", string.format("Rolling a primary enchant needs 2 Enchant Relics per try (one offered, one held). You have %d.", countItem(ENCHANT_RELIC)), "warn")
 					return false, "no_relics"
 				end
-				if now - lastOfferAt < 1.2 then
+				if now - lastOfferAt < 1.5 then
 					task.wait(0.2)
 					continue
 				end
 				lastOfferAt = now
 				standNearPillar(pillar)
-				local okO, resO, msgO = pcall(function()
-					return offerRF:InvokeServer(pillar, ENCHANT_RELIC)
-				end)
-				if not okO or resO == false then
-					thlog("offer enchant relic failed", tostring(resO), tostring(msgO))
-					task.wait(0.6)
-					continue
+				if not altarHasRelic("Enchant") then
+					local offerId = findOfferRelicId("Enchant")
+					if not offerId then
+						setThStatus("No Enchant Relic to offer", "Need an Enchant Relic in your inventory for the Enchant pillar.", "warn")
+						task.wait(0.8)
+						continue
+					end
+					local okO, resO, msgO = pcall(function()
+						return offerRF:InvokeServer(pillar, offerId)
+					end)
+					if not okO or resO == false then
+						thlog("offer enchant relic failed", tostring(resO), tostring(msgO))
+						task.wait(1.0)
+						continue
+					end
+				end
+				local held, heldName = holdRelic(ENCHANT_RELIC)
+				if not held then
+					thlog("could not hold Enchant Relic")
 				end
 				local okI, resI, msgI = pcall(function()
-					return interactRF:InvokeServer(ENCHANT_RELIC)
+					return interactRF:InvokeServer(heldName or ENCHANT_RELIC)
 				end)
 				tryhard.enchantTries += 1
 				thlog("enchant roll", tryhard.enchantTries, "ok=" .. tostring(okI), tostring(resI), tostring(msgI))
@@ -7952,26 +8434,51 @@ do
 					setThStatus("Not enough relics", string.format("A Cosmic roll needs 1 Cosmic Relic + 2 Enchant Relics (one offered, one held). You have Cosmic %d, Enchant %d.", cosmicRelics, enchantRelics), "warn")
 					return false, "no_relics"
 				end
-				if now - lastOfferAt < 1.2 then
+				if now - lastOfferAt < 1.5 then
 					task.wait(0.2)
 					continue
 				end
 				lastOfferAt = now
-				standNearPillar(pillarE)
-				local okO1, resO1, msgO1 = pcall(function()
-					return offerRF:InvokeServer(pillarE, ENCHANT_RELIC)
-				end)
-				standNearPillar(pillarC)
-				local okO2, resO2, msgO2 = pcall(function()
-					return offerRF:InvokeServer(pillarC, COSMIC_RELIC)
-				end)
-				if (not okO1 or resO1 == false) or (not okO2 or resO2 == false) then
-					thlog("offer cosmic relics failed", tostring(resO1), tostring(msgO1), tostring(resO2), tostring(msgO2))
-					task.wait(0.6)
-					continue
+				if not altarHasRelic("Enchant") then
+					local offerIdE0 = findOfferRelicId("Enchant")
+					if not offerIdE0 then
+						setThStatus("No Enchant Relic to offer", "A Cosmic roll needs Enchant + Cosmic relics offered on the pillars.", "warn")
+						task.wait(0.8)
+						continue
+					end
+					standNearPillar(pillarE)
+					local okE, resE, msgE = pcall(function()
+						return offerRF:InvokeServer(pillarE, offerIdE0)
+					end)
+					if not okE or resE == false then
+						thlog("offer enchant relic failed", tostring(resE), tostring(msgE))
+						task.wait(1.0)
+						continue
+					end
+				end
+				if not altarHasRelic("Cosmic") then
+					local offerIdC = findOfferRelicId("Cosmic")
+					if not offerIdC then
+						setThStatus("No Cosmic Relic to offer", "Need a Cosmic Relic in your inventory for the Cosmic pillar.", "warn")
+						task.wait(0.8)
+						continue
+					end
+					standNearPillar(pillarC)
+					local okO2, resO2, msgO2 = pcall(function()
+						return offerRF:InvokeServer(pillarC, offerIdC)
+					end)
+					if not okO2 or resO2 == false then
+						thlog("offer cosmic relic failed", tostring(resO2), tostring(msgO2))
+						task.wait(1.0)
+						continue
+					end
+				end
+				local heldC, heldNameC = holdRelic(COSMIC_RELIC)
+				if not heldC then
+					thlog("could not hold Cosmic Relic")
 				end
 				local okI, resI, msgI = pcall(function()
-					return interactRF:InvokeServer(COSMIC_RELIC)
+					return interactRF:InvokeServer(heldNameC or COSMIC_RELIC)
 				end)
 				tryhard.cosmicTries += 1
 				thlog("cosmic roll", tryhard.cosmicTries, "ok=" .. tostring(okI), tostring(resI), tostring(msgI))
@@ -8378,6 +8885,12 @@ do
 						if not cfg.tryhardAutoEnchant then
 							setThStatus("Flimsy Rod needs enchants", string.format("Current: %s / %s. Turn on Auto enchant or apply Hasty (primary) + Tryhard (Cosmic secondary) at the Keeper's Altar.", primary, secondary), "warn")
 							return "needs_enchant"
+						end
+						if getKeeperLevel() < 2 then
+							tryhard.runKeeperQuests(token)
+							if not alive(token) then
+								return "stopped"
+							end
 						end
 						local ok, why = runAltarEnchant(token)
 						if not alive(token) then
