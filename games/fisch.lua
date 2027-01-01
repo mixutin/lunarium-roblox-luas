@@ -135,6 +135,7 @@ local DEFAULTS = {
 	tryhardUseSpot = true,
 	tryhardAutoEnchant = true,
 	tryhardUseHuntTotem = true,
+	tryhardFishForBurst = true,
 }
 
 local cfg = {}
@@ -2007,6 +2008,7 @@ addToggle(tryhardSection, "tryhardAutoEnabled", "Auto Tryhard Rod (RoRed's 3 que
 end, true)
 addToggle(tryhardSection, "tryhardUseSpot", "Teleport to my saved fishing spot", "Teleports to your saved spot (position + facing) before fishing and returns there if you get moved. Save the spot with the button below while standing where you want to fish.")
 addToggle(tryhardSection, "tryhardAutoEnchant", "Auto enchant Flimsy Rod (Hasty + Tryhard)", "Waits at the Keeper's Altar for a Power Burst at night, offers Enchant Relic / Cosmic Relic to the raised pillars and rolls until the Flimsy Rod has Hasty (primary) and Tryhard (Cosmic secondary). The Cosmic pillar needs Keeper Level 2.")
+addToggle(tryhardSection, "tryhardFishForBurst", "Fish Enchanted Crevice while waiting for Power Burst", "Power Burst chance rises with time and +0.25% per catch in the Enchanted Crevice (+5% during Sovereign weather). While no burst is active the auto fishes at the safe crevice spot next to Evelyn; when a burst starts it stops and goes to the altar.")
 addToggle(tryhardSection, "tryhardUseHuntTotem", "Use a Megalodon Hunt Totem if needed", "Once the Flimsy Rod is Hasty + Tryhard, uses a Megalodon Hunt Totem at the saved Megalodon spot when no hunt is active, then fishes the hunt with Tryhard Worm bait.")
 tryhardSection:Button({
 	Title = "Set fishing spot to my current position",
@@ -8282,6 +8284,19 @@ do
 		local lastNotice = 0
 		local lastOfferAt = 0
 		while alive(token) do
+			do
+				local bRaw = Workspace:GetAttribute("PowerBurstActive")
+				local bOn = bRaw ~= nil and bRaw ~= false
+				if bOn and fish.running then
+					stopAutoFish("Power Burst started")
+					stand = findAltarStand()
+					gotoPoint(stand, stand + Vector3.new(0, 0, -8))
+					waitAlive(token, 0.7)
+					if not alive(token) then
+						return false, "stopped"
+					end
+				end
+			end
 			local ritualState = questState("Keeper_FirstRitual")
 			if ritualState == 3 then
 				setThStatus("Keeper Warden: First Ritual done", "Turning in the First Ritual (+150 Keeper XP) to unlock the Cosmic pillar", "normal")
@@ -8336,7 +8351,38 @@ do
 			tryhard.target = 2
 			local now = os.clock()
 			if not burst then
-				if now - lastNotice >= 3 then
+				if cfg.tryhardFishForBurst ~= false then
+					local c2, _, h2 = thChar()
+					if c2 and h2 then
+						if not fish.running then
+							saveFishSettings()
+							ensureFlimsyBait()
+							applyBlatantFishSettings()
+							local inCrevice = math.abs(h2.Position.X - 807) < 130 and math.abs(h2.Position.Z + 466) < 150 and h2.Position.Y < -600
+							if not inCrevice then
+								tryhard.keeperGoCrevice()
+								waitAlive(token, 0.8)
+								if not alive(token) then
+									return false, "stopped"
+								end
+							end
+							startAutoFish()
+							thlog("burst fishing: started at Enchanted Crevice", tostring(fish.running))
+						end
+						if fish.running then
+							if now - lastNotice >= 4 then
+								lastNotice = now
+								setThStatus("Building Power Burst at Enchanted Crevice", "Fishing Enchanted Crevice builds Power Burst chance (+0.25% per catch) - " .. tostring(fish.status or ""), "normal")
+							end
+							if (h2.Position - tryhard.creviceSpot.pos).Magnitude > 14 then
+								tryhard.keeperGoCrevice()
+							end
+							task.wait(0.4)
+							continue
+						end
+					end
+				end
+				if now - lastNotice >= 4 then
 					lastNotice = now
 					local extra = ""
 					if not needPrimary and needSecondary and keeperLevel < 2 then
