@@ -8024,13 +8024,18 @@ do
 		if not ok or type(mod) ~= "table" or type(mod.equipItemByName) ~= "function" then
 			return false, nil
 		end
-		pcall(function()
-			mod.equipItemByName(name)
-		end)
-		task.wait(0.35)
 		local okI, inv = pcall(function()
 			return require(ReplicatedStorage.client.legacyControllers.InventoryController)
 		end)
+		for _ = 1, 5 do
+			if okI and type(inv) == "table" and type(inv.EquippedItem) == "table" and tostring(inv.EquippedItem.name or "") == name then
+				return true, name
+			end
+			pcall(function()
+				mod.equipItemByName(name)
+			end)
+			task.wait(0.35)
+		end
 		if okI and type(inv) == "table" and type(inv.EquippedItem) == "table" then
 			local heldName = tostring(inv.EquippedItem.name or "")
 			if heldName == name then
@@ -8274,6 +8279,126 @@ do
 			setThStatus("Could not equip Flimsy Rod", "The altar enchants your equipped rod.", "warn")
 			return false, "equip_failed"
 		end
+	local function fireGuiButton(btn)
+		if not btn then
+			return
+		end
+		if type(firesignal) == "function" then
+			local ok = pcall(firesignal, btn.Activated)
+			if ok then
+				return
+			end
+		end
+		if type(getconnections) == "function" then
+			local okC, conns = pcall(getconnections, btn.Activated)
+			if okC and type(conns) == "table" then
+				for _, c in ipairs(conns) do
+					local fn = c.Function or c.func
+					if type(fn) == "function" then
+						pcall(fn)
+					end
+				end
+			end
+		end
+	end
+	local function resolveFirstEnchantPrompt()
+		local pg = LocalPlayer:FindFirstChild("PlayerGui")
+		local pc = pg and pg:FindFirstChild("PromptConfirmation")
+		if not (pc and pc.Enabled) then
+			return false
+		end
+		local frame = pc:FindFirstChild("Frame")
+		if not frame then
+			return false
+		end
+		local opts = frame:FindFirstChild("Options")
+		local pick
+		if opts then
+			for _, c in ipairs(opts:GetChildren()) do
+				if c:IsA("GuiButton") then
+					local lbl = c:FindFirstChild("Label")
+					local txt = lbl and tostring(lbl.Text) or ""
+					if txt:find("Enchant") then
+						pick = c
+						break
+					end
+				end
+			end
+		end
+		if not pick then
+			return false
+		end
+		local cbx = frame:FindFirstChild("Checkboxes")
+		if cbx then
+			for _, c in ipairs(cbx:GetChildren()) do
+				if c:IsA("GuiButton") then
+					fireGuiButton(c)
+					task.wait(0.15)
+					break
+				end
+			end
+		end
+		fireGuiButton(pick)
+		return true
+	end
+	local function invokeInteractPrompted(interactRF, relicName, timeout)
+		local done = false
+		local r1, r2, r3
+		task.spawn(function()
+			r1, r2, r3 = pcall(function()
+				return interactRF:InvokeServer(relicName)
+			end)
+			done = true
+		end)
+		local untilAt = os.clock() + (timeout or 10)
+		while not done and os.clock() < untilAt do
+			resolveFirstEnchantPrompt()
+			task.wait(0.12)
+		end
+		return done, r1, r2, r3
+	end
+	local function equipAnyRod(name)
+		if getEquippedRodName() == name and hasRodToolTh(name) then
+			return true
+		end
+		equipRodTh(name)
+		local untilAt = os.clock() + 5.0
+		while os.clock() < untilAt do
+			if getEquippedRodName() == name then
+				pcall(function()
+					local bpMod = require(ReplicatedStorage.client.modules.ui.Backpack)
+					if bpMod and type(bpMod.equipRod) == "function" then
+						bpMod.equipRod()
+					end
+				end)
+				task.wait(0.4)
+				if getEquippedRodName() == name then
+					return true
+				end
+			end
+			task.wait(0.15)
+		end
+		return getEquippedRodName() == name
+	end
+	local function pickRitualRod()
+		local owned = getNewFormat({ "Rods" })
+		if type(owned) ~= "table" then
+			return nil
+		end
+		for _, cand in ipairs({ "Carbon Rod", "Plastic Rod", "Stone Rod", "Rapid Rod", "Steady Rod", "Lucky Rod", "Training Rod" }) do
+			if owned[cand] ~= nil and cand ~= FLIMSY_ROD then
+				return cand
+			end
+		end
+		local names = {}
+		for k in pairs(owned) do
+			if k ~= FLIMSY_ROD and k ~= "Tryhard Rod" then
+				names[#names + 1] = k
+			end
+		end
+		table.sort(names)
+		return names[1]
+	end
 		setThStatus("Going to Keeper's Altar", "Enchanting the Flimsy Rod needs a Power Burst at Night", "normal")
 		local stand = findAltarStand()
 		gotoPoint(stand, stand + Vector3.new(0, 0, -8))
@@ -8326,7 +8451,7 @@ do
 			local secondary = tostring(rec.secondaryEnchant or "none")
 			local keeperLevelNow = getKeeperLevel()
 			local needRitual = ritualState == 2 and keeperLevelNow < 2
-			local needPrimary = primary ~= "Hasty" or needRitual
+			local needPrimary = primary ~= "Hasty"
 			local needSecondary = secondary ~= "Tryhard"
 			tryhard.quest = 3
 			tryhard.stage = "Enchant"
@@ -8406,6 +8531,78 @@ do
 				task.wait(0.8)
 				continue
 			end
+			if needRitual then
+				local SOVEREIGN_RELIC = "Sovereign Relic"
+				if countItem(SOVEREIGN_RELIC) < 1 then
+					setThStatus("First Ritual needs a Sovereign Relic", "First Ritual: offer a relic on a pillar, then hold a Sovereign Relic and interact at the altar during a Power Burst at Night. You have no Sovereign Relic.", "warn")
+					return false, "no_sovereign"
+				end
+				local pillarR = getPillarByType("Enchant")
+				if not pillarR then
+					if now - lastNotice >= 3 then
+						lastNotice = now
+						setThStatus("Waiting for the Enchant pillar", "Power Burst is active but the Enchant pillar is not raised", "normal")
+					end
+					task.wait(0.4)
+					continue
+				end
+				if now - lastOfferAt < 1.5 then
+					task.wait(0.2)
+					continue
+				end
+				local spare = pickRitualRod()
+				if not spare then
+					setThStatus("First Ritual needs a spare rod", "The First Ritual turns the equipped rod Keeperbound, so the auto uses a spare rod instead of the Flimsy Rod. No spare rod found.", "warn")
+					return false, "no_spare_rod"
+				end
+				lastOfferAt = now
+				standNearPillar(pillarR)
+				if not equipAnyRod(spare) then
+					thlog("ritual: could not equip spare rod", tostring(spare), "equipped=" .. tostring(getEquippedRodName()))
+					task.wait(1.0)
+					continue
+				end
+				local offerIdR = nil
+				if not altarHasRelic("Enchant") then
+					offerIdR = findOfferRelicId("Enchant")
+					if offerIdR then
+						local okOR, resOR, msgOR = pcall(function()
+							return offerRF:InvokeServer(pillarR, offerIdR)
+						end)
+						if not okOR or resOR == false then
+							thlog("ritual offer enchant relic", tostring(resOR), tostring(msgOR))
+						end
+						task.wait(0.5)
+					end
+				end
+				if not altarHasRelic("Enchant") and not offerIdR then
+					setThStatus("First Ritual needs an Enchant Relic", "Offer an Enchant Relic with a Sovereign Relic held in hand to complete the First Ritual.", "warn")
+					equipAnyRod(FLIMSY_ROD)
+					task.wait(1.0)
+					continue
+				end
+				local heldR, heldNameR = holdRelic(SOVEREIGN_RELIC)
+				if not heldR then
+					thlog("ritual: could not hold Sovereign Relic")
+					equipAnyRod(FLIMSY_ROD)
+					task.wait(1.0)
+					continue
+				end
+				setThStatus("First Ritual: Sovereign Relic", "Holding a " .. spare .. " with the Sovereign Relic - completing the ritual", "normal")
+				local doneR, okR, resR, msgR = invokeInteractPrompted(interactRF, heldNameR or SOVEREIGN_RELIC, 10)
+				thlog("first ritual interact", "done=" .. tostring(doneR), "ok=" .. tostring(okR), tostring(resR), tostring(msgR))
+				waitAlive(token, 1.2)
+				if not alive(token) then
+					return false, "stopped"
+				end
+				local ritualAfter = questState("Keeper_FirstRitual")
+				thlog("first ritual state", tostring(ritualAfter), "spare rod", tostring(spare), "flimsy", tostring((getRodRecord(FLIMSY_ROD) or {}).enchant))
+				equipAnyRod(FLIMSY_ROD)
+				if ritualAfter == 2 then
+					task.wait(0.8)
+				end
+				continue
+			end
 			if needPrimary then
 				local pillar = getPillarByType("Enchant")
 				if not pillar then
@@ -8449,11 +8646,9 @@ do
 				if not held then
 					thlog("could not hold Enchant Relic")
 				end
-				local okI, resI, msgI = pcall(function()
-					return interactRF:InvokeServer(heldName or ENCHANT_RELIC)
-				end)
+				local doneI, okI, resI, msgI = invokeInteractPrompted(interactRF, heldName or ENCHANT_RELIC, 10)
 				tryhard.enchantTries += 1
-				thlog("enchant roll", tryhard.enchantTries, "ok=" .. tostring(okI), tostring(resI), tostring(msgI))
+				thlog("enchant roll", tryhard.enchantTries, "done=" .. tostring(doneI), "ok=" .. tostring(okI), tostring(resI), tostring(msgI))
 				waitAlive(token, 1.4)
 				if not alive(token) then
 					return false, "stopped"
@@ -8532,11 +8727,9 @@ do
 				if not heldC then
 					thlog("could not hold Cosmic Relic")
 				end
-				local okI, resI, msgI = pcall(function()
-					return interactRF:InvokeServer(heldNameC or COSMIC_RELIC)
-				end)
+				local doneC, okI, resI, msgI = invokeInteractPrompted(interactRF, heldNameC or COSMIC_RELIC, 10)
 				tryhard.cosmicTries += 1
-				thlog("cosmic roll", tryhard.cosmicTries, "ok=" .. tostring(okI), tostring(resI), tostring(msgI))
+				thlog("cosmic roll", tryhard.cosmicTries, "done=" .. tostring(doneC), "ok=" .. tostring(okI), tostring(resI), tostring(msgI))
 				waitAlive(token, 1.4)
 				if not alive(token) then
 					return false, "stopped"
