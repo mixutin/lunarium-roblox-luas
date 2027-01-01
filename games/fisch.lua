@@ -7791,6 +7791,31 @@ do
 		end
 		return ALTAR_FALLBACK + Vector3.new(0, 6, 0)
 	end
+	local function standNearPillar(pillar)
+		if not pillar then
+			return
+		end
+		local ok, p = pcall(function()
+			return pillar:IsA("Model") and pillar:GetPivot().Position or pillar.Position
+		end)
+		if not ok or not p then
+			return
+		end
+		local char, _, hrp = thChar()
+		if not char or not hrp then
+			return
+		end
+		if (hrp.Position - p).Magnitude <= 18 then
+			return
+		end
+		local dir = Vector3.new(1296, p.Y, -70) - p
+		if dir.Magnitude < 1 then
+			dir = Vector3.new(0, 0, 1)
+		end
+		local stand = p + dir.Unit * 7 + Vector3.new(0, 4, 0)
+		gotoPoint(stand, p)
+		task.wait(0.25)
+	end
 
 	local function runAltarEnchant(token)
 		local offerRF = getNetRF("EnchantAltar/OfferRelic")
@@ -7825,11 +7850,12 @@ do
 				return true, "done"
 			end
 			local char, _, hrp = thChar()
-			if char and hrp and (hrp.Position - stand).Magnitude > 60 then
+			if char and hrp and (hrp.Position - stand).Magnitude > 150 then
 				gotoPoint(stand, stand + Vector3.new(0, 0, -8))
 			end
 			local w = ReplicatedStorage:FindFirstChild("world")
-			local burst = Workspace:GetAttribute("PowerBurstActive") == true
+			local burstRaw = Workspace:GetAttribute("PowerBurstActive")
+			local burst = burstRaw ~= nil and burstRaw ~= false
 			local cycle = w and w.cycle and tostring(w.cycle.Value) or ""
 			local timeshift = w and w.cycle_timeshift and tonumber(w.cycle_timeshift.Value) or 0.04
 			local isNight = cycle == "Night" or timeshift ~= 0.04
@@ -7883,19 +7909,20 @@ do
 					continue
 				end
 				lastOfferAt = now
-				local okO, resO = pcall(function()
+				standNearPillar(pillar)
+				local okO, resO, msgO = pcall(function()
 					return offerRF:InvokeServer(pillar, ENCHANT_RELIC)
 				end)
 				if not okO or resO == false then
-					thlog("offer enchant relic failed", tostring(resO))
+					thlog("offer enchant relic failed", tostring(resO), tostring(msgO))
 					task.wait(0.6)
 					continue
 				end
-				local okI, resI = pcall(function()
+				local okI, resI, msgI = pcall(function()
 					return interactRF:InvokeServer(ENCHANT_RELIC)
 				end)
 				tryhard.enchantTries += 1
-				thlog("enchant roll", tryhard.enchantTries, "ok=" .. tostring(okI), tostring(resI))
+				thlog("enchant roll", tryhard.enchantTries, "ok=" .. tostring(okI), tostring(resI), tostring(msgI))
 				waitAlive(token, 1.4)
 				if not alive(token) then
 					return false, "stopped"
@@ -7930,22 +7957,24 @@ do
 					continue
 				end
 				lastOfferAt = now
-				local okO1, resO1 = pcall(function()
+				standNearPillar(pillarE)
+				local okO1, resO1, msgO1 = pcall(function()
 					return offerRF:InvokeServer(pillarE, ENCHANT_RELIC)
 				end)
-				local okO2, resO2 = pcall(function()
+				standNearPillar(pillarC)
+				local okO2, resO2, msgO2 = pcall(function()
 					return offerRF:InvokeServer(pillarC, COSMIC_RELIC)
 				end)
 				if (not okO1 or resO1 == false) or (not okO2 or resO2 == false) then
-					thlog("offer cosmic relics failed", tostring(resO1), tostring(resO2))
+					thlog("offer cosmic relics failed", tostring(resO1), tostring(msgO1), tostring(resO2), tostring(msgO2))
 					task.wait(0.6)
 					continue
 				end
-				local okI, resI = pcall(function()
+				local okI, resI, msgI = pcall(function()
 					return interactRF:InvokeServer(COSMIC_RELIC)
 				end)
 				tryhard.cosmicTries += 1
-				thlog("cosmic roll", tryhard.cosmicTries, "ok=" .. tostring(okI), tostring(resI))
+				thlog("cosmic roll", tryhard.cosmicTries, "ok=" .. tostring(okI), tostring(resI), tostring(msgI))
 				waitAlive(token, 1.4)
 				if not alive(token) then
 					return false, "stopped"
