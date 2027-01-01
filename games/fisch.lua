@@ -8459,10 +8459,6 @@ do
 				setThStatus("Flimsy Rod enchanted", "Hasty + Tryhard are on the Flimsy Rod", "good")
 				return true, "done"
 			end
-			local char, _, hrp = thChar()
-			if char and hrp and (hrp.Position - stand).Magnitude > 150 then
-				gotoPoint(stand, stand + Vector3.new(0, 0, -8))
-			end
 			local w = ReplicatedStorage:FindFirstChild("world")
 			local burstRaw = Workspace:GetAttribute("PowerBurstActive")
 			local burst = burstRaw ~= nil and burstRaw ~= false
@@ -8517,6 +8513,14 @@ do
 				end
 				task.wait(1.0)
 				continue
+			end
+			local charA, _, hrpA = thChar()
+			if charA and hrpA and (hrpA.Position - stand).Magnitude > 150 then
+				gotoPoint(stand, stand + Vector3.new(0, 0, -8))
+				waitAlive(token, 0.5)
+				if not alive(token) then
+					return false, "stopped"
+				end
 			end
 			if not isNight then
 				if now - lastNotice >= 3 then

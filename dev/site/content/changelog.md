@@ -11,6 +11,7 @@ All notable changes to Lunarium. The canonical file is [`CHANGELOG.md`](https://
 - **Saved fishing spot:** press **Set fishing spot to my current position** to save your position + facing (persisted to `lunarium_space_tryhard_spot.json`); the auto teleports back there in future runs. Default is the tested Moosewood dock spot `(299.185, 135.093, 217.909)`.
 - Toggles: Auto Tryhard Rod (active, never saved/auto-started), Teleport to my saved fishing spot, Auto enchant Flimsy Rod, Use a Megalodon Hunt Totem, Fish Enchanted Crevice while waiting for Power Burst. Buttons for both saved spots; Status / Progress / Fishing spot paragraphs. API `StartTryhard()`, `StopTryhard()`, `RefreshTryhard()`, `SetTryhardSpot()`, `SetTryhardHuntSpot()`, `Tryhard`.
 - **Onirifalx** (Nick's Charred Boot, Wrath Scylla with the Scylla boss fight, Shiny Sparkling Wrath Floppy) added to **Planned rods** with Verdant Oath and Ruinous Oath.
+- Fixed a teleport loop while waiting for a Power Burst: the altar-stand teleport check now only runs while a burst is active, so the auto stays fishing at the Enchanted Crevice spot instead of bouncing between the crevice and the altar.
 - Docs updated: [Fisch script](/fisch/).
 
 ### Knife For Animals 1.1.0 - auto-sell bad pets from inventory to clear space
