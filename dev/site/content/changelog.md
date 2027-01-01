@@ -12,6 +12,7 @@ All notable changes to Lunarium. The canonical file is [`CHANGELOG.md`](https://
 - Toggles: Auto Tryhard Rod (active, never saved/auto-started), Teleport to my saved fishing spot, Auto enchant Flimsy Rod, Use a Megalodon Hunt Totem, Fish Enchanted Crevice while waiting for Power Burst. Buttons for both saved spots; Status / Progress / Fishing spot paragraphs. API `StartTryhard()`, `StopTryhard()`, `RefreshTryhard()`, `SetTryhardSpot()`, `SetTryhardHuntSpot()`, `Tryhard`.
 - **Onirifalx** (Nick's Charred Boot, Wrath Scylla with the Scylla boss fight, Shiny Sparkling Wrath Floppy) added to **Planned rods** with Verdant Oath and Ruinous Oath.
 - Fixed a teleport loop while waiting for a Power Burst: the altar-stand teleport check now only runs while a burst is active, so the auto stays fishing at the Enchanted Crevice spot instead of bouncing between the crevice and the altar.
+- Waiting-for-burst fishing now uses your best owned rod (the rod equipped when you started, or Seraphic Rod / No-Life Rod / Heaven's Rod / Zeus Rod etc.) instead of the Flimsy Rod, then switches back to the Flimsy Rod when a Power Burst starts so the altar enchants the right rod.
 - Docs updated: [Fisch script](/fisch/).
 
 ### Knife For Animals 1.1.0 - auto-sell bad pets from inventory to clear space

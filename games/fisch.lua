@@ -8275,6 +8275,10 @@ do
 			setThStatus("Enchanting unavailable", "EnchantAltar remotes not found in this game.", "warn")
 			return false, "no_remote"
 		end
+		local prevRod = getEquippedRodName()
+		if prevRod and prevRod ~= FLIMSY_ROD and prevRod ~= "Tryhard Rod" then
+			tryhard.burstRod = prevRod
+		end
 		if not equipRodTh(FLIMSY_ROD) then
 			setThStatus("Could not equip Flimsy Rod", "The altar enchants your equipped rod.", "warn")
 			return false, "equip_failed"
@@ -8399,6 +8403,21 @@ do
 		table.sort(names)
 		return names[1]
 	end
+	local function pickBurstRod()
+		local owned = getNewFormat({ "Rods" })
+		if type(owned) ~= "table" then
+			return nil
+		end
+		if tryhard.burstRod and tryhard.burstRod ~= FLIMSY_ROD and owned[tryhard.burstRod] ~= nil then
+			return tryhard.burstRod
+		end
+		for _, cand in ipairs({ "Seraphic Rod", "No-Life Rod", "Heaven's Rod", "Zeus Rod", "Poseidon Rod", "Maelstrom", "Rod Of The Depths", "Abyssal Specter Rod", "Miku's Melody", "Fortune Rod", "Avalanche Rod", "Volcanic Rod" }) do
+			if owned[cand] ~= nil and cand ~= FLIMSY_ROD then
+				return cand
+			end
+		end
+		return nil
+	end
 		setThStatus("Going to Keeper's Altar", "Enchanting the Flimsy Rod needs a Power Burst at Night", "normal")
 		local stand = findAltarStand()
 		gotoPoint(stand, stand + Vector3.new(0, 0, -8))
@@ -8420,6 +8439,9 @@ do
 					if not alive(token) then
 						return false, "stopped"
 					end
+				end
+				if bOn and getEquippedRodName() ~= FLIMSY_ROD then
+					equipAnyRod(FLIMSY_ROD)
 				end
 			end
 			local ritualState = questState("Keeper_FirstRitual")
@@ -8475,10 +8497,14 @@ do
 				if cfg.tryhardFishForBurst ~= false then
 					local c2, _, h2 = thChar()
 					if c2 and h2 then
+						local burstRod = pickBurstRod()
 						if not fish.running then
 							saveFishSettings()
 							ensureFlimsyBait()
 							applyBlatantFishSettings()
+							if burstRod and getEquippedRodName() ~= burstRod then
+								equipAnyRod(burstRod)
+							end
 							local inCrevice = math.abs(h2.Position.X - 807) < 130 and math.abs(h2.Position.Z + 466) < 150 and h2.Position.Y < -600
 							if not inCrevice then
 								tryhard.keeperGoCrevice()
@@ -8488,12 +8514,15 @@ do
 								end
 							end
 							startAutoFish()
-							thlog("burst fishing: started at Enchanted Crevice", tostring(fish.running))
+							thlog("burst fishing: started at Enchanted Crevice", tostring(fish.running), "rod", tostring(burstRod or getEquippedRodName()))
 						end
 						if fish.running then
+							if burstRod and getEquippedRodName() ~= burstRod then
+								equipAnyRod(burstRod)
+							end
 							if now - lastNotice >= 4 then
 								lastNotice = now
-								setThStatus("Building Power Burst at Enchanted Crevice", "Fishing Enchanted Crevice builds Power Burst chance (+0.25% per catch) - " .. tostring(fish.status or ""), "normal")
+								setThStatus("Building Power Burst at Enchanted Crevice", "Fishing Enchanted Crevice builds Power Burst chance (+0.25% per catch) with " .. tostring(burstRod or getEquippedRodName() or "your rod") .. " - " .. tostring(fish.status or ""), "normal")
 							end
 							if (h2.Position - tryhard.creviceSpot.pos).Magnitude > 14 then
 								tryhard.keeperGoCrevice()

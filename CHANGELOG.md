@@ -14,6 +14,7 @@ All notable changes to the Lunarium Roblox script hub are listed here.
 - New UI: toggles `tryhardAutoEnabled` (active, noFlag, never saved or auto-started), `tryhardUseSpot` (default on), `tryhardAutoEnchant` (default on), `tryhardUseHuntTotem` (default on); buttons **Set fishing spot to my current position** / **Set Megalodon spot to my current position**; **Status**, **Progress** (quests, Flimsy Rod enchants, Tryhard Worms, Keeper level) and **Fishing spot** paragraphs; help section. API: `StartTryhard()`, `StopTryhard()`, `RefreshTryhard()`, `SetTryhardSpot()`, `SetTryhardHuntSpot()`, `Tryhard`.
 - **Planned rods:** added **Onirifalx** (Nick's Charred Boot, Wrath Scylla incl. chessboard statue puzzle + Scylla boss fight, Shiny Sparkling Wrath Floppy) to the Rods tab **Planned rods** list alongside Verdant Oath and Ruinous Oath.
 - Fixed a teleport loop while waiting for a Power Burst: the altar-stand teleport check now only runs while a burst is active, so the auto stays fishing at the Enchanted Crevice spot instead of bouncing between the crevice and the altar.
+- Waiting-for-burst fishing now uses your best owned rod (the rod equipped when you started, or Seraphic Rod / No-Life Rod / Heaven's Rod / Zeus Rod etc.) instead of the Flimsy Rod, then switches back to the Flimsy Rod when a Power Burst starts so the altar enchants the right rod.
 - Updated the [Fisch docs](https://mixutin.github.io/lunarium-roblox-luas/fisch/), README and CHANGELOG.
 
 ### Knife For Animals 1.1.0 - auto-sell bad pets from inventory to clear space
