@@ -4,6 +4,11 @@ All notable changes to Lunarium. The canonical file is [`CHANGELOG.md`](https://
 
 ## 2027-01-01
 
+### Knife For Animals 1.1.0 - auto-sell bad pets from inventory to clear space
+- **Auto-sell bad pets from inventory** now runs continuously in the Full AFK Loop: starts at **55%** full, sells lowest-`IncomePerSecond` pets down to **35%** (configurable sliders), skips favorites and Gift Egg / Limited pets, batches 200 per `SellInventoryItems` call, and clears space immediately when **`BackpackFull`** blocks throwing during the catch phase.
+- Added **Sell bad pets now** button in Auto Farm -> Catch Options, `api.SellBadPets()`, and AFK status sale feedback. Fixes being stuck with a full backpack and unable to throw.
+- Docs updated: [Knife For Animals script](/knifeforanimals/).
+
 ### Fisch 1.8.0 - Auto Catch New Year Nessie (temporary New Years 2027 feature)
 - Added **New Years -> New Year Nessie (Auto Catch)**: claims Boomer's final **Light It Up** turn-in (including the **"I saw it."** dialog option) to get Countdown Caster and unlock Nessie, equips Truffle Worm when owned, fishes at Moosewood Docks with Auto Fish Blatant + Auto shake, tracks the Celebration buff and stops/restores settings when New Year Nessie is caught.
 - HUD badge **NESSIE**, STOP/Unload support, API `StartNessieHunt()`, `StopNessieHunt()`, `Nessie`. Active toggle never saved or auto-started; saved **Equip Truffle Worm bait if owned** toggle defaults on.

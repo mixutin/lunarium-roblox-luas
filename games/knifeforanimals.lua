@@ -48,6 +48,9 @@ local KnifeMultiplierLib = SharedGame and safeRequire(SharedGame:FindFirstChild(
 local FormatNumberLib = SharedGame and safeRequire(SharedGame:FindFirstChild("FormatNumber")) or nil
 local PlaytimeGiftsLib = SharedGame and safeRequire(SharedGame:FindFirstChild("PlaytimeGifts")) or nil
 local DailyRewardsLib = SharedGame and safeRequire(SharedGame:FindFirstChild("DailyRewards")) or nil
+local GiftEggLib = SharedGame and safeRequire(SharedGame:FindFirstChild("GiftEgg")) or nil
+local LimitedAnimalLib = SharedGame and safeRequire(SharedGame:FindFirstChild("LimitedAnimal")) or nil
+local FavoriteLib = SharedGame and safeRequire(SharedGame:FindFirstChild("Favorite")) or nil
 local DataClient = nil
 if SharedGame then
 	local data = safeRequire(SharedGame:FindFirstChild("Data"))
@@ -69,6 +72,8 @@ local DEFAULTS = {
 	farmRareToast = true,
 	farmAutoSellLow = true,
 	farmSellWorst = true,
+	farmSellTriggerPct = 55,
+	farmSellKeepPct = 35,
 
 	
 	trainAutoTap = true,
@@ -117,6 +122,7 @@ local scheduleSave, saveConfigNow, reloadConfigFromDisk, resetConfigDefaults
 local applyMenuKey
 local startFarm, stopFarm, startTrain, stopTrain, startAFK, stopAFK
 local runProgressionSweep, teleportToDeck, goToTreadmill
+local sellBadPetsNow, processBadPetSell
 
 local DECK_STAND = Vector3.new(11.5, 7, -24.5)
 
@@ -147,6 +153,9 @@ local farm = {
 	targetSpecies = nil,
 	lastProgAt = 0,
 	managedAutoSell = false,
+	lastSellAt = 0,
+	lastSellCount = 0,
+	lastSellTotal = 0,
 }
 
 local train = {
@@ -186,6 +195,7 @@ local prog = {
 	nextCapacityTryAt = 0,
 	lastQoLAt = 0,
 	lastPlaytimeTryAt = 0,
+	lastNoSellNoticeAt = 0,
 }
 
 
@@ -831,7 +841,19 @@ local farmOptions = farmTab:Section({ Title = "Catch Options", Icon = "sliders-h
 addToggle(farmOptions, "farmNotify", "Catch notifications", "Shows a notification for every catch with its rarity and $/s income")
 addToggle(farmOptions, "farmRareToast", "Roblox toast for Epic+ / new catches", "Also uses the native Roblox notification for rare or new animals")
 addToggle(farmOptions, "farmAutoSellLow", "Auto-sell Common & Uncommon", "Uses the game's own auto-sell setting for Common and Uncommon so your backpack stays free for better animals")
-addToggle(farmOptions, "farmSellWorst", "Sell worst pets when backpack is nearly full", "Sells the lowest-income pets from your backpack when it gets close to the limit")
+addToggle(farmOptions, "farmSellWorst", "Auto-sell bad pets from inventory", "Continuously sells the lowest-income pets from your backpack (never favorites or special pets) to clear space. Forced on by the Full AFK Loop.")
+addSlider(farmOptions, "farmSellTriggerPct", "Start selling at backpack %", "When PetInventory reaches this % of its limit, start selling bad pets", 25, 90, 5)
+addSlider(farmOptions, "farmSellKeepPct", "Keep best pets down to %", "Sell lowest-income pets until the backpack is at or below this % of its limit", 5, 60, 5)
+farmOptions:Button({
+	Title = "Sell bad pets now",
+	Desc = "Sort PetInventory by income and sell the lowest-income non-favorite pets immediately to clear space",
+	Icon = "refresh-cw",
+	Callback = function()
+		if sellBadPetsNow then
+			sellBadPetsNow()
+		end
+	end,
+})
 
 local farmHelp = farmTab:Section({ Title = "How it works", Icon = "info", Opened = false })
 farmHelp:Paragraph({
@@ -845,6 +867,10 @@ farmHelp:Paragraph({
 farmHelp:Paragraph({
 	Title = "Notifications",
 	Desc = "Each catch shows the animal name, rarity, $/s income, mutations/size, and whether it was NEW or auto-sold.",
+})
+farmHelp:Paragraph({
+	Title = "Bad pet cleanup",
+	Desc = "Auto-sell bad pets sorts PetInventory by IncomePerSecond and sells the lowest-income non-favorite pets whenever the backpack reaches the start %, or immediately when BackpackFull stops you throwing. It skips favorited pets and special Gift Egg / Limited animals, sells in batches of 200 and keeps your best pets down to the keep %. The Full AFK Loop forces this on.",
 })
 
 
@@ -927,7 +953,7 @@ progHelp:Paragraph({
 })
 progHelp:Paragraph({
 	Title = "Pets",
-	Desc = "Equip Best fills your free pen slots with the highest-income animals. When your backpack is nearly full, the lowest-income pets are sold automatically so catching never stops.",
+	Desc = "Equip Best fills your free pen slots with the highest-income animals. Auto-sell bad pets keeps the backpack under the start % by selling the lowest-income non-favorite pets down to the keep %, and clears space immediately if BackpackFull blocks throwing. The Full AFK Loop forces it on.",
 })
 
 
@@ -955,7 +981,7 @@ addSlider(afkControl, "afkCatchSeconds", "Catch phase length", "Seconds spent ca
 local afkHelp = afkTab:Section({ Title = "What the loop does", Icon = "info", Opened = false })
 afkHelp:Paragraph({
 	Title = "Cycle",
-	Desc = "1) Progression sweep: claims playtime/daily rewards, equips best pets, sells worst pets if the backpack is getting full, upgrades pet capacity / treadmill / base and buys the best affordable knife. 2) Training: teleports to your treadmill, claims tap boosts and trains Throw Level. 3) Catching: teleports to the deck and catches the highest-income reachable animal, notifying you with rarity and $/s for every catch.",
+	Desc = "1) Progression sweep: claims playtime/daily rewards, equips best pets, auto-sells bad pets from the backpack down to the keep %, upgrades pet capacity / treadmill / base and buys the best affordable knife. 2) Training: teleports to your treadmill, claims tap boosts and trains Throw Level. 3) Catching: teleports to the deck, keeps selling bad pets after catches (and immediately if BackpackFull blocks throwing) and catches the highest-income reachable animal, notifying you with rarity and $/s for every catch.",
 })
 afkHelp:Paragraph({
 	Title = "AFK friendly",
@@ -1136,7 +1162,7 @@ local function handleCatchResult(payload)
 			prog.nextEquipAt = math.min(prog.nextEquipAt or 0, now + 0.25)
 		end
 		if cfg.farmSellWorst then
-			prog.nextSellCheckAt = math.min(prog.nextSellCheckAt or 0, now + 0.5)
+			prog.nextSellCheckAt = math.min(prog.nextSellCheckAt or 0, now + 0.2)
 		end
 	else
 		local reason = tostring(payload.reason or "missed")
@@ -1262,13 +1288,16 @@ local function farmTick(now)
 		farm.detail = "No living character"
 		return
 	end
-	if LocalPlayer:GetAttribute("BackpackFull") == true and cfg.farmSellWorst then
-		farm.status = "Backpack full"
-		farm.detail = "Selling lowest-income pets"
-		if now >= (prog.nextSellCheckAt or 0) then
-			prog.nextSellCheckAt = 0
-			runProgressionSweep(false, true)
+	if cfg.farmSellWorst then
+		processBadPetSell(now)
+		if LocalPlayer:GetAttribute("BackpackFull") == true then
+			farm.status = "Backpack full"
+			farm.detail = "Selling bad pets to clear space..."
+			return
 		end
+	elseif LocalPlayer:GetAttribute("BackpackFull") == true then
+		farm.status = "Backpack full"
+		farm.detail = "Turn on Auto-sell bad pets to clear space"
 		return
 	end
 	if not isOnDeck(char) then
@@ -1463,23 +1492,84 @@ local function processAutoEquip(now)
 	return true
 end
 
+local function isPetFavorite(child)
+	if FavoriteLib and type(FavoriteLib.on) == "function" then
+		local ok, res = pcall(FavoriteLib.on, child)
+		if ok and res == true then
+			return true
+		end
+	end
+	return child:GetAttribute("Favorite") == true
+		or child:GetAttribute("Favourite") == true
+		or child:GetAttribute("Favorited") == true
+		or child:GetAttribute("Favourited") == true
+		or child:GetAttribute("Fav") == true
+end
+
+local function isPetKeptForGood(child)
+	local asset = if child:IsA("StringValue") then child.Value else child:GetAttribute("AssetId")
+	if type(asset) ~= "string" or asset == "" then
+		return false
+	end
+	if LimitedAnimalLib and type(LimitedAnimalLib.is) == "function" then
+		local ok, res = pcall(LimitedAnimalLib.is, asset)
+		if ok and res == true then
+			return true
+		end
+	end
+	if GiftEggLib and type(GiftEggLib.entry) == "function" then
+		local ok, res = pcall(GiftEggLib.entry, asset)
+		if ok and res ~= nil then
+			return true
+		end
+	end
+	return false
+end
+
+local function inventoryLimit()
+	return tonumber(ContentConfig and ContentConfig.Progression and ContentConfig.Progression.InventoryLimit) or 250
+end
+
+local function sellSettings()
+	local limit = inventoryLimit()
+	local triggerPct = math.clamp(tonumber(cfg.farmSellTriggerPct) or DEFAULTS.farmSellTriggerPct, 25, 90)
+	local keepPct = math.clamp(tonumber(cfg.farmSellKeepPct) or DEFAULTS.farmSellKeepPct, 5, 60)
+	keepPct = math.min(keepPct, math.max(5, triggerPct - 5))
+	local triggerCount = math.max(1, math.floor(limit * triggerPct / 100 + 0.5))
+	local keepCount = math.max(1, math.floor(limit * keepPct / 100 + 0.5))
+	return limit, triggerCount, keepCount, triggerPct, keepPct
+end
+
+local function petBagCount()
+	local pi = LocalPlayer:FindFirstChild("PetInventory")
+	if not pi then
+		return 0
+	end
+	local count = 0
+	for _, c in ipairs(pi:GetChildren()) do
+		if c:IsA("StringValue") then
+			count += 1
+		end
+	end
+	return count
+end
+
 local function sellWorstPets(targetRemaining, reason)
 	local inv = LocalPlayer:FindFirstChild("PetInventory")
 	if not inv then
 		return 0, 0
 	end
+	local totalCount = 0
 	local items = {}
 	for _, c in ipairs(inv:GetChildren()) do
-		if c:IsA("StringValue") then
-			local fav = c:GetAttribute("Favorite") == true or c:GetAttribute("Favourite") == true or c:GetAttribute("Favorited") == true or c:GetAttribute("Favourited") == true
-			if not fav then
-				items[#items + 1] = {
-					id = c.Name,
-					income = tonumber(c:GetAttribute("IncomePerSecond")) or 0,
-					sell = tonumber(c:GetAttribute("SellValue")) or 0,
-					rarity = tostring(c:GetAttribute("Rarity") or ""),
-				}
-			end
+		totalCount += 1
+		if c:IsA("StringValue") and not isPetFavorite(c) and not isPetKeptForGood(c) then
+			items[#items + 1] = {
+				id = c.Name,
+				income = tonumber(c:GetAttribute("IncomePerSecond")) or 0,
+				sell = tonumber(c:GetAttribute("SellValue")) or 0,
+				rarity = tostring(c:GetAttribute("Rarity") or ""),
+			}
 		end
 	end
 	if #items == 0 then
@@ -1494,31 +1584,95 @@ local function sellWorstPets(targetRemaining, reason)
 		end
 		return a.id < b.id
 	end)
-	local sellCount = #items - (targetRemaining or 0)
+	local protectedCount = totalCount - #items
+	local targetTotal = math.max(0, tonumber(targetRemaining) or 0)
+	local targetSellable = math.max(0, targetTotal - protectedCount)
+	local sellCount = #items - targetSellable
 	if sellCount <= 0 then
 		return 0, 0
-	end
-	local ids = {}
-	for i = 1, math.min(sellCount, #items, 200) do
-		ids[#ids + 1] = items[i].id
 	end
 	local sellRF = Remotes and Remotes:FindFirstChild("SellInventoryItems")
 	if not sellRF then
 		return 0, 0
 	end
-	local ok, res = pcall(function()
-		return sellRF:InvokeServer(ids)
-	end)
-	if ok and type(res) == "table" and tonumber(res.sold) and tonumber(res.sold) > 0 then
-		local sold = tonumber(res.sold) or 0
-		local total = tonumber(res.total) or 0
-		farmStats.sold += sold
-		prog.lastAction = string.format("Sold %d low-income pet%s for +$%s", sold, sold == 1 and "" or "s", fmt(total))
-		log("[sell]", "sold", sold, "total", total, reason or "")
-		notify("Pets sold", string.format("Sold %d low-income pet%s for +$%s%s", sold, sold == 1 and "" or "s", fmt(total), reason and (" (" .. reason .. ")") or ""), "coins", 4, false)
-		return sold, total
+	local soldTotal = 0
+	local cashTotal = 0
+	local index = 1
+	while index <= sellCount do
+		local last = math.min(sellCount, index + 199)
+		local batch = {}
+		for i = index, last do
+			batch[#batch + 1] = items[i].id
+		end
+		local ok, res = pcall(function()
+			return sellRF:InvokeServer(batch)
+		end)
+		local sold = ok and type(res) == "table" and tonumber(res.sold) or 0
+		local cash = ok and type(res) == "table" and tonumber(res.total) or 0
+		if sold <= 0 then
+			break
+		end
+		soldTotal += sold
+		cashTotal += cash
+		if sold < #batch then
+			break
+		end
+		index = last + 1
+		if index <= sellCount then
+			task.wait(0.4)
+		end
 	end
-	return 0, 0
+	if soldTotal > 0 then
+		farmStats.sold += soldTotal
+		prog.lastAction = string.format("Sold %d bad pet%s for +$%s", soldTotal, soldTotal == 1 and "" or "s", fmt(cashTotal))
+		log("[sell]", "sold", soldTotal, "total", cashTotal, reason or "")
+		notify("Bad pets sold", string.format("Sold %d bad pet%s for +$%s%s", soldTotal, soldTotal == 1 and "" or "s", fmt(cashTotal), reason and (" (" .. reason .. ")") or ""), "coins", 4, false)
+	end
+	return soldTotal, cashTotal
+end
+
+processBadPetSell = function(now)
+	if not cfg.farmSellWorst then
+		return 0, 0
+	end
+	if now < (prog.nextSellCheckAt or 0) then
+		return 0, 0
+	end
+	local limit, triggerCount, keepCount = sellSettings()
+	local count = petBagCount()
+	local full = LocalPlayer:GetAttribute("BackpackFull") == true
+	if not full and count < triggerCount then
+		return 0, 0
+	end
+	local sold, total = sellWorstPets(keepCount, full and "backpack full" or string.format("backpack %d/%d", count, limit))
+	if sold > 0 then
+		farm.lastSellAt = os.clock()
+		farm.lastSellCount = sold
+		farm.lastSellTotal = total
+		prog.nextSellCheckAt = os.clock() + 1.5
+	else
+		prog.nextSellCheckAt = os.clock() + (full and 4.0 or 8.0)
+		if full and os.clock() - (prog.lastNoSellNoticeAt or 0) > 20 then
+			prog.lastNoSellNoticeAt = os.clock()
+			notify("Backpack full", "No sellable pets left - every pet is favorited or special.", "triangle-alert", 5, false)
+		end
+	end
+	return sold, total
+end
+
+sellBadPetsNow = function()
+	prog.nextSellCheckAt = 0
+	local _, _, keepCount = sellSettings()
+	local sold, total = sellWorstPets(keepCount, "manual")
+	if sold > 0 then
+		farm.lastSellAt = os.clock()
+		farm.lastSellCount = sold
+		farm.lastSellTotal = total
+		prog.nextSellCheckAt = os.clock() + 1.5
+	else
+		notify("Sell bad pets", "Nothing sold - the backpack is empty, already at or below the keep target, or every pet is favorited or special.", "info", 4, false)
+	end
+	return sold, total
 end
 
 local function upgradePetCapacity(now)
@@ -1781,20 +1935,9 @@ runProgressionSweep = function(allowTeleport, silent)
 	if processAutoEquip(now) then
 		actions += 1
 	end
-	if cfg.farmSellWorst and now >= (prog.nextSellCheckAt or 0) then
-		local pi = LocalPlayer:FindFirstChild("PetInventory")
-		local count = pi and #pi:GetChildren() or 0
-		local limit = tonumber(ContentConfig and ContentConfig.Progression and ContentConfig.Progression.InventoryLimit) or 250
-		local full = LocalPlayer:GetAttribute("BackpackFull") == true
-		if full or count >= math.floor(limit * 0.65) then
-			local keep = math.floor(limit * 0.5)
-			local sold = 0
-			sold = select(1, sellWorstPets(keep, full and "backpack full" or "backpack nearly full"))
-			prog.nextSellCheckAt = now + 6.0
-			if sold > 0 then
-				actions += 1
-			end
-		end
+	local soldNow = select(1, processBadPetSell(now))
+	if soldNow > 0 then
+		actions += 1
 	end
 	if not prog.lastUpgradeAt or now - prog.lastUpgradeAt >= 2.5 then
 		local didUpgrade = false
@@ -2047,7 +2190,7 @@ startAFK = function()
 	afk.lastProgAt = 0
 	afk.sessionStart = os.clock()
 	afk.status = "Starting AFK loop"
-	afk.detail = "Progression sweep, then training, then catching"
+	afk.detail = "Progression sweep (with bad pet selling), then training, then catching"
 	sessionStats.startedAt = os.clock()
 	sessionStats.catches = 0
 	sessionStats.coinsStart = getCoins()
@@ -2084,7 +2227,7 @@ local function afkTick(now)
 	local phase = afk.phase
 	if phase == "progression" then
 		afk.status = "Progression sweep"
-		afk.detail = "Buying knives, upgrading, equipping best pets and claiming rewards"
+		afk.detail = "Buying knives, upgrading, equipping best pets, selling bad pets and claiming rewards"
 		runProgressionSweep(true, true)
 		afk.phase = "train"
 		afk.phaseStart = os.clock()
@@ -2118,6 +2261,11 @@ local function afkTick(now)
 		afk.status = "Catch phase"
 		afk.detail = string.format("Catches this phase: %d  |  %d s left", math.max(0, farmStats.catches - (afk.catchBaseline or farmStats.catches)), left)
 		farmTick(now)
+		if farm.lastSellAt and now - farm.lastSellAt < 4 then
+			afk.detail = string.format("Sold %d bad pets for +$%s  |  %d s left", farm.lastSellCount or 0, fmt(farm.lastSellTotal or 0), left)
+		elseif LocalPlayer:GetAttribute("BackpackFull") == true and cfg.farmSellWorst then
+			afk.detail = string.format("Backpack full - clearing bad pets  |  %d s left", left)
+		end
 		if (now - afk.phaseStart) >= total then
 			if farm.waiting and now < (farm.waitDeadline or 0) then
 				return
@@ -2335,6 +2483,8 @@ local function syncConfigFromElements()
 	suppress -= 1
 	cfg.afkTrainSeconds = math.clamp(tonumber(cfg.afkTrainSeconds) or DEFAULTS.afkTrainSeconds, 10, 180)
 	cfg.afkCatchSeconds = math.clamp(tonumber(cfg.afkCatchSeconds) or DEFAULTS.afkCatchSeconds, 15, 240)
+	cfg.farmSellTriggerPct = math.clamp(tonumber(cfg.farmSellTriggerPct) or DEFAULTS.farmSellTriggerPct, 25, 90)
+	cfg.farmSellKeepPct = math.clamp(tonumber(cfg.farmSellKeepPct) or DEFAULTS.farmSellKeepPct, 5, 60)
 	if type(cfg.menuKey) ~= "string" then
 		cfg.menuKey = DEFAULTS.menuKey
 	end
@@ -2343,6 +2493,12 @@ local function syncConfigFromElements()
 	end
 	if elements.afkCatchSeconds and readElementValue(elements.afkCatchSeconds) ~= cfg.afkCatchSeconds then
 		setSliderProgrammatic("afkCatchSeconds", cfg.afkCatchSeconds)
+	end
+	if elements.farmSellTriggerPct and readElementValue(elements.farmSellTriggerPct) ~= cfg.farmSellTriggerPct then
+		setSliderProgrammatic("farmSellTriggerPct", cfg.farmSellTriggerPct)
+	end
+	if elements.farmSellKeepPct and readElementValue(elements.farmSellKeepPct) ~= cfg.farmSellKeepPct then
+		setSliderProgrammatic("farmSellKeepPct", cfg.farmSellKeepPct)
 	end
 end
 
@@ -2589,6 +2745,12 @@ api.EquipBest = function()
 	end
 	return false
 end
+api.SellBadPets = function()
+	if sellBadPetsNow then
+		return sellBadPetsNow()
+	end
+	return 0, 0
+end
 api.SaveConfig = function()
 	return saveConfigNow()
 end
@@ -2603,7 +2765,7 @@ api.FarmStats = farmStats
 api.Session = sessionStats
 api.Elements = elements
 api.Window = Window
-api.Version = "1.0.0"
+api.Version = "1.1.0"
 genv[SCRIPT_KEY] = api
 
 

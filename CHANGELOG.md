@@ -4,6 +4,13 @@ All notable changes to the Lunarium Roblox script hub are listed here.
 
 ## 2027-01-01
 
+### Knife For Animals 1.1.0 - auto-sell bad pets from inventory to clear space
+- Reworked the old "sell worst pets when backpack is nearly full" cleanup into **Auto-sell bad pets from inventory** (forced on by the Full AFK Loop). It starts selling when `PetInventory` reaches **55%** of `InventoryLimit` (default 138/250) and sells the lowest `IncomePerSecond` pets down to **35%** (default 87/250); both percentages are new sliders in **Auto Farm -> Catch Options**.
+- Selling skips favorites (using the game's `Favorite` module plus attribute checks) and special **Gift Egg / Limited** pets (`GiftEgg.entry`, `LimitedAnimal.is`), counts protected pets against the keep target, and batches up to 200 pets per `SellInventoryItems:InvokeServer` call with the game's 0.4s delay.
+- **Fixes getting stuck on `BackpackFull` in the AFK Loop:** bad pets are now pruned in the progression sweep, proactively after catches during the catch phase, and immediately when `BackpackFull` is detected, so throwing resumes instead of looping. If every pet is favorited/special, the status line and a notification say so.
+- Added **Sell bad pets now** button under Auto Farm -> Catch Options and `api.SellBadPets()`; AFK status shows **Sold N bad pets for +$X** for a few seconds after each cleanup.
+- Updated the [Knife For Animals docs](https://mixutin.github.io/lunarium-roblox-luas/knifeforanimals/) and README/CHANGELOG. Version 1.1.0.
+
 ### Fisch 1.8.0 - Auto Catch New Year Nessie (temporary New Years 2027 feature)
 - Added **New Years -> New Year Nessie (Auto Catch)** to `lunarium.space.luau` / `games/fisch.lua` (v1.8.0). Checks `EventConfig.NewYears27:IsActive()`, turns in Boomer's final **Light It Up** quest when it is `Finished` (teleports to Boomer, fires Talk, clicks the **"I saw it."** dialog option) to claim Countdown Caster and unlock Nessie, equips Truffle Worm bait when owned via `RE/Bait/Equip`, and fishes at Moosewood Docks with Auto Fish Blatant + Auto shake.
 - Stops and restores your previous Auto Fish preset, cast delay, auto-equip, auto-shake and bait when New Year Nessie is caught; tracks `fishStats.lastFish` and the Bestiary entry. Live **Nessie hunt** line shows time of day, equipped bait, Truffle Worm count, session catches/casts, Celebration buff multipliers/stacks and Bestiary state; HUD badge **NESSIE**; STOP/Unload integration.
