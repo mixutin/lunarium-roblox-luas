@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Automating all of Fisch so I never have to play to get good | Lunarium Docs</title>
+<meta name="description" content="Progress log on automating the entirety of Fisch: Auto Fish, Money Farm, Keeper Warden and Keepers Altar ritual, Tryhard Rod enchanting, watchers and the roadmap to a hub that plays Fisch for you.">
+<meta name="robots" content="index, follow">
+<meta name="author" content="lunarium">
+<link rel="canonical" href="https://mixutin.github.io/lunarium-roblox-luas/blog/automating-all-of-fisch/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Lunarium Docs">
+<meta property="og:title" content="Automating all of Fisch so I never have to play to get good | Lunarium Docs">
+<meta property="og:description" content="Progress log on automating the entirety of Fisch: Auto Fish, Money Farm, Keeper Warden and Keepers Altar ritual, Tryhard Rod enchanting, watchers and the roadmap to a hub that plays Fisch for you.">
+<meta property="og:url" content="https://mixutin.github.io/lunarium-roblox-luas/blog/automating-all-of-fisch/">
+<meta property="og:image" content="https://mixutin.github.io/lunarium-roblox-luas/assets/social-preview.png">
+<meta property="og:image:width" content="1280">
+<meta property="og:image:height" content="640">
+<meta property="og:image:alt" content="lunarium.space — Roblox Script Hub banner">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://mixutin.github.io/lunarium-roblox-luas/assets/social-preview.png">
+<link rel="icon" type="image/png" href="../../assets/logo.png">
+<link rel="apple-touch-icon" href="../../assets/logo-512.png">
+<link rel="stylesheet" href="../../assets/style.css?v=aeb2bfdc00">
+<script>(function(){try{var t=localStorage.getItem('lunarium-theme');if(t)document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Automating all of Fisch so I never have to play to get good","description":"Progress log on automating the entirety of Fisch: Auto Fish, Money Farm, Keeper Warden and Keepers Altar ritual, Tryhard Rod enchanting, watchers and the roadmap to a hub that plays Fisch for you.","url":"https://mixutin.github.io/lunarium-roblox-luas/blog/automating-all-of-fisch/","isPartOf":{"@type":"WebSite","name":"Lunarium Docs","url":"https://mixutin.github.io/lunarium-roblox-luas/"},"license":"https://opensource.org/license/0bsd"}</script>
+</head>
+<body>
+<header class="topbar">
+  <button class="icon-btn menu-btn" id="menuBtn" aria-label="Open navigation"><span></span><span></span><span></span></button>
+  <a class="brand" href="../../"><img class="brand-logo" src="../../assets/logo.png" alt="lunarium logo" width="30" height="30" style="width:30px;height:30px;object-fit:contain;display:block"><span class="brand-name">lunarium</span><span class="brand-badge">docs</span></a>
+  <div class="search-wrap"><input id="navSearch" type="search" placeholder="Search documentation..." autocomplete="off" aria-label="Search documentation"><kbd>/</kbd></div>
+  <div class="topbar-actions">
+    <a class="top-link" href="https://github.com/mixutin/lunarium-roblox-luas" target="_blank" rel="noopener">GitHub</a>
+    <button class="icon-btn" id="themeBtn" aria-label="Toggle dark mode" title="Toggle light / dark">◐</button>
+  </div>
+</header>
+<div class="layout">
+  <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+  <aside class="sidebar" id="sidebar">
+    <nav class="nav" aria-label="Documentation">
+      <div class="nav-section"><div class="nav-title">Getting started</div><a class="nav-link" href="../../" data-nav>Introduction</a></div>
+<div class="nav-section"><div class="nav-title">Scripts</div><a class="nav-link" href="../../knifeforanimals/" data-nav>Knife For Animals</a>
+<a class="nav-link" href="../../fisch/" data-nav>Fisch</a>
+<a class="nav-link" href="../../gakuran/" data-nav>Gakuran</a>
+<a class="nav-link" href="../../rivals/" data-nav>Rivals</a>
+<a class="nav-link" href="../../killstreak/" data-nav>Killstreak</a>
+<a class="nav-link" href="../../sabersim/" data-nav>Saber Simulator</a>
+<a class="nav-link" href="../../stealanegg/" data-nav>Steal An Egg</a>
+<a class="nav-link" href="../../snipeforanime/" data-nav>Snipe For Anime</a></div>
+<div class="nav-section"><div class="nav-title">Development</div><a class="nav-link" href="../../dev/" data-nav>How we make the scripts</a>
+<a class="nav-link" href="../../dev/decompiling/" data-nav>Decompiling games</a>
+<a class="nav-link" href="../../dev/decompiled/" data-nav>Decompiled game docs</a>
+<a class="nav-link" href="../../dev/decompiled/knifeforanimals/" data-nav>Knife For Animals internals</a>
+<a class="nav-link" href="../../dev/decompiled/fisch/" data-nav>Fisch internals</a>
+<a class="nav-link" href="../../dev/decompiled/gakuran/" data-nav>Gakuran internals</a>
+<a class="nav-link" href="../../dev/decompiled/stealanegg/" data-nav>Steal An Egg internals</a>
+<a class="nav-link" href="../../dev/decompiled/snipeforanime/" data-nav>Snipe For Anime internals</a>
+<a class="nav-link" href="../../dev/tools/" data-nav>Tools &amp; probes</a>
+<a class="nav-link" href="../../dev/skills/" data-nav>OpenCode skills</a></div>
+<div class="nav-section"><div class="nav-title">Blog</div><a class="nav-link active" href="../../blog/automating-all-of-fisch/" data-nav>Automating all of Fisch</a>
+<a class="nav-link" href="../../blog/fisch-new-years-2027/" data-nav>Fisch New Years 2027 guide</a>
+<a class="nav-link" href="../../blog/" data-nav>How we made the hub</a></div>
+<div class="nav-section"><div class="nav-title">Community</div><a class="nav-link" href="../../board/" data-nav>Requests &amp; suggestions</a></div>
+<div class="nav-section"><div class="nav-title">Project</div><a class="nav-link" href="../../changelog/" data-nav>Changelog</a>
+<a class="nav-link" href="../../contributing/" data-nav>Contributing</a>
+<a class="nav-link" href="../../disclaimer/" data-nav>Disclaimer &amp; License</a></div>
+      <div class="no-results" id="noResults" hidden>No matching pages</div>
+    </nav>
+    <div class="sidebar-foot">Free software under <strong>0BSD</strong> · copy anything</div>
+  </aside>
+  <main class="main">
+    <div class="content-wrap">
+      
+      <article class="markdown">
+<h1 id="automating-all-of-fisch-so-i-never-have-to-play-to-get-good">Automating all of Fisch so I never have to play to get good<a class="anchor" href="#automating-all-of-fisch-so-i-never-have-to-play-to-get-good" aria-hidden="true">#</a></h1>
+<p><em>Posted 2027-01-01 - a progress log on the goal of automating the entire Fisch grind</em></p>
+<p>I'm trying to automate basically the <strong>entirety of Fisch</strong> - not just one money glitch or one quest, but every grind that stands between a fresh account and an account that has all the good rods, money, levels, bestiary and quest rewards. The goal is simple: open the Lunarium hub, AFK, and come back to an account that got good without me playing the game.</p>
+<p>This post is an honest progress log for that goal: what the hub already automates, what just worked live, what is still missing, and where it is going next.</p>
+<blockquote><p><strong>Disclaimer:</strong> Lunarium is for <strong>educational purposes and learning only</strong>. Use it at your own risk - we are not responsible for bans. Only use it on accounts you can afford to lose.</p></blockquote>
+<h2 id="the-goal-play-without-playing">The goal: &quot;play&quot; without playing<a class="anchor" href="#the-goal-play-without-playing" aria-hidden="true">#</a></h2>
+<p>Fisch is a progression game built out of time gates:</p>
+<ul><li><strong>Money</strong> from selling fish, crates and relics</li><li><strong>Levels</strong> from XP, which gate rods, areas and quests</li><li><strong>Rods</strong> from quests, secrets, events and RNG drops</li><li><strong>Bestiary</strong> entries and rare catches</li><li><strong>Enchanting</strong> on the Keepers Altar, plus the Keeper Warden quest chain</li><li><strong>Weather and events</strong> that only show up for a few minutes at a time</li><li><strong>Daily and weekly</strong> shops, totems and timed quests</li></ul>
+<p>Most of that is just repeating the same clicks for hours. That is exactly what a hub is for. The long-term plan is for each of those columns to be handled by automation in the <strong>Fisch</strong> script: turn it on, let it work, and step in only when a one-off puzzle or boss needs a human.</p>
+<h2 id="what-already-runs-by-itself">What already runs by itself<a class="anchor" href="#what-already-runs-by-itself" aria-hidden="true">#</a></h2>
+<p>The Fisch hub already covers a good chunk of the core loop:</p>
+<ul><li><strong>Auto Fish Blatant</strong> - perfect casts, instant shake, auto catch and loot, with Auto Sell and a money HUD.</li><li><strong>Money Farm</strong> - an AFK money loop around Moosewood that fishes, sells and restocks without input.</li><li><strong>Nuke minigame</strong> - the math and automation for the money nuke.</li><li><strong>Rod of the Forgotten Fang</strong> - the quest chain is walked automatically.</li><li><strong>New Years 2027</strong> - the seasonal Boomer quest, Tube Hunt and New Year Nessie helpers (temporary, removed after the event ends on January 9, 2027 at 17:00 UTC).</li></ul>
+<h2 id="the-live-test-the-true-tryhard-and-the-keepers-altar">The live test: The True Tryhard and the Keepers Altar<a class="anchor" href="#the-live-test-the-true-tryhard-and-the-keepers-altar" aria-hidden="true">#</a></h2>
+<p>The biggest test right now is <strong>RoRed's Tryhard Rod questline</strong>, because it is not one grind - it is five different systems chained together:</p>
+<ol><li><strong>Parts 1 and 2</strong> - 10 perfect catches, then 25 perfect casts + catches, both with the <strong>Flimsy Rod</strong>. The hub talks to RoRed, accepts each part, fishes at a saved spot with Auto Fish Blatant and hands them in automatically. Both parts are <strong>done</strong> on the live account.</li><li><strong>Keeper Warden chain</strong> - the Cosmic pillar on the Keepers Altar only wakes up at <strong>Keeper Level 2</strong>, so the auto also runs the &quot;Keepers Guidance&quot; quests: talks to the five miners in the Enchanted Crevice, catches 5 crevice fish from a safe floor spot, hands in, and accepts First Ritual.</li><li><strong>First Ritual</strong> - this was the step that needed the most research. The ritual is not a normal enchant roll: you offer another relic on a pillar, hold a <strong>Sovereign Relic</strong>, stand at the altar during <strong>Night + Power Burst</strong>, and complete the ritual. The auto now does exactly that on a spare rod (the ritual turns that rod Keeperbound, so the Flimsy Rod stays normal), then hands it in for <strong>Keeper Level 2</strong>. That worked live - Keeper level went from 1 to 2.</li><li><strong>Hasty + Tryhard enchanting</strong> - the auto offers Enchant Relics to the raised pillar, holds a relic, calls <code>EnchantAltar/Interact</code> and rolls until the Flimsy Rod has primary <strong>Hasty</strong>. As soon as Hasty appears it stops rolling primary enchants. It then offers Enchant + Cosmic relics and rolls Cosmic relics until the secondary is <strong>Tryhard</strong> (1 of 7 Cosmic enchants).</li><li><strong>Megalodon Hunt</strong> - with Hasty + Tryhard on the Flimsy Rod, it equips <strong>Tryhard Worm</strong> bait, uses a <strong>Megalodon Hunt Totem</strong> at a saved spot behind Ancient Isle when needed and fishes the red hunt pool until the Megalodon is caught, then turns in to RoRed for the <strong>Tryhard Rod</strong>.</li></ol>
+<p>Two parts of that pipeline have already been automated and verified live: the Parts 1-2 streaks, and the Keeper Warden chain + First Ritual. The Hasty and Cosmic rolls are running now during Power Bursts.</p>
+<h2 id="what-is-watching-it">What is watching it<a class="anchor" href="#what-is-watching-it" aria-hidden="true">#</a></h2>
+<p>An AFK automation is only useful if someone notices when it gets stuck. For the Tryhard run we added two layers:</p>
+<ul><li>An <strong>in-client watcher</strong> that logs every enchant change, Power Burst, Keeper level, hub stop, Hasty reroll, zone ping-pong or death to the executor's log every few seconds.</li><li><strong>Scheduled check-ins</strong> that read those logs and the live account state during bursts, so any stuck state can be fixed and the hub reloaded without waiting for a human to notice.</li></ul>
+<p>While building this we also fixed two very &quot;AFK&quot; bugs: the auto was bouncing between the Enchanted Crevice and the altar while waiting for a burst, and it was building burst chance with the Flimsy Rod instead of a strong rod. Now it fishes the crevice with Seraphic Rod (or the rod you started with), and switches back to Flimsy only when the altar actually needs it.</p>
+<h2 id="what-is-still-on-the-list">What is still on the list<a class="anchor" href="#what-is-still-on-the-list" aria-hidden="true">#</a></h2>
+<p>The truthful answer is that Fisch is not fully automated yet. Still on the roadmap:</p>
+<ul><li><strong>Onirifalx</strong> - Nick's Charred Boot (Zeus Rod thunderstorm), Wrath Scylla including the chessboard statue puzzle and Scylla boss fight, and a Shiny + Sparkling + Wrath Floppy.</li><li><strong>Ruinous Oath</strong> and <strong>Verdant Oath</strong> - the other planned rods in the Rods tab.</li><li><strong>Bestiary completion</strong> and rare-catch targeting - making the hub choose spots, bait and rods per fish instead of a single general fishing loop.</li><li><strong>More Keeper altitude</strong> - more pillars, Keeperbound rods and higher Keeper levels.</li><li><strong>Events and weather</strong> - automatically reacting to weather, seasonal quests and limited shops.</li><li><strong>One-tap &quot;do everything&quot; mode</strong> - a single start that decides what to grind next based on your account.</li></ul>
+<h2 id="the-end-game">The end game<a class="anchor" href="#the-end-game" aria-hidden="true">#</a></h2>
+<p>The idea is that you load the hub, hit one button, and Fisch plays itself: quests accepted, spots chosen, rods enchanted, hunts started, fish sold, money and levels going up while you are doing something else. Everything will stay open source under the 0BSD license, with the research notes and decompiled-game docs published alongside it.</p>
+<p>If you want to follow the progress, the <a href="../../fisch/">Fisch docs</a> and <a href="../../changelog/">changelog</a> are updated every time a new piece lands. If you want to try the current build, use it at your own risk and remember it is for learning only.</p>
+      </article>
+      <nav class="pager">
+    <a class="pager-prev" href="../../dev/skills/"><span>Previous</span><strong>OpenCode skills</strong></a>
+    <a class="pager-next" href="../../blog/fisch-new-years-2027/"><span>Next</span><strong>Fisch New Years 2027 update - Boomer's supplies, Launch Tubes and Auto New Year Nessie</strong></a>
+  </nav>
+      <footer class="site-footer">
+        <span>lunarium · free &amp; open source under 0BSD · tested on <a href="https://projectfrost.live/" target="_blank" rel="noopener">Project Frost</a> (free) and <a href="https://volt.rs/" target="_blank" rel="noopener">Volt</a> (paid)</span>
+        <span>Use at your own risk — not responsible for bans. Educational purposes and learning only.</span>
+      </footer>
+    </div>
+    <aside class="toc"><div class="toc-title">On this page</div><a href="#the-goal-play-without-playing">The goal: &quot;play&quot; without playing</a><a href="#what-already-runs-by-itself">What already runs by itself</a><a href="#the-live-test-the-true-tryhard-and-the-keepers-altar">The live test: The True Tryhard and the Keepers Altar</a><a href="#what-is-watching-it">What is watching it</a><a href="#what-is-still-on-the-list">What is still on the list</a><a href="#the-end-game">The end game</a></aside>
+  </main>
+</div>
+<script src="../../assets/app.js?v=aeb2bfdc00"></script>
+
+</body>
+</html>

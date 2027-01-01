@@ -50,6 +50,7 @@ const SECTIONS = [
   {
     name: "Blog",
     pages: [
+      { slug: "blog/automating-all-of-fisch", file: "blog-automating-all-of-fisch.md", title: "Automating all of Fisch so I never have to play to get good", nav: "Automating all of Fisch", desc: "Progress log on automating the entirety of Fisch: Auto Fish, Money Farm, Keeper Warden and Keepers Altar ritual, Tryhard Rod enchanting, watchers and the roadmap to a hub that plays Fisch for you." },
       { slug: "blog/fisch-new-years-2027", file: "blog-fisch-new-years-2027.md", title: "Fisch New Years 2027 update - Boomer's supplies, Launch Tubes and Auto New Year Nessie", nav: "Fisch New Years 2027 guide", desc: "Fisch New Years 2027 guide: get the Gunpowder Pouch at Roslit Bay, Fuse Spool at Sunstone Island and Shell Casings at Terrapin Island for The Workshop Accident, find all 6 Launch Tube locations for Tube Hunt with Auto Tube Hunt (v1.7.0), and auto catch New Year Nessie with v1.8.0 (Boomer turn-in, Truffle Worm, Celebration buff). Includes the temporary event feature removal checklist for after January 9, 2027 17:00 UTC." },
       { slug: "blog", file: "blog.md", title: "Blog — how we made everything", nav: "How we made the hub", desc: "How we built the Lunarium Roblox script hub: WindUI top tabs, Fisch nuke math, Knife For Animals research, decompilation pipeline, open-source tools and skills." },
     ],

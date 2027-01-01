@@ -2,7 +2,7 @@
 
 *A behind-the-scenes blog about building a multi-game Roblox script hub, researching games with decompilation and live probes, and open-sourcing every tool we use.*
 
-> **Newest post:** [Fisch New Years 2027 update - Boomer's supplies, Launch Tubes and Auto New Year Nessie](/blog/fisch-new-years-2027/) - how to get the Gunpowder Pouch, Fuse Spool and Shell Casings, all Tube Hunt Launch Tube coordinates, the hub's Auto Tube Hunt and Auto Catch New Year Nessie, plus the saved removal checklist for when the event ends on January 9, 2027 at 17:00 UTC.
+> **Newest post:** [Automating all of Fisch so I never have to play to get good](/blog/automating-all-of-fisch/) - why the hub is being built to automate the whole Fisch grind, what already works (Auto Fish, Money Farm, Tryhard Rod, Keepers Altar, Relic Farm, Aurora Totem Hunter, NPC/location teleports) and the roadmap.
 
 ## Where it started
 

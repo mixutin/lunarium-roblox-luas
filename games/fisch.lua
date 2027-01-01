@@ -96,6 +96,8 @@ local DEFAULTS = {
 
 	
 	tpCheckUnlock = true,
+	tpLocTarget = "Moosewood",
+	tpNpcTarget = "RoRed (Roslit Bay)",
 
 	
 	leverEspEnabled = false,
@@ -136,6 +138,18 @@ local DEFAULTS = {
 	tryhardAutoEnchant = true,
 	tryhardUseHuntTotem = true,
 	tryhardFishForBurst = true,
+
+	
+	relicAutoEnabled = false,
+	relicAutoBuy = true,
+	relicUseTotem = true,
+	relicMoneyWhileWaiting = true,
+	relicStopAfter = 1,
+
+	
+	auroraAutoEnabled = false,
+	auroraStopAfter = 3,
+	auroraBuyKaito = true,
 }
 
 local cfg = {}
@@ -342,6 +356,654 @@ local hud = {
 }
 local hudMessage = { text = nil, detail = nil, tone = "info", untilAt = 0 }
 local tpState = { key = nil, buttons = {}, count = 0, lockedCount = 0, busy = false, lastRefresh = 0 }
+
+
+tpState.npcData = {
+	{ label = "..? (Moosewood)", x = 693, y = 168, z = 303 },
+	{ label = "Abe (Trade Plaza)", x = 629, y = 80, z = 2092 },
+	{ label = "Adam (Northstar Station)", x = -6707, y = 156, z = -18274 },
+	{ label = "Aero (Skycrest)", x = 3216, y = 1673, z = 709 },
+	{ label = "Aeronaut Vance (Skycrest)", x = 2909, y = 1638, z = 945 },
+	{ label = "Agaric (Mushgrove Swamp;Personal Aquarium)", x = 2595, y = 130, z = -725 },
+	{ label = "Alexandria (The Chapel)", x = 1350, y = -2580, z = 2460 },
+	{ label = "Alfie (Roslit Hamlet)", x = -1515, y = 141, z = 765 },
+	{ label = "Amanojaku Idol (Skycrest)", x = 3516, y = 1742, z = 841 },
+	{ label = "Amora (Sweetheart Shores)", x = 20656, y = 142, z = -17823 },
+	{ label = "Amulet (NPC) (The Sanctum)", x = 4338, y = -2704, z = -4665 },
+	{ label = "Analyst Archaeologist (Ancient Isle)", x = 6085, y = 195, z = 277 },
+	{ label = "Andy (Northstar Station)", x = -6678, y = 156, z = -18220 },
+	{ label = "Angus McBait (Waveborne)", x = 236, y = 222, z = 461 },
+	{ label = "Anna (Sweetheart Shores)", x = 20651, y = 144, z = -17590 },
+	{ label = "Appraiser (Moosewood)", x = 445, y = 150, z = 210 },
+	{ label = "Apprentice Agatha (Caustic Hallow)", x = -14735, y = 145, z = -10036 },
+	{ label = "Apprentice Archaeologist (Ancient Isle)", x = 6087, y = 195, z = 283 },
+	{ label = "Aquarium Guy (Trade Plaza)", x = 915, y = -1175, z = 912 },
+	{ label = "Architect Brickshell (The Laboratory)", x = -1945, y = 225, z = -445 },
+	{ label = "Arnold (Moosewood)", x = 320, y = 134, z = 264 },
+	{ label = "Artisan Nix (Deep City)", x = 680, y = -2290, z = -11655 },
+	{ label = "Ash (Scoria Reach)", x = -5132, y = 157, z = -1791 },
+	{ label = "Ashe (Roslit Bay)", x = -1705, y = 150, z = 735 },
+	{ label = "Asher (Enchanted Crevice)", x = 824, y = -756, z = -63 },
+	{ label = "Aspicientis (The Depths)", x = 1215, y = -705, z = 1320 },
+	{ label = "Astraeus (NPC) (Astraeus' Void)", x = -177, y = -1537, z = 6476 },
+	{ label = "Astronomer Vega (The Laboratory)", x = -1878, y = 225, z = -414 },
+	{ label = "Axel (Sunstone Island) (Sunstone Island)", x = -970, y = 202, z = -1066 },
+	{ label = "Axel (Underground Music Venue) (Underground Music Venue)", x = 2027, y = -645, z = 2472 },
+	{ label = "Bait Dealer (The Shady Bazaar)", x = -2940, y = -1030, z = 6054 },
+	{ label = "Bald Elf (Toy Factory)", x = -8039, y = 191, z = -17843 },
+	{ label = "Barrett (Moosewood)", x = 375, y = 135, z = 198 },
+	{ label = "BasePart (Underground Music Venue)", x = 2040, y = -645, z = 2487 },
+	{ label = "Bauble Bella (Northstar Village)", x = -7755, y = 170, z = -17686 },
+	{ label = "Bazaar Guard (Moosewood)", x = 688, y = 138, z = 322 },
+	{ label = "Beach Vendor (Sunstone Island)", x = -895, y = 134, z = -1111 },
+	{ label = "Bella (Northstar Station)", x = -6827, y = 146, z = -18161 },
+	{ label = "Bellona's Overseer (Bellona's Frenzy of War)", x = -8721, y = -2362, z = 788 },
+	{ label = "Bellringer Boone (Caustic Hallow)", x = -15229, y = 172, z = -9667 },
+	{ label = "Ben Elf (Northstar Station)", x = -6844, y = 142, z = -17993 },
+	{ label = "Billie (Moosewood)", x = 407, y = 135, z = 248 },
+	{ label = "Black Market Shopkeeper (The Shady Bazaar)", x = -3060, y = -1030, z = 6065 },
+	{ label = "Blitzen Barry (Northstar Village)", x = -7899, y = 177, z = -17722 },
+	{ label = "Bob (Moosewood)", x = 420, y = 145, z = 260 },
+	{ label = "Boneyard Bernie (Sunstone Island)", x = -1016, y = 223, z = -967 },
+	{ label = "Boone Tiller (Waveborne)", x = 390, y = 87, z = 764 },
+	{ label = "Bounty Tracker (Deep City)", x = 486, y = -2255, z = -11790 },
+	{ label = "Brainy Smurf (NPC) (Moosewood)", x = 300, y = 135, z = 346 },
+	{ label = "Brandon (Moosewood)", x = 341, y = 130, z = 331 },
+	{ label = "Brasshook Benji (Trade Plaza)", x = 557, y = 82, z = 1815 },
+	{ label = "Brayden (Boreal Pines)", x = 21627, y = 140, z = 4483 },
+	{ label = "Brett (Moosewood)", x = 413, y = 147, z = 261 },
+	{ label = "Brianana (Crook's Hallow)", x = 284, y = 164, z = -11739 },
+	{ label = "Brickford Masterson (Moosewood)", x = 412, y = 132, z = 365 },
+	{ label = "Brindle Oakshade (Everturn Forest)", x = 2515, y = 130, z = -2520 },
+	{ label = "Broomhilda (Caustic Hallow)", x = -14784, y = 146, z = -10021 },
+	{ label = "Brother Gleem (The Cursed Shores)", x = -244, y = 84, z = 1946 },
+	{ label = "Brother Kaede (Skycrest)", x = 2789, y = 1621, z = 826 },
+	{ label = "Brother Murk (The Cursed Shores)", x = -432, y = 99, z = 2195 },
+	{ label = "Brother Squib (The Cursed Shores)", x = -538, y = 100, z = 2082 },
+	{ label = "Bubba (Netter's Haven)", x = -816, y = 90, z = 992 },
+	{ label = "Bubble Mermaid (Grand Reef)", x = -3550, y = 130, z = 568 },
+	{ label = "Buildaroo (Underground Music Venue)", x = 2024, y = -641, z = 2471 },
+	{ label = "Builder Archaeologist (Ancient Isle)", x = 5550, y = 170, z = -315 },
+	{ label = "Butler Bartholomew (Caustic Hallow)", x = -15028, y = 268, z = -9960 },
+	{ label = "Cadet Shimmerfin (Ocean)", x = 240, y = 136, z = -11880 },
+	{ label = "Caleb (Enchanted Crevice) (Enchanted Crevice)", x = 793, y = -756, z = -198 },
+	{ label = "Caleb (Toxic Grove) (Toxic Grove)", x = -2760, y = -316, z = -2288 },
+	{ label = "Caleia (The Arch)", x = 980, y = 130, z = -1235 },
+	{ label = "Callie (Moosewood)", x = 394, y = 136, z = 324 },
+	{ label = "Calming Shadow (Boreal Pines)", x = 22186, y = 217, z = 4379 },
+	{ label = "Calvin (Moosewood)", x = 619, y = 164, z = 273 },
+	{ label = "Calyra (Mermaid Cove)", x = -3822, y = -1280, z = 500 },
+	{ label = "Cam (Roslit Bay)", x = -1702, y = 155, z = 402 },
+	{ label = "Captain Ahab (Moosewood)", x = 441, y = 135, z = 358 },
+	{ label = "Captain Bloodfin (Isle of New Beginnings)", x = -362, y = 131, z = -605 },
+	{ label = "Captain Harvestbeard (Maple Meadow)", x = 528, y = 134, z = 3429 },
+	{ label = "Captain Neptune (Grand Reef)", x = -3820, y = 135, z = 575 },
+	{ label = "Carbon (The Bunker)", x = 1860, y = -320, z = -2400 },
+	{ label = "CarbonMeister (Santa's Factory)", x = 17357, y = 147, z = -14700 },
+	{ label = "Carl (Lost Jungle)", x = -2796, y = 163, z = 1905 },
+	{ label = "Caroling Carla (Northstar Village)", x = -7624, y = 169, z = -17677 },
+	{ label = "Carpenter Doma (Skycrest)", x = 3239, y = 1678, z = 987 },
+	{ label = "Carrot Bany (Lushgrove)", x = 1302, y = 131, z = -994 },
+	{ label = "Carver Caleb (Maple Meadow)", x = 468, y = 182, z = 3700 },
+	{ label = "Castaway Kev (Isle of New Beginnings)", x = -347, y = 80, z = -478 },
+	{ label = "Cathy (Northstar Station)", x = -6805, y = 146, z = -18182 },
+	{ label = "Cepo (Crimson Cavern)", x = -1161, y = -313, z = -4970 },
+	{ label = "Challenges (Moosewood)", x = 665, y = 168, z = 300 },
+	{ label = "Chef Ghoulash (Caustic Hallow)", x = -15054, y = 268, z = -9985 },
+	{ label = "Chef Larry (Lobster Shores)", x = -607, y = 155, z = 2697 },
+	{ label = "Chicken Suit (Crook's Hallow)", x = 375, y = 220, z = -11649 },
+	{ label = "Chief Engineer Nereus (Deep City)", x = 353, y = -2243, z = -11895 },
+	{ label = "Chilly Hearth Hailey (Maple Meadow)", x = 563, y = 149, z = 3647 },
+	{ label = "Chiseler (Ancient Isle)", x = 6087, y = 195, z = 294 },
+	{ label = "Chloe (Sunstone Island)", x = -920, y = 207, z = -1049 },
+	{ label = "Choirmaster Crowe (Caustic Hallow)", x = -15196, y = 168, z = -9607 },
+	{ label = "Cinderfeast Cooper (Maple Meadow)", x = 443, y = 135, z = 3496 },
+	{ label = "Clarence (Desolate Deep)", x = -1625, y = -230, z = -2900 },
+	{ label = "Clark (Waveborne)", x = 443, y = 84, z = 703 },
+	{ label = "Claudia (Sovereignty Mines)", x = -8, y = 157, z = -1066 },
+	{ label = "Clover McRich (Moosewood)", x = 345, y = 136, z = 330 },
+	{ label = "Clumsy Elf (Toy Factory)", x = -8035, y = 191, z = -17828 },
+	{ label = "Clumsy Smurf (NPC) (Moosewood)", x = 320, y = 135, z = 356 },
+	{ label = "Cole (Fischmas) (Moosewood)", x = 402, y = 136, z = 306 },
+	{ label = "Cole (Statue of Sovereignty) (Sovereignty Mines)", x = -20, y = 135, z = -1130 },
+	{ label = "Colton (Enchanted Crevice)", x = 824, y = -755, z = -338 },
+	{ label = "Companion Dealer (The Shady Bazaar)", x = -3016, y = -1025, z = 6120 },
+	{ label = "Construction Jim (The Laboratory)", x = -1955, y = 225, z = -495 },
+	{ label = "Construction Lead (Sunstone Island)", x = -943, y = 222, z = -969 },
+	{ label = "Construction Sam (The Laboratory)", x = -1815, y = 130, z = -520 },
+	{ label = "Construction Steel (The Laboratory)", x = -1999, y = 256, z = -463 },
+	{ label = "Cooper Elf (Northstar Village)", x = -7788, y = 169, z = -17842 },
+	{ label = "Corbin (Crystal Fissure)", x = 21783, y = 137, z = 4029 },
+	{ label = "Cornelius Kernel (Caustic Hallow)", x = -14840, y = 145, z = -9723 },
+	{ label = "Corvus (Abyssal Zenith - Astral Cavern)", x = -13830, y = -11565, z = -120 },
+	{ label = "Cozy Clara (Northstar Village)", x = -7811, y = 170, z = -17662 },
+	{ label = "Crazy Cat Lady (Underground Music Venue)", x = 2011, y = -644, z = 2462 },
+	{ label = "Crazy Man (Isle of New Beginnings)", x = -470, y = 83, z = 378 },
+	{ label = "Crazy Stylist (Moosewood)", x = 407, y = 135, z = 248 },
+	{ label = "Crew Architect (Moosewood)", x = 622, y = 164, z = 240 },
+	{ label = "Crew Herald (Moosewood)", x = 605, y = 163, z = 210 },
+	{ label = "Crew Overseer (Moosewood)", x = 606, y = 164, z = 232 },
+	{ label = "Crimson Guard (Luminescent Cavern)", x = -1019, y = -336, z = -4332 },
+	{ label = "Crimson King (Crimson Cavern)", x = -1012, y = -335, z = -4904 },
+	{ label = "Crumbs the Elf (Santa's Factory)", x = 17328, y = 149, z = -14842 },
+	{ label = "Cupid Carl (Sweetheart Shores)", x = 20739, y = 142, z = -17684 },
+	{ label = "Curator Lyra (Lower Deep)", x = 1375, y = -2595, z = -11860 },
+	{ label = "Daily Challenger (Moosewood)", x = 625, y = 164, z = 213 },
+	{ label = "Daily Shopkeeper (Moosewood)", x = 229, y = 139, z = 42 },
+	{ label = "Daisy (Living Garden) (Living Garden)", x = -2495, y = -316, z = -2846 },
+	{ label = "Daisy (Moosewood)", x = 580, y = 165, z = 220 },
+	{ label = "Dan (Trade Plaza)", x = 732, y = 83, z = 1659 },
+	{ label = "Dave (NPC) (The Arch)", x = 1078, y = 306, z = -1244 },
+	{ label = "Dead Man Joe (Forsaken Shores)", x = -2951, y = 184, z = 1623 },
+	{ label = "Deep Diver (Ocean)", x = 3221, y = 129, z = 896 },
+	{ label = "Deep Merchant (The Deep)", x = 640, y = -2287, z = -11595 },
+	{ label = "Deep Sea Stylist Corin (Deep City)", x = 557, y = -2280, z = -12125 },
+	{ label = "Demaris (Moosewood)", x = 375, y = 135, z = 200 },
+	{ label = "Dentist Dreadmore (Caustic Hallow)", x = -14674, y = 148, z = -9702 },
+	{ label = "Digger Doyle (Caustic Hallow)", x = -15113, y = 147, z = -9678 },
+	{ label = "Diggity Dredge (Castaway Cliffs)", x = 277, y = 213, z = -2092 },
+	{ label = "Disco Dan (Sunstone Island)", x = 1063, y = 207, z = -937 },
+	{ label = "Diver (Moosewood)", x = 517, y = 153, z = 304 },
+	{ label = "Diver Barry (Tidefall)", x = 3320, y = -1093, z = 930 },
+	{ label = "Diver Benny (Coral Bastion)", x = 2561, y = -1084, z = 740 },
+	{ label = "Diver Billy (Collapsed Ruins)", x = 3246, y = -1133, z = 1546 },
+	{ label = "Diver Bobby (Coral Bastion)", x = 2547, y = -1095, z = 901 },
+	{ label = "Diver Buddy (Tidefall)", x = 2966, y = -1101, z = 919 },
+	{ label = "Diver Corey (Sunken Reliquary)", x = 2912, y = -1102, z = 456 },
+	{ label = "Diver Danny (Coral Bastion)", x = 2621, y = -1099, z = 877 },
+	{ label = "Diver Eddie (Sunken Reliquary)", x = 2902, y = -1102, z = 202 },
+	{ label = "Diver Frankie (Sunken Reliquary)", x = 2980, y = -1101, z = -104 },
+	{ label = "Diver Freddie (Tidefall)", x = 3099, y = -1093, z = 930 },
+	{ label = "Diver Gary (Tidefall)", x = 3181, y = -1090, z = 685 },
+	{ label = "Diver Henry (Tidefall)", x = 3039, y = -1100, z = 663 },
+	{ label = "Diver Jerry (Tidefall)", x = 3254, y = -1100, z = 1137 },
+	{ label = "Diver Jim (Sunken Reliquary)", x = 2992, y = -1102, z = 182 },
+	{ label = "Diver Jimmy (Collapsed Ruins)", x = 3290, y = -1066, z = 1416 },
+	{ label = "Diver Joey (Crowned Ruins)", x = 3160, y = -1126, z = 2028 },
+	{ label = "Diver Johnny (Coral Bastion)", x = 2802, y = -1067, z = 849 },
+	{ label = "Diver Kenny (Crowned Ruins)", x = 3202, y = -1126, z = 1995 },
+	{ label = "Diver Larry (Tidefall)", x = 3397, y = -1099, z = 857 },
+	{ label = "Diver Lenny (Coral Bastion)", x = 2613, y = -1083, z = 799 },
+	{ label = "Diver Manny (Sunken Reliquary)", x = 2970, y = -1102, z = 23 },
+	{ label = "Diver Mikey (Crowned Ruins)", x = 3075, y = -1128, z = 2054 },
+	{ label = "Diver Nicky (Sunken Reliquary)", x = 2923, y = -1096, z = 557 },
+	{ label = "Diver Percy (Tidefall)", x = 3125, y = -1052, z = 1204 },
+	{ label = "Diver Perry (Tidefall)", x = 3173, y = -1052, z = 1297 },
+	{ label = "Diver Ricky (Crowned Ruins)", x = 3158, y = -1126, z = 1930 },
+	{ label = "Diver Ronnie (Coral Bastion)", x = 2510, y = -1063, z = 871 },
+	{ label = "Diver Rudy (Tidefall)", x = 3029, y = -1107, z = 1086 },
+	{ label = "Diver Sammy (Collapsed Ruins)", x = 2944, y = -1077, z = 1554 },
+	{ label = "Diver Sonny (Coral Bastion)", x = 2460, y = -1096, z = 758 },
+	{ label = "Diver Teddy (Tidefall)", x = 3152, y = -1100, z = 795 },
+	{ label = "Diver Terry (Tidefall)", x = 3371, y = -1098, z = 987 },
+	{ label = "Diver Timmy (Collapsed Ruins)", x = 3121, y = -1102, z = 1585 },
+	{ label = "Diver Tommy (Collapsed Ruins)", x = 3180, y = -1125, z = 1851 },
+	{ label = "Diver Tony (Sunken Reliquary)", x = 2961, y = -1102, z = 312 },
+	{ label = "Diver Wesley (Tidefall)", x = 2861, y = -1089, z = 749 },
+	{ label = "Divine Hunter (Ocean)", x = -1527, y = 127, z = 2199 },
+	{ label = "Dockhand Dreadlow (Roslit Bay)", x = -1363, y = 152, z = 290 },
+	{ label = "Dockhand Rin (Skycrest)", x = 2905, y = 1638, z = 1029 },
+	{ label = "Doomsekkar (NPC) (Caustic Hallow)", x = -14993, y = 147, z = 9666 },
+	{ label = "Doug (The Laboratory)", x = -1868, y = 224, z = -602 },
+	{ label = "Dove (NPC) (Sweetheart Shores)", x = 20840, y = 218, z = -18205 },
+	{ label = "Dr Glimmerfin (The Laboratory)", x = -1942, y = 133, z = -365 },
+	{ label = "Dr. Anton (Underground Music Venue)", x = 2027, y = -645, z = 2470 },
+	{ label = "Dr. Blackfin (Moosewood)", x = 355, y = 136, z = 329 },
+	{ label = "Dr. Crookspine (The Laboratory)", x = -1915, y = 225, z = -530 },
+	{ label = "Dr. Finneus (Roslit Bay)", x = -1610, y = 135, z = 510 },
+	{ label = "Dr. Isbert (Frozen Furnace)", x = 19708, y = 143, z = 5300 },
+	{ label = "Dr. It Fish (Dr. It Fish's Lair)", x = -888, y = -256, z = -2653 },
+	{ label = "Dr. Monty (Monty's Lab)", x = -10277, y = -494, z = 992 },
+	{ label = "Dr. Vane (Outer Deep)", x = -430, y = -2390, z = -12703 },
+	{ label = "Draven (Underground Music Venue)", x = 2053, y = -640, z = 2458 },
+	{ label = "Drew (Fischfest 2) (Water Park)", x = -23760, y = 2620, z = -3397 },
+	{ label = "Drew (Sovereignty Mines)", x = -36, y = 140, z = -1105 },
+	{ label = "Drowned (Crystal Cove)", x = 1380, y = -608, z = 2375 },
+	{ label = "Drowned Appraiser (Tidefall)", x = 3165, y = -1100, z = 780 },
+	{ label = "Dullahan (Caustic Hallow)", x = -15031, y = 268, z = -9925 },
+	{ label = "Dusekkar (NPC) (Crook's Hallow)", x = 303, y = 162, z = -11566 },
+	{ label = "Dutchman Captain (Moosewood;Caustic Hallow)", x = 409, y = 148, z = 399 },
+	{ label = "Easter Bunny (NPC) (Sunstone Island)", x = -955, y = 220, z = -975 },
+	{ label = "Ebisu Idol (Skycrest)", x = 2937, y = 1642, z = 1134 },
+	{ label = "Echo (Underground Music Venue)", x = 2056, y = -644, z = 2479 },
+	{ label = "Edris (Crook's Hallow)", x = 177, y = 143, z = -11752 },
+	{ label = "Eggnog Edna (Northstar Village)", x = -7890, y = 177, z = -17686 },
+	{ label = "Elara (Crook's Hallow)", x = 207, y = 145, z = -11540 },
+	{ label = "Elder Kaito (Skycrest)", x = 3006, y = 1637, z = 902 },
+	{ label = "Elf Gabriel (Northstar Village)", x = -7670, y = 169, z = -17863 },
+	{ label = "Elfred (Northstar Village)", x = -7838, y = 169, z = -17825 },
+	{ label = "Elias (The Laboratory)", x = -1987, y = 227, z = -478 },
+	{ label = "Elijah (Toxic Grove)", x = -2533, y = -272, z = -2327 },
+	{ label = "Erika (Sunstone Island)", x = -870, y = 135, z = 1251 },
+	{ label = "Ethan (Sweetheart Shores)", x = 20582, y = 142, z = -17744 },
+	{ label = "Evelyn (Enchanted Crevice)", x = 803, y = -757, z = -461 },
+	{ label = "Evil Clown (Crook's Hallow)", x = 425, y = 211, z = -11634 },
+	{ label = "Eyeball Eddie (Caustic Hallow)", x = -15069, y = 156, z = -9601 },
+	{ label = "Fabulous Deity (Calm Zone)", x = -4303, y = -11003, z = 3655 },
+	{ label = "Fan Boy (Trade Plaza)", x = 945, y = -1175, z = 960 },
+	{ label = "Fayelie (Underground Music Venue)", x = 2037, y = -643, z = 2484 },
+	{ label = "Felina (Underground Music Venue)", x = 2038, y = -644, z = 2476 },
+	{ label = "Felix (Toxic Grove)", x = -2638, y = -315, z = -2398 },
+	{ label = "Finn Carter (Coconut Town)", x = -24455, y = 2648, z = -4482 },
+	{ label = "Fisch-Slinging Caster (Caustic Hallow)", x = -15189, y = 167, z = -9577 },
+	{ label = "Fisher (Moosewood)", x = 635, y = 164, z = 195 },
+	{ label = "Flint (Forsaken Shores)", x = -2599, y = 150, z = 1066 },
+	{ label = "Flying Dutchman (NPC) (Crook's Hallow)", x = 392, y = 142, z = 400 },
+	{ label = "Forager Frank (Maple Meadow)", x = 516, y = 138, z = 3618 },
+	{ label = "Forge Hand Marcus (Deep City)", x = 1040, y = -2470, z = -11800 },
+	{ label = "Forgemaster Torin (Skycrest)", x = 2984, y = 1640, z = 1010 },
+	{ label = "Frankenstein (Caustic Hallow)", x = -15107, y = 147, z = -9620 },
+	{ label = "Frightful Merchant (Caustic Hallow)", x = -14575, y = 145, z = -9602 },
+	{ label = "Fritz (Living Garden)", x = -2535, y = -309, z = -3058 },
+	{ label = "Frost-Born Smith (Frozen Furnace)", x = 19970, y = 86, z = 5650 },
+	{ label = "Frostbite Fiona (Northstar Village)", x = -7581, y = 169, z = -17725 },
+	{ label = "Fruitcake Frank (Northstar Village)", x = -7783, y = 171, z = -17525 },
+	{ label = "Fudo Idol (Skycrest)", x = 3137, y = 1736, z = 1228 },
+	{ label = "Furnisher (Sunstone Island)", x = -981, y = 224, z = -1000 },
+	{ label = "Gale (Skycrest)", x = 2980, y = 1635, z = 812 },
+	{ label = "Gardener (Living Garden)", x = -2394, y = -316, z = -2763 },
+	{ label = "Gatekeeper Scarecrow (Scarecrow's Maze)", x = -14960, y = 186, z = -9431 },
+	{ label = "Ghost (NPC) (Crook's Hallow)", x = 414, y = 214, z = -11630 },
+	{ label = "Gianni (Enchanted Crevice)", x = 791, y = -751, z = -249 },
+	{ label = "Glacius (Challenger's Deep)", x = 730, y = -3363, z = -1692 },
+	{ label = "Glorp (Roslit Bay)", x = -1521, y = 141, z = 333 },
+	{ label = "Goggobite (Ancient Isle)", x = 5525, y = 165, z = -277 },
+	{ label = "Goriki Idol (Skycrest)", x = 3142, y = 1688, z = 794 },
+	{ label = "Goth (Underground Music Venue)", x = 2011, y = -644, z = 2486 },
+	{ label = "Granny Gristle (Caustic Hallow)", x = -14613, y = 146, z = -9618 },
+	{ label = "Greeter (Trade Plaza)", x = 900, y = -1175, z = 895 },
+	{ label = "Greg Elf (Northstar Village)", x = -7705, y = 169, z = -17707 },
+	{ label = "Grint Wilder (Lushgrove)", x = 1107, y = 132, z = -925 },
+	{ label = "Groovin' Gavin (Coconut Town)", x = -24471, y = 2649, z = -4326 },
+	{ label = "Grouchy Smurf (NPC) (Moosewood)", x = 334, y = 135, z = 355 },
+	{ label = "Guard (Mushgrove Swamp)", x = 2520, y = 135, z = -890 },
+	{ label = "Gumshoe Gus (Caustic Hallow)", x = -14764, y = 147, z = -9790 },
+	{ label = "Hana (Skycrest)", x = 2936, y = 1635, z = 871 },
+	{ label = "Harker Holt (Caustic Hallow)", x = -15156, y = 167, z = -9655 },
+	{ label = "Harper (Enchanted Crevice)", x = 758, y = -755, z = -352 },
+	{ label = "Harris (Grand Reef)", x = -3808, y = 136, z = 568 },
+	{ label = "Harry Fischer (Moosewood)", x = 396, y = 134, z = 381 },
+	{ label = "Harvestman Hank (Maple Meadow)", x = 447, y = 135, z = 3581 },
+	{ label = "Hayate Idol (Skycrest)", x = 2864, y = 1648, z = 1151 },
+	{ label = "Hayden (The Laboratory)", x = -1863, y = 225, z = -546 },
+	{ label = "Headless Horseman (Caustic Chapel)", x = -15188, y = 168, z = -9623 },
+	{ label = "Hefty (NPC) (Moosewood)", x = 325, y = 135, z = 361 },
+	{ label = "Henry (Moosewood)", x = 484, y = 152, z = 236 },
+	{ label = "Hex (Underground Music Venue)", x = 2052, y = -645, z = 2468 },
+	{ label = "Holladay (Underground Music Venue)", x = 2050, y = -642, z = 2484 },
+	{ label = "Hollow (Underground Music Venue)", x = 2038, y = -645, z = 2463 },
+	{ label = "Hollow Hank (Lost Jungle)", x = -2437, y = 132, z = -2049 },
+	{ label = "Holly Hannah (Northstar Village)", x = -7780, y = 170, z = -17687 },
+	{ label = "Horatio (Frozen Furnace)", x = 20071, y = 73, z = 5634 },
+	{ label = "Huang (Forsaken Shores)", x = -2620, y = 147, z = 1615 },
+	{ label = "Hunter Dan (Outer Deep)", x = -570, y = -2080, z = -12010 },
+	{ label = "Hunting Angler (The Shady Bazaar)", x = -2999, y = -1027, z = 6107 },
+	{ label = "Ignis (Volcanic Vents)", x = -3146, y = -2034, z = 4141 },
+	{ label = "Illusioned Shadow (Boreal Pines)", x = 21948, y = 378, z = 4183 },
+	{ label = "Inspector Halden (Skycrest)", x = 2939, y = 1635, z = 864 },
+	{ label = "Jack (Terrapin Island)", x = -180, y = 145, z = 1955 },
+	{ label = "Jack Marrow (Forsaken Shores)", x = -2830, y = 215.2, z = 1518 },
+	{ label = "Jack Skellington (Crook's Hallow)", x = 394, y = 214, z = -11602 },
+	{ label = "Jak (Waveborne)", x = 474, y = 84, z = 758 },
+	{ label = "James (Enchanted Crevice) (Enchanted Crevice)", x = 786, y = -756, z = -254 },
+	{ label = "James (Moosewood) (Moosewood)", x = 601, y = 164, z = 265 },
+	{ label = "Jasper (Crook's Hallow)", x = 239, y = 163, z = -11574 },
+	{ label = "Jeb (Isle of New Beginnings)", x = -573, y = 104, z = -596 },
+	{ label = "Jeremy (Crook's Hallow)", x = 436, y = 214, z = -11577 },
+	{ label = "Jim (Fischfest 2) (Coconut Town)", x = -24565, y = 2675, z = -4236 },
+	{ label = "Jim (Lost Jungle) (Lost Jungle)", x = -2694, y = 222, z = -2219 },
+	{ label = "Jingle Jim (Northstar Village)", x = -7766, y = 169, z = -17629 },
+	{ label = "John (Lost Jungle)", x = -2889, y = 255, z = -2077 },
+	{ label = "Jolly Jorah (Northstar Village)", x = -7710, y = 170, z = -17756 },
+	{ label = "Jordan (Living Garden)", x = -2448, y = -316, z = -2961 },
+	{ label = "Joseph (Sunstone Island) (Sunstone Island)", x = -925, y = 187, z = -1055 },
+	{ label = "Joseph (Toxic Grove) (Toxic Grove)", x = -2632, y = -316, z = -2200 },
+	{ label = "Jungle Adventurer (Forgotten Temple)", x = -5226, y = -1758, z = -10009 },
+	{ label = "Kael (The Cursed Shores)", x = -556, y = 84, z = 1824 },
+	{ label = "Kareth (Hall of Whispers)", x = 4389, y = -2233, z = -4663 },
+	{ label = "Kate Elf (Northstar Village)", x = -7896, y = 177, z = -17767 },
+	{ label = "Keeper of the Sky (Skycrest)", x = 2722, y = 1615, z = 869 },
+	{ label = "Keeper Warden (Enchanted Crevice)", x = 662, y = -755, z = -469 },
+	{ label = "Ken (NPC) (Moosewood)", x = 303, y = 135, z = 383 },
+	{ label = "Ken Carson (Underground Music Venue)", x = 2070, y = -641, z = 2473 },
+	{ label = "Kenith (Sunstone Cave)", x = -1143, y = 135, z = -1077 },
+	{ label = "Kim (Coconut Town)", x = -24795, y = 2715, z = -4310 },
+	{ label = "Kitty (Caustic Hallow)", x = -14705, y = 145, z = -9710 },
+	{ label = "Klaus (Snowcap Island)", x = 3499, y = 131, z = 2848 },
+	{ label = "Lady Lenore (Caustic Hallow)", x = -15073, y = 268, z = -9898 },
+	{ label = "Lantern Keeper (Moosewood)", x = 710, y = 165, z = 335 },
+	{ label = "Lars Timberjaw (Pine Shoals)", x = 1217, y = 87, z = 574 },
+	{ label = "Lazy Elf (Toy Factory)", x = -8020, y = 191, z = -17847 },
+	{ label = "Lazy Worker (Roslit Pond)", x = -1780, y = 150, z = -655 },
+	{ label = "Lepo (Luminescent Cavern)", x = -1023, y = -329, z = -4423 },
+	{ label = "Leprechaun Guide (Moosewood)", x = 372, y = 134, z = 251 },
+	{ label = "Leprechaun Sno (Boreal Pines)", x = 21831, y = 135, z = 4447 },
+	{ label = "Lilith (Crook's Hallow)", x = 137, y = 146, z = -11496 },
+	{ label = "Little Timmy Tombs (Caustic Hallow)", x = -14708, y = 147, z = -9759 },
+	{ label = "Lobster Cultist (The Cursed Shores)", x = -123, y = 105, z = 1996 },
+	{ label = "Lookout Suzu (Skycrest)", x = 3093, y = 1725, z = 1219 },
+	{ label = "Lorelei (Isle of New Beginnings)", x = -368, y = 78, z = -470 },
+	{ label = "Lucas (Moosewood) (Moosewood)", x = 450, y = 180, z = 175 },
+	{ label = "Luka (Isle of New Beginnings)", x = -251, y = 79, z = -415 },
+	{ label = "Lulled Ghost (Desolate Deep)", x = -1007, y = -225, z = -2691 },
+	{ label = "Lumberjack Alex (Boreal Pines)", x = 21449, y = 252, z = 3852 },
+	{ label = "Lumberjack Pat (Boreal Pines)", x = 21600, y = 135, z = 4348 },
+	{ label = "Lumberjack Tim (Boreal Pines)", x = 21799, y = 137, z = 4123 },
+	{ label = "Luminis (Calm Zone)", x = -4225, y = -11183, z = 3696 },
+	{ label = "Luneth (Underground Music Venue)", x = 2058, y = -645, z = 2475 },
+	{ label = "Lyren (Boreal Hollow)", x = 1000, y = -2600, z = 1630 },
+	{ label = "Mad Chemist (Toxic Grove)", x = -2573, y = -316, z = -2390 },
+	{ label = "Magical Diver (Sunken Reliquary)", x = 2996, y = -1101, z = -40 },
+	{ label = "Maid Marrow (Caustic Hallow)", x = -15110, y = 268, z = -9929 },
+	{ label = "Makh (Underground Music Venue)", x = 2050, y = -645, z = 2473 },
+	{ label = "Mama Poot (NPC) (Moosewood)", x = 348, y = 136, z = 345 },
+	{ label = "Man Working On Rowboat (Roslit Bay)", x = -1446, y = 135, z = 702 },
+	{ label = "Marina (Statue of Sovereignty)", x = 68, y = 159, z = -1040 },
+	{ label = "Mariner Mike (Maple Meadow)", x = 595, y = 134, z = 3558 },
+	{ label = "Marla Fern (Lushgrove)", x = 1011, y = 135, z = -702 },
+	{ label = "Marley (Moosewood)", x = 505, y = 134, z = 120 },
+	{ label = "Marlon Friend (Moosewood)", x = 358, y = 132, z = 199 },
+	{ label = "Marsh-Feast Mason (Maple Meadow)", x = 387, y = 143, z = 3669 },
+	{ label = "Marvin (Boreal Pines)", x = 21579, y = 134, z = 4151 },
+	{ label = "Maryana (Moosewood)", x = 409, y = 135, z = 189 },
+	{ label = "Master Hiroto (Skycrest)", x = 2804, y = 1631, z = 771 },
+	{ label = "Mella (Sunken Reliquary)", x = 2910, y = -1107, z = -140 },
+	{ label = "Merlin (Sunstone Island)", x = -950, y = 222, z = -990 },
+	{ label = "Meteor Maniac Matthew (Frigid Cavern)", x = 19748, y = 435, z = 5342 },
+	{ label = "Meteoriticist (Ancient Isle)", x = 5922, y = 262, z = 596 },
+	{ label = "Meteorologist (Moosewood)", x = 414, y = 134, z = 316 },
+	{ label = "Migura (Underground Music Venue)", x = 2050, y = -645, z = 2473 },
+	{ label = "Mike (Living Garden) (Living Garden)", x = -2527, y = -310, z = 2935 },
+	{ label = "Mike (Waveborne) (Waveborne)", x = 210, y = 115, z = 640 },
+	{ label = "Milo (Fischfest 2) (Water Park)", x = -23774, y = 2606, z = -3542 },
+	{ label = "Milo (Moosewood) (Moosewood)", x = 308, y = 132, z = 50 },
+	{ label = "Minish (Harvesters Spike)", x = -1322, y = 140, z = 1543 },
+	{ label = "Miso (Nate's Cave)", x = -431, y = -853, z = -1244 },
+	{ label = "Mistletoe Max (Northstar Village)", x = -7598, y = 170, z = -17785 },
+	{ label = "Moonwatcher Mira (Castaway Cliffs)", x = 679, y = 157, z = -1754 },
+	{ label = "Mortimer Mortis (Caustic Hallow)", x = -15040, y = 148, z = -9653 },
+	{ label = "Moxie (NPC) (Moosewood)", x = 309, y = 135, z = 326 },
+	{ label = "Mysterious Shadow (The Shady Bazaar)", x = -2905, y = -1010, z = 5988 },
+	{ label = "Mysterious Songstress (Underground Music Venue)", x = 2032, y = -628, z = 2481 },
+	{ label = "Nagomi Idol (Skycrest)", x = 3077, y = 1648, z = 668 },
+	{ label = "Nanny Nocturne (Caustic Hallow)", x = -15033, y = 291, z = -9928 },
+	{ label = "Nate (Dr. It Fish's Lair)", x = -867, y = -240, z = -2744 },
+	{ label = "Nessa Plushington (Caustic Hallow)", x = -14796, y = 152, z = -9807 },
+	{ label = "New Years (NPC) (Moosewood)", x = 359, y = 133, z = 310 },
+	{ label = "Nick (The Depths)", x = 1261, y = -723, z = 1289 },
+	{ label = "Nina (Coconut Town)", x = -24508, y = 2651, z = -4310 },
+	{ label = "No Name (NPC) (Moosewood)", x = 328, y = 136, z = 352 },
+	{ label = "Northwind Ned (Northstar Village)", x = -7700, y = 168, z = -17542 },
+	{ label = "Nurse May (Sweetheart Shores)", x = 20836, y = 143, z = -17583 },
+	{ label = "Nutmeg the Elf (Santa's Factory)", x = 17316, y = 149, z = -14842 },
+	{ label = "Nyx (The Chapel)", x = 1380, y = -2582, z = 2460 },
+	{ label = "Occultus (The Depths)", x = 1020, y = -705, z = 1560 },
+	{ label = "Oddie (Sunstone Island)", x = -936, y = 202, z = -921 },
+	{ label = "Old Benzo (Skycrest)", x = 3301, y = 1681, z = 806 },
+	{ label = "Old Man (Roslit Bay) (Roslit Bay)", x = -1429, y = 134, z = 719 },
+	{ label = "Old Salt Sorrow (Moosewood)", x = 289, y = 134, z = 217 },
+	{ label = "Oliver (Lost Jungle)", x = -2972, y = 143, z = -2161 },
+	{ label = "Olivia (Toxic Grove)", x = -2617, y = -317, z = -2447 },
+	{ label = "Orc (Roslit Bay)", x = -1850, y = 165, z = 160 },
+	{ label = "Orin (Skycrest)", x = 3111, y = 1640, z = 1070 },
+	{ label = "Ornament Ozzie (Northstar Village)", x = -7619, y = 171, z = -17807 },
+	{ label = "Oscar IV (Pine Shoals)", x = 1392, y = 116, z = 493 },
+	{ label = "Owen (Mushgrove Swamp)", x = 2599, y = 132, z = -715 },
+	{ label = "Owen Drift (Coconut Town)", x = -24376, y = 2646, z = -4495 },
+	{ label = "Paleontologist Petri (Dunehaven)", x = -6449, y = 207, z = -1561 },
+	{ label = "Papa Smurf (NPC) (Moosewood)", x = 311, y = 135, z = 364 },
+	{ label = "Patchen (Crook's Hallow)", x = -2, y = 151, z = -11345 },
+	{ label = "Paul (Moosewood) (Moosewood)", x = 368, y = 134, z = 322 },
+	{ label = "Paul (Oil Rig) (The Laboratory)", x = -1865, y = 225, z = -431 },
+	{ label = "Penny (Sweetheart Shores)", x = 20485, y = 141, z = -17826 },
+	{ label = "Penny Elf (Northstar Station)", x = -6816, y = 143, z = -18024 },
+	{ label = "Pepper (The Bunker)", x = 1859, y = -327, z = -2391 },
+	{ label = "Peppermint Patty (Northstar Village)", x = -7786, y = 170, z = -17623 },
+	{ label = "Perdido (Vertigo)", x = -95, y = -565, z = 1550 },
+	{ label = "Pete (Crook's Hallow)", x = 187, y = 144, z = -11424 },
+	{ label = "Phineas (Moosewood)", x = 470, y = 150, z = 275 },
+	{ label = "Pierre (Moosewood)", x = 390, y = 135, z = 200 },
+	{ label = "Pilgrim (Moosewood)", x = 502, y = 153, z = 337 },
+	{ label = "Pilgrim Pyre (Terrapin Island)", x = -244, y = 142, z = 1943 },
+	{ label = "Pilgrim Sable (Skycrest)", x = 2705, y = 1618, z = 954 },
+	{ label = "Pirate (Ancient Isle)", x = 5467, y = 133.5, z = -299.8 },
+	{ label = "Plagued Reaper (Toxic Grove)", x = -2676, y = -316, z = -2293 },
+	{ label = "Polyhistor (The Chapel)", x = 1398, y = -2580, z = 2477 },
+	{ label = "Portrait of Percival (Caustic Hallow)", x = -15076, y = 291, z = -9928 },
+	{ label = "Present Piper (Northstar Village)", x = -7671, y = 169, z = -17679 },
+	{ label = "Prized Shadow (Boreal Pines)", x = 21135, y = 255, z = 3762 },
+	{ label = "Professor Gunk (Lushgrove)", x = 1171, y = 118, z = -741 },
+	{ label = "Pumpkin King (Caustic Hallow)", x = -14576, y = 146, z = -9673 },
+	{ label = "Pumpkin Paul (Crook's Hallow)", x = -26, y = 142, z = -11525 },
+	{ label = "Pumpkin Pete (Caustic Hallow)", x = -14720, y = 154, z = -10019 },
+	{ label = "Quartermaster Bram (Skycrest)", x = 3008, y = 1636, z = 874 },
+	{ label = "Quartermaster Val (Deep City)", x = 500, y = -2255, z = -11750 },
+	{ label = "Ralph (Living Garden)", x = -2302, y = -320, z = -2994 },
+	{ label = "Randy Elf (Northstar Station)", x = -6848, y = 143, z = -18104 },
+	{ label = "Rare Goods Dealer (The Shady Bazaar)", x = -2982, y = -1021, z = 6043 },
+	{ label = "Rave (Caustic Hallow)", x = -14591, y = 198, z = -9936 },
+	{ label = "Reaper (Underground Music Venue)", x = 2025, y = -645, z = 2460 },
+	{ label = "Red Keeper (Trade Plaza)", x = 640, y = 89, z = 1813 },
+	{ label = "Reed-Roast Rachel (Maple Meadow)", x = 474, y = 138, z = 3659 },
+	{ label = "Reef-Scout Ryan (Maple Meadow)", x = 549, y = 134, z = 3375 },
+	{ label = "Resonus (Veil of the Forsaken)", x = -2370, y = -11145, z = 6542 },
+	{ label = "Rhea (Sunstone Island)", x = -1038, y = 203, z = -1115 },
+	{ label = "Rick (Underground Music Venue)", x = 2030, y = -645, z = 2469 },
+	{ label = "Ringo (Moosewood)", x = 410, y = 135, z = 235 },
+	{ label = "Rivet (Underground Music Venue)", x = 2012, y = -645, z = 2485 },
+	{ label = "Rod Dealer (The Shady Bazaar)", x = -2924, y = -1028, z = 6105 },
+	{ label = "Roddy (Desolate Deep)", x = -1000, y = -245, z = -2735 },
+	{ label = "Rokko (Luminescent Cavern)", x = -985, y = -334, z = -4217 },
+	{ label = "RoRed (Roslit Bay)", x = -1921, y = 262, z = 119 },
+	{ label = "Rory (Living Garden)", x = -2376, y = -314, z = -2850 },
+	{ label = "Royal Guard 1 (Bellona's Frenzy of War)", x = -8632, y = -2343, z = 620 },
+	{ label = "Royal Guard 2 (Bellona's Frenzy of War)", x = -9000, y = -2362, z = 952 },
+	{ label = "Royal Guard 3 (Bellona's Frenzy of War)", x = -8996, y = -2292, z = 206 },
+	{ label = "Ryder (Water Park)", x = -23863, y = 2667, z = -3396 },
+	{ label = "Ryder Vex (Waveborne)", x = 233, y = 116, z = 746 },
+	{ label = "Ryusei (Skycrest)", x = 3208, y = 1705, z = 573 },
+	{ label = "Sage (Moosewood)", x = 513, y = 134, z = 125 },
+	{ label = "Sammy Hark (Coconut Town)", x = -24670, y = 2694, z = -4187 },
+	{ label = "Samuel (The Laboratory)", x = -1863, y = 225, z = -546 },
+	{ label = "Sangry (Castaway Cliffs)", x = 632, y = 160, z = -1863 },
+	{ label = "Santa (Santa's Factory)", x = 17321, y = 152, z = -14843 },
+	{ label = "Santa Shark (Northstar Village)", x = -7747, y = 169, z = -17572 },
+	{ label = "Santa's Supercomputer (Santa's Factory)", x = 17320, y = 151, z = -14846 },
+	{ label = "Sarah (Lost Jungle)", x = -2673, y = 147, z = -2021 },
+	{ label = "Scarecrows (Scarecrow's Maze)", x = -15048, y = 187, z = -9553 },
+	{ label = "Scoria Guard (Scoria Reach)", x = -4903, y = 138, z = -1358 },
+	{ label = "Scourge (The Chapel)", x = 1355, y = -2580, z = 2425 },
+	{ label = "Scribe Ume (Skycrest)", x = 3077, y = 1636, z = 751 },
+	{ label = "Scrip Vendor (The Shady Bazaar;Trade Plaza)", x = -2913, y = -1030, z = 5957 },
+	{ label = "Sea Traveler (Terrapin Island)", x = 149, y = 150, z = 2031 },
+	{ label = "Selene (Crook's Hallow)", x = 140, y = 204, z = -11667 },
+	{ label = "Seraphel (Underground Music Venue)", x = 2055, y = -645, z = 2463 },
+	{ label = "Seraphine (Behind Waterfall)", x = 20628, y = 140, z = -17973 },
+	{ label = "Seth (Living Garden)", x = -2476, y = -317, z = -2926 },
+	{ label = "Shady Alchemist (The Shady Bazaar)", x = -3000, y = -1018, z = 6200 },
+	{ label = "Shady Angler (The Shady Bazaar)", x = -2928, y = -1030, z = 5900 },
+	{ label = "Shady Appraiser (The Shady Bazaar)", x = -3028, y = -1029, z = 6055 },
+	{ label = "Shady Merchant (The Shady Bazaar)", x = -3058, y = -1029, z = 6042 },
+	{ label = "Shipwright Kael (Deep City)", x = 667, y = -2500, z = -12010 },
+	{ label = "Short Elf (Toy Factory)", x = -8127, y = 190, z = -17820 },
+	{ label = "Shunsoku Idol (Skycrest)", x = 2767, y = 1627, z = 771 },
+	{ label = "Silas (Cultist) (Terrapin Island)", x = 1545, y = 1690, z = 6310 },
+	{ label = "Silas (FischFright) (Crook's Hallow)", x = 94, y = 144, z = -11379 },
+	{ label = "Silly Clown (Underground Music Venue)", x = 2049, y = -640, z = 2477 },
+	{ label = "Silver Scalper (Underground Music Venue)", x = 2012, y = -645, z = 2488 },
+	{ label = "Simon (Hawaii)", x = -1345, y = 130, z = -39935 },
+	{ label = "Sister Sepulcher (Caustic Hallow)", x = -15186, y = 167, z = -9640 },
+	{ label = "Skullkeeper Sable (Mushgrove Swamp)", x = 2472, y = 131, z = -845 },
+	{ label = "Skye Palmer (Coconut Town)", x = -24420, y = 2647, z = -4621 },
+	{ label = "Sledge (Outer Deep)", x = 1540, y = -2480, z = -12025 },
+	{ label = "Smurfette (Moosewood)", x = 334, y = 135, z = 327 },
+	{ label = "Sno (Snowcap Island)", x = 2878, y = 355, z = 2657 },
+	{ label = "Snowball Sam (Northstar Village)", x = -7713, y = 170, z = -17854 },
+	{ label = "Some Shady Guy (Moosewood)", x = 693, y = 168, z = 303 },
+	{ label = "Spirit Gatherer Sam (Maple Meadow)", x = 534, y = 136, z = 3518 },
+	{ label = "Spirit of Darkness (Cursed Isle)", x = 1922, y = 142, z = 1134 },
+	{ label = "Spirit of Hades (Kraken Lair)", x = -4413, y = -996, z = 2048 },
+	{ label = "Spirit of Light (Glacial Grotto)", x = 20096, y = 1228, z = 5395 },
+	{ label = "Sporeticus (Castaway Cliffs) (Castaway Cliffs)", x = 318, y = 200, z = -1835 },
+	{ label = "Sporeticus (Treasure Island;Personal Aquarium)", x = -1648, y = 107, z = -12224 },
+	{ label = "Sprinkles the Elf (Santa's Factory)", x = 17320, y = 149, z = -14839 },
+	{ label = "Sprout (Lost Jungle)", x = -2578, y = 159, z = -2078 },
+	{ label = "Stocking Steve (Northstar Village)", x = -7701, y = 169, z = -17615 },
+	{ label = "Stonecutter Garo (Skycrest)", x = 2984, y = 1640, z = 957 },
+	{ label = "Streamer (Streamer Hideout)", x = 1924, y = -2778, z = 803 },
+	{ label = "Summersweet Sam (Coconut Town)", x = -24705, y = 2715, z = -4640 },
+	{ label = "Sunberry Mae (Maple Meadow)", x = 626, y = 136, z = 3533 },
+	{ label = "Sunshell Merchant (Coconut Town)", x = -24505, y = 2645, z = -4420 },
+	{ label = "Sweet Tooth Sal (Caustic Hallow)", x = -14630, y = 146, z = -9725 },
+	{ label = "Sweetheart Sam (Sweetheart Shores)", x = 20652, y = 142, z = -17697 },
+	{ label = "Sweetheart Sarah (Sweetheart Shores)", x = 20658, y = 142, z = -17708 },
+	{ label = "Synth (Vertigo;Moosewood;Trade Plaza)", x = -145, y = -515, z = 1140 },
+	{ label = "Sythra (Passage of Oaths)", x = 4255, y = -2482, z = -4634 },
+	{ label = "Takeover Challenger (Moosewood)", x = 412, y = 135, z = 311 },
+	{ label = "Talon (Ancient Isle)", x = 6368, y = 139, z = 379 },
+	{ label = "Tanktop Tony (Lushgrove)", x = 1142, y = 130, z = -625 },
+	{ label = "Tawou (Underground Music Venue)", x = 2050, y = -645, z = 2473 },
+	{ label = "Taylor Elf (Northstar Village)", x = -7835, y = 169, z = -17720 },
+	{ label = "Tempest (NPC) (The Chapel)", x = 1380, y = -2580, z = 2430 },
+	{ label = "Tenebris (Abyssal Zenith) (Abyssal Zenith)", x = -14039, y = -11044, z = 81 },
+	{ label = "Tenebris (Ghosts Tavern) (Ghosts Tavern)", x = 282, y = 800, z = -6905 },
+	{ label = "Tenebris (The Depths) (The Depths)", x = 1060, y = -630, z = 1310 },
+	{ label = "Tessael (The Sanctum)", x = 4248, y = -2704, z = -4678 },
+	{ label = "Thalor Virewood (Everturn Forest)", x = 2395, y = 145, z = -2445 },
+	{ label = "The Alpine Climbers (Snowcap Island)", x = 2640, y = 142, z = 2446 },
+	{ label = "The Blind Oracle (Outer Deep)", x = 1511, y = -2485, z = -11965 },
+	{ label = "The Canopy Explorers (Lost Jungle)", x = -2378, y = 135, z = -2120 },
+	{ label = "The Cartographer (Outer Deep)", x = 450, y = -2070, z = -13245 },
+	{ label = "The Cloud Visitors (Skycrest)", x = -2707, y = 1627, z = 1104 },
+	{ label = "The Coastal Bakers (Roslit Bay)", x = -1671, y = 148, z = 620 },
+	{ label = "The Desert Nomads (Sunstone Island)", x = -1170, y = 223, z = -1162 },
+	{ label = "The Dreamers Eye (Moosewood)", x = 670, y = 170, z = 325 },
+	{ label = "The Everturn Herbalists (Everturn Forest)", x = 2469, y = 137, z = -2569 },
+	{ label = "The Evil Guide (Underground Music Venue)", x = 2070, y = -645, z = 2458 },
+	{ label = "The Fossil Hunters (Ancient Isle)", x = 5654, y = 153, z = 621 },
+	{ label = "The Guide (Underground Music Venue)", x = 2045, y = -645, z = 2475 },
+	{ label = "The Keeper (Vertigo)", x = 20, y = -705, z = 1255 },
+	{ label = "The Marooned Castaways (Castaway Cliffs)", x = 601, y = 161, z = -1773 },
+	{ label = "The Phantom Mariners (Forsaken Shores)", x = -2695, y = 145, z = 1327 },
+	{ label = "The Shellbound Settlers (Terrapin Island)", x = -144, y = 144, z = 1878 },
+	{ label = "The Swamp Spore Clan (Mushgrove Swamp)", x = 2719, y = 133, z = -753 },
+	{ label = "The Woodcutter Dynasty (Boreal Pines)", x = 21555, y = 138, z = 3803 },
+	{ label = "Theo (The Laboratory)", x = -1957, y = 224, z = -423 },
+	{ label = "Thomas (Boreal Pines) (Boreal Pines)", x = 21830, y = 137, z = 4383 },
+	{ label = "Thomas (Sunstone Island) (Sunstone Island)", x = -952, y = 202, z = -922 },
+	{ label = "Tibion (Crook's Hallow)", x = 168, y = 146, z = -11598 },
+	{ label = "Tilli (Crimson Cavern)", x = -1070, y = -353, z = -4763 },
+	{ label = "Tim (Coconut Town)", x = -24380, y = 2645, z = -4360 },
+	{ label = "Tinkerer Orik (Outer Deep)", x = 1105, y = -2175, z = -12085 },
+	{ label = "Tinsel Tom (Northstar Village)", x = -7577, y = 169, z = -17642 },
+	{ label = "Title Writer (The Shady Bazaar)", x = -2978, y = -1027, z = 6087 },
+	{ label = "Toad Tobias (Caustic Hallow)", x = -14736, y = 146, z = -9965 },
+	{ label = "Tobi (Skycrest)", x = 3059, y = 1636, z = 828 },
+	{ label = "Todd (Moosewood)", x = 500, y = 155, z = 220 },
+	{ label = "Tom Elf (Moosewood)", x = 382, y = 133, z = 378 },
+	{ label = "Tormentor (The Auditorium)", x = 2070, y = -640, z = 3344 },
+	{ label = "Totem Carver (Sunstone Island)", x = -1025, y = 205, z = -935 },
+	{ label = "Trade Plaza Traveler (Moosewood)", x = 380, y = 135, z = 370 },
+	{ label = "Treasure Appraiser (Treasure Island)", x = 8189, y = 232, z = -17175 },
+	{ label = "Tryce (Underground Music Venue)", x = 2038, y = -645, z = 2489 },
+	{ label = "Turkey Tim (Moosewood)", x = 385, y = 134, z = 331 },
+	{ label = "Twitch Viewer (Moosewood)", x = 359, y = 133, z = 223 },
+	{ label = "Tyler (Lost Jungle)", x = -2793, y = 163, z = -1886 },
+	{ label = "Vaelor (Roslit Bay)", x = -1415, y = 134, z = 482 },
+	{ label = "Valen (Sweetheart Shores)", x = 20820, y = 143, z = -17606 },
+	{ label = "Valentides Shopkeeper Tim (Sweetheart Shores)", x = 20646, y = 142, z = -17854 },
+	{ label = "Valentides Shopkeeper Tom (Sweetheart Shores)", x = 20614, y = 142, z = -17867 },
+	{ label = "Valentine's Day (NPC) (Moosewood)", x = 347, y = 136, z = 330 },
+	{ label = "Valentine's Merchant (Sweetheart Shores)", x = 20626, y = 143, z = -17857 },
+	{ label = "Vanity (NPC) (Moosewood)", x = 345, y = 135, z = 355 },
+	{ label = "Varn (Passage of Oaths)", x = 4225, y = -2482, z = -4698 },
+	{ label = "Vesper of the Deep (Lower Deep)", x = 1610, y = -2830, z = -11765 },
+	{ label = "Vimble (Luminescent Cavern)", x = -1065, y = -335, z = -4113 },
+	{ label = "Vincent (Crook's Hallow)", x = -31, y = 190, z = -11685 },
+	{ label = "Vlad (Crook's Hallow)", x = 77, y = 142, z = -11510 },
+	{ label = "Voodoo Vera (Caustic Hallow)", x = -14789, y = 146, z = -9965 },
+	{ label = "Wanderer Kestrel (Skycrest)", x = 3056, y = 1636, z = 834 },
+	{ label = "Watchman (Moosewood)", x = 503, y = 154, z = 381 },
+	{ label = "Waterpark Wade (Water Park)", x = -23881, y = 2607, z = -3649 },
+	{ label = "Webby Winston (Webridden Cavern)", x = -15069, y = 142, z = -9981 },
+	{ label = "Weekly Challenger (Moosewood)", x = 628, y = 164, z = 217 },
+	{ label = "Whale Merchant (Whale Interior)", x = -52, y = -1349, z = -2162 },
+	{ label = "Willow (Cultist) (Moosewood)", x = 501, y = 134, z = 125 },
+	{ label = "Willow (FischFright) (Crook's Hallow)", x = 200, y = 164, z = -11453 },
+	{ label = "Wilson (Snowcap Island)", x = 2935, y = 280, z = 2565 },
+	{ label = "Wind Master (Glacial Grotto)", x = 19947, y = 1212, z = 5276 },
+	{ label = "Wish Echo (Skycrest)", x = 3206, y = 1705, z = 578 },
+	{ label = "Witch (Caustic Hallow)", x = -14697, y = 153, z = -9647 },
+	{ label = "Wixie (Crimson Cavern)", x = -1034, y = -353, z = -4868 },
+	{ label = "Wren (Moosewood)", x = 368, y = 135, z = 286 },
+	{ label = "Wyatt (Living Garden)", x = -2444, y = -316, z = -3106 },
+	{ label = "Yorick (Nevermoor (Sub-Location))", x = 20267, y = -38, z = 6096 },
+	{ label = "Youngster Goblin (Caustic Hallow)", x = -14750, y = 145, z = -9837 },
+	{ label = "Zach (Northstar Station)", x = -6734, y = 156, z = -18081 },
+	{ label = "Zane (Living Garden) (Living Garden)", x = -2637, y = -316, z = -2839 },
+	{ label = "Zane (Scoria Reach) (Scoria Reach)", x = -5350, y = 182, z = -1532 },
+	{ label = "Zara (Ashbrook Town)", x = -5157, y = 153, z = -1335 },
+	{ label = "Zeke (Ashbrook Town)", x = -5267, y = 143, z = -1439 },
+	{ label = "Zen (Scoria Reach)", x = -5042, y = 156, z = -1237 },
+	{ label = "Zion (Ashbrook Town)", x = -5096, y = 138, z = -1455 },
+	{ label = "Zoe (Lost Jungle)", x = -2820, y = 188, z = -1781 },
+	{ label = "Zoey (Ashbrook Town)", x = -5235, y = 141, z = -1455 },
+}
+
+tpState.locationData = {
+	{ name = "Above The Clouds", x = 1450, y = 2600, z = -1725 },
+	{ name = "Ancient Isle", x = 5833, y = 125, z = 401 },
+	{ name = "Astral Observatory", x = -13800, y = -11230, z = 165 },
+	{ name = "Atlantis", x = -4300, y = -580, z = 1800 },
+	{ name = "Azure Lagoon", x = 1310, y = 80, z = 2113 },
+	{ name = "Boreal Pines", x = 21400, y = 135, z = 4123 },
+	{ name = "Castaway Cliffs", x = 690, y = 135, z = -1693 },
+	{ name = "Crimson Cavern", x = -1035, y = -360, z = -4800 },
+	{ name = "Crystal Cove", x = 1364, y = -612, z = 2472 },
+	{ name = "Cultist Lair", x = 4450, y = -2000, z = -4675 },
+	{ name = "Cursed Isle", x = 1860, y = 135, z = 1210 },
+	{ name = "Desolate Deep", x = -790, y = 125, z = -3100 },
+	{ name = "Drylands", x = -6200, y = 180, z = -1500 },
+	{ name = "Emberreach", x = 2390, y = 83, z = -490 },
+	{ name = "Everturn Forest", x = 2365, y = 130, z = -2330 },
+	{ name = "Forsaken Shores", x = -2425, y = 135, z = 1555 },
+	{ name = "Gilded Arch", x = 450, y = 90, z = 2850 },
+	{ name = "Grand Reef", x = -3530, y = 130, z = 550 },
+	{ name = "Isle of New Beginnings", x = -300, y = 83, z = -380 },
+	{ name = "Jungle's Echo", x = -3080, y = 140, z = -1125 },
+	{ name = "Lobster Shores", x = -550, y = 150, z = 2640 },
+	{ name = "Lost Jungle", x = -2680, y = 154, z = -2078 },
+	{ name = "Luminescent Cavern", x = -1013, y = -313, z = -4038 },
+	{ name = "Lushgrove", x = 1133, y = 105, z = -560 },
+	{ name = "Mariana's Veil", x = -1500, y = 125, z = 530 },
+	{ name = "Moosewood", x = 350, y = 135, z = 250 },
+	{ name = "Mushgrove Swamp", x = 2425, y = 130, z = -670 },
+	{ name = "Netter's Haven", x = -640, y = 85, z = 1030 },
+	{ name = "Northern Expedition", x = 20000, y = 133, z = 5300 },
+	{ name = "Ocean", x = -1270, y = 125, z = 1580 },
+	{ name = "Personal Aquarium", x = 3699, y = 4252, z = 2999 },
+	{ name = "Pine Shoals", x = 1165, y = 80, z = 480 },
+	{ name = "Roslit Bay", x = -1450, y = 135, z = 750 },
+	{ name = "Scoria Reach", x = -4781, y = 138, z = -1378 },
+	{ name = "Shark Sanctuary", x = -4026, y = -1890, z = -731 },
+	{ name = "Skycrest", x = 2900, y = 1620, z = 900 },
+	{ name = "Snowcap Island", x = 2600, y = 150, z = 2400 },
+	{ name = "Statue of Sovereignty", x = 20, y = 160, z = -1040 },
+	{ name = "Sunstone Island", x = -935, y = 130, z = -1105 },
+	{ name = "Terrapin Island", x = -200, y = 130, z = 1925 },
+	{ name = "The Cursed Shores", x = -235, y = 85, z = 1930 },
+	{ name = "The Deep", x = -194, y = 130, z = -4669 },
+	{ name = "The Depths", x = 472, y = -706, z = 1231 },
+	{ name = "The Laboratory", x = -1785, y = 130, z = -485 },
+	{ name = "The Shady Bazaar", x = 693, y = 134, z = 320 },
+	{ name = "Tidefall", x = 3223, y = 130, z = 850 },
+	{ name = "Trade Plaza", x = 535, y = 82, z = 775 },
+	{ name = "Treasure Island", x = 8582, y = 175, z = -17304 },
+	{ name = "Underground Music Venue", x = 2015, y = -645, z = 2460 },
+	{ name = "Vertigo", x = -110, y = -515, z = 1040 },
+	{ name = "Waveborne", x = 360, y = 90, z = 780 },
+	{ name = "Wrath of Olympus", x = -4265, y = -1117, z = 1825 },
+}
 
 
 local pdataCache = { mod = nil, discovered = nil, aq = nil, ready = false, nextTry = 0 }
@@ -1796,6 +2458,78 @@ tpHelp:Paragraph({
 	Title = "Unlock check",
 	Desc = "A zone counts as unlocked when you have discovered it. If the target player is in a zone you have not unlocked, the teleport is blocked and the status says antizone.",
 })
+tpState.auroraSection = tpTab:Section({
+	Title = "Aurora Totem Hunter",
+	Desc = "Automatically finds the scattered Aurora Totem purchase spots around the map, teleports to them, confirms the 500,000 C$ purchase and repeats as the totem relocates, plus buys Aurora Totems from Kaito's weekly shop (150,000 C$). Locked zones are blocked with antizone.",
+	Icon = "moon-star",
+	Box = true,
+	BoxBorder = true,
+	Opened = true,
+})
+addToggle(tpState.auroraSection, "auroraAutoEnabled", "Auto-find & buy Aurora Totems around the map", "Scans the world's interactables for the scatter Aurora Totem, teleports to it if the zone is unlocked, fires its prompt and confirms the purchase, then follows it to its next random location. Stops after the selected number of new Aurora Totems or when you run out of C$ / the totem is in a locked zone.", function(value)
+	if value then
+		if tpState.auroraStart then
+			tpState.auroraStart()
+		end
+	else
+		if tpState.auroraStop then
+			tpState.auroraStop("Stopped")
+		end
+	end
+end, true)
+addToggle(tpState.auroraSection, "auroraBuyKaito", "Buy Aurora Totems from Kaito's weekly shop too", "Also buys any Aurora Totem in stock at Kaito's weekly shop in Skycrest (150,000 C$ each) before hunting the in-world Aurora Totem.")
+addSlider(tpState.auroraSection, "auroraStopAfter", "Stop after this many new Aurora Totems", "The Aurora Totem Hunter stops once you own this many more Aurora Totems than when you started.", 1, 25, 1)
+tpState.auroraSection:Button({
+	Title = "Find & buy Aurora Totem now",
+	Desc = "One pass: finds the current Aurora Totem, teleports to it (if the zone is unlocked) and buys it for 500,000 C$.",
+	Icon = "moon-star",
+	Callback = function()
+		if tpState.auroraBuyNow then
+			tpState.auroraBuyNow()
+		end
+	end,
+})
+tpState.auroraStatusPara = tpState.auroraSection:Paragraph({ Title = "Status", Desc = "Idle - Aurora Totem Hunter is off." })
+tpState.auroraInfoPara = tpState.auroraSection:Paragraph({ Title = "Aurora Totems", Desc = "Aurora Totems: 0 | C$: 0" })
+tpState.locOptions = {}
+for _, e in ipairs(tpState.locationData) do
+	tpState.locOptions[#tpState.locOptions + 1] = e.name
+end
+tpState.npcOptions = {}
+for _, e in ipairs(tpState.npcData) do
+	tpState.npcOptions[#tpState.npcOptions + 1] = e.label
+end
+tpState.worldSection = tpTab:Section({
+	Title = "Teleport to Locations & NPCs",
+	Desc = string.format("%d locations and %d NPCs around the map. Pick one from the dropdowns and press the button - locked zones are blocked with antizone when the zone unlock check is on.", #tpState.locationData, #tpState.npcData),
+	Icon = "map-pin",
+	Box = true,
+	BoxBorder = true,
+	Opened = true,
+})
+addDropdown(tpState.worldSection, "tpLocTarget", "Location", "Choose an island, area, cave or landmark to teleport to.", tpState.locOptions)
+tpState.worldSection:Button({
+	Title = "Teleport to selected location",
+	Desc = "Teleports to the selected location if its zone is unlocked (otherwise antizone).",
+	Icon = "map-pin",
+	Callback = function()
+		if tpState.tpLocationGo then
+			tpState.tpLocationGo()
+		end
+	end,
+})
+addDropdown(tpState.worldSection, "tpNpcTarget", "NPC", "Choose an NPC to teleport next to.", tpState.npcOptions)
+tpState.worldSection:Button({
+	Title = "Teleport to selected NPC",
+	Desc = "Teleports next to the selected NPC if their zone is unlocked (otherwise antizone).",
+	Icon = "map-pin",
+	Callback = function()
+		if tpState.tpNpcGo then
+			tpState.tpNpcGo()
+		end
+	end,
+})
+tpState.worldInfoPara = tpState.worldSection:Paragraph({ Title = "Directory", Desc = string.format("Locations: %d | NPCs: %d | Zone unlock check follows the antizone toggle above.", #tpState.locationData, #tpState.npcData) })
 
 
 local fsTab = addTab({ Title = "Forsaken Shores", Icon = "zap" })
@@ -2033,6 +2767,51 @@ tryhardSection:Button({
 tryhard.statusPara = tryhardSection:Paragraph({ Title = "Status", Desc = "Idle - Auto Tryhard Rod is off." })
 tryhard.infoPara = tryhardSection:Paragraph({ Title = "Progress", Desc = "Checking RoRed's quests..." })
 tryhard.spotPara = tryhardSection:Paragraph({ Title = "Fishing spot", Desc = "Saved spot loading..." })
+tryhard.relicSection = rodsTab:Section({
+	Title = "Relic Farm - Cosmic, Enchant + Exalted",
+	Desc = "Automates Cosmic Relic farming: buys Cosmic Relics with C$ from Kaito's weekly shop (50,000 C$) and the Rare Goods Dealer at the Shady Bazaar (125 S$ = 12,500,000 C$), loots Fallen Stars during Starfall, uses a Starfall Totem if owned, and runs Money Farm (Living Garden) while waiting so you can afford the next relic.",
+	Icon = "coins",
+	Box = true,
+	BoxBorder = true,
+	Opened = true,
+})
+addToggle(tryhard.relicSection, "relicAutoEnabled", "Auto Relic Farm (Starfall + shop buying)", "Farms Cosmic Relics: buys them from Kaito and the Rare Goods Dealer when affordable, uses a Starfall Totem if owned, loots Fallen Stars during Starfall and runs Money Farm at Living Garden while waiting. Stops once you own the selected number of new Cosmic Relics.", function(value)
+	if value then
+		if tryhard.relicStart then
+			tryhard.relicStart()
+		end
+	else
+		if tryhard.relicStop then
+			tryhard.relicStop("Stopped")
+		end
+	end
+end, true)
+addToggle(tryhard.relicSection, "relicAutoBuy", "Auto-buy Cosmic Relics with C$", "Buys Cosmic Relics from Kaito's weekly shop (50,000 C$ each) and the Rare Goods Dealer at the Shady Bazaar (125 S$ = 12,500,000 C$ each; C$ is exchanged to Shady Scrip at 100,000 C$ = 1 S$). Only buys what you can afford.")
+addToggle(tryhard.relicSection, "relicUseTotem", "Use Starfall Totem if owned", "Uses a Starfall Totem from your backpack to summon Starfall when the weather is not already Starfall.")
+addToggle(tryhard.relicSection, "relicMoneyWhileWaiting", "Run Money Farm (Living Garden) while waiting", "Fishes and auto-sells at Living Garden while waiting for Starfall so the session earns C$ for Cosmic Relics. Stops for Starfall and resumes after.")
+addSlider(tryhard.relicSection, "relicStopAfter", "Stop after this many new Cosmic Relics", "The Relic Farm stops once you own this many more Cosmic Relics than when you started.", 1, 10, 1)
+tryhard.relicSection:Button({
+	Title = "Buy Cosmic Relics now (uses C$)",
+	Desc = "Checks Kaito's weekly shop and the Rare Goods Dealer at the Shady Bazaar and buys every Cosmic Relic you can currently afford (Rare Goods Dealer is 12.5M C$ each).",
+	Icon = "coins",
+	Callback = function()
+		if tryhard.relicBuyNow then
+			tryhard.relicBuyNow()
+		end
+	end,
+})
+tryhard.relicSection:Button({
+	Title = "Loot Fallen Stars now",
+	Desc = "One pass: teleports to and loots any Fallen Stars currently on the map during Starfall.",
+	Icon = "map-pin",
+	Callback = function()
+		if tryhard.relicLootNow then
+			tryhard.relicLootNow()
+		end
+	end,
+})
+tryhard.relicStatusPara = tryhard.relicSection:Paragraph({ Title = "Status", Desc = "Idle - Relic Farm is off." })
+tryhard.relicInfoPara = tryhard.relicSection:Paragraph({ Title = "Relics", Desc = "Cosmic Relics: 0 | Enchant: 0 | Exalted: 0" })
 local tryhardHelp = rodsTab:Section({ Title = "Tryhard Rod - how it works", Icon = "info", Opened = false })
 tryhardHelp:Paragraph({
 	Title = "RoRed's quests",
@@ -5447,6 +6226,51 @@ do
 					return
 				end
 				
+				do
+					local pref = { "Seraphic Rod", "No-Life Rod", "Heaven's Rod", "Zeus Rod", "Poseidon Rod", "Maelstrom", "Rod Of The Depths", "Abyssal Specter Rod", "Miku's Melody", "Fortune Rod", "Avalanche Rod", "Volcanic Rod" }
+					local pk = ReplicatedStorage:FindFirstChild("packages")
+					local net = pk and pk:FindFirstChild("Net")
+					local eqRF = net and net:FindFirstChild("RF/Rod/Equip")
+					local curRod = nil
+					local okL, lpd = pcall(function()
+						return require(ReplicatedStorage.client.modules.legacyLocalPlayerData).fetch()
+					end)
+					if okL and lpd and lpd:FindFirstChild("Stats") and lpd.Stats:FindFirstChild("rod") then
+						curRod = tostring(lpd.Stats.rod.Value)
+					end
+					local strong = false
+					for _, nm in ipairs(pref) do
+						if nm == curRod then
+							strong = true
+							break
+						end
+					end
+					if not strong and eqRF then
+						for _, nm in ipairs(pref) do
+							if not (running and moneyFarm.running and moneyFarm.method == methodKey) then
+								break
+							end
+							local okEq, resEq = pcall(function()
+								return eqRF:InvokeServer(nm)
+							end)
+							if okEq and resEq then
+								moneyFarm.status = "Equipping " .. nm
+								moneyFarm.detail = method.name
+								moneyFarm.hudDetail = "Equipping " .. nm
+								task.wait(0.9)
+								pcall(function()
+									local bpMod = require(ReplicatedStorage.client.modules.ui.Backpack)
+									if bpMod and bpMod.equipRod then
+										bpMod.equipRod()
+									end
+								end)
+								task.wait(0.5)
+								break
+							end
+						end
+					end
+				end
+				
 				resetFishingRod()
 				task.wait(0.6)
 				goToSpot()
@@ -8073,15 +8897,17 @@ do
 		if not char or not hrp then
 			return
 		end
-		if (hrp.Position - p).Magnitude <= 18 then
-			return
-		end
-		local dir = Vector3.new(1296, p.Y, -70) - p
+		local floorY = findAltarStand().Y
+		local flat = Vector3.new(p.X, floorY, p.Z)
+		local dir = Vector3.new(1296, floorY, -70) - flat
 		if dir.Magnitude < 1 then
 			dir = Vector3.new(0, 0, 1)
 		end
-		local stand = p + dir.Unit * 7 + Vector3.new(0, 4, 0)
-		gotoPoint(stand, p)
+		local stand = flat + dir.Unit * 7
+		if (hrp.Position - stand).Magnitude <= 10 then
+			return
+		end
+		gotoPoint(stand, flat)
 		task.wait(0.25)
 	end
 
@@ -8279,7 +9105,15 @@ do
 		if prevRod and prevRod ~= FLIMSY_ROD and prevRod ~= "Tryhard Rod" then
 			tryhard.burstRod = prevRod
 		end
-		if not equipRodTh(FLIMSY_ROD) then
+		local equipOk = false
+		for _ = 1, 4 do
+			if equipRodTh(FLIMSY_ROD) then
+				equipOk = true
+				break
+			end
+			task.wait(0.8)
+		end
+		if not equipOk then
 			setThStatus("Could not equip Flimsy Rod", "The altar enchants your equipped rod.", "warn")
 			return false, "equip_failed"
 		end
@@ -8365,22 +9199,24 @@ do
 		if getEquippedRodName() == name and hasRodToolTh(name) then
 			return true
 		end
-		equipRodTh(name)
-		local untilAt = os.clock() + 5.0
-		while os.clock() < untilAt do
-			if getEquippedRodName() == name then
-				pcall(function()
-					local bpMod = require(ReplicatedStorage.client.modules.ui.Backpack)
-					if bpMod and type(bpMod.equipRod) == "function" then
-						bpMod.equipRod()
-					end
-				end)
-				task.wait(0.4)
+		for _ = 1, 3 do
+			pcall(equipRodTh, name)
+			local untilAt = os.clock() + 2.5
+			while os.clock() < untilAt do
 				if getEquippedRodName() == name then
-					return true
+					pcall(function()
+						local bpMod = require(ReplicatedStorage.client.modules.ui.Backpack)
+						if bpMod and type(bpMod.equipRod) == "function" then
+							bpMod.equipRod()
+						end
+					end)
+					task.wait(0.4)
+					if getEquippedRodName() == name then
+						return true
+					end
 				end
+				task.wait(0.15)
 			end
-			task.wait(0.15)
 		end
 		return getEquippedRodName() == name
 	end
@@ -8487,13 +9323,22 @@ do
 			local cycle = w and w.cycle and tostring(w.cycle.Value) or ""
 			local timeshift = w and w.cycle_timeshift and tonumber(w.cycle_timeshift.Value) or 0.04
 			local isNight = cycle == "Night" or timeshift ~= 0.04
+			if isNight and not needRitual and fish.running then
+				stopAutoFish("Night - enchanting at Keepers Altar")
+				stand = findAltarStand()
+				gotoPoint(stand, stand + Vector3.new(0, 0, -8))
+				waitAlive(token, 0.7)
+				if not alive(token) then
+					return false, "stopped"
+				end
+			end
 			local keeperLevel = getKeeperLevel()
 			tryhard.keeperLevel = keeperLevel
 			tryhard.powerBurst = burst
 			tryhard.progress = (needPrimary and 0 or 1)
 			tryhard.target = 2
 			local now = os.clock()
-			if not burst then
+			if not burst and needRitual then
 				if cfg.tryhardFishForBurst ~= false then
 					local c2, _, h2 = thChar()
 					if c2 and h2 then
@@ -8691,71 +9536,19 @@ do
 				setThStatus("Primary enchant: " .. tostring(rec2.enchant or "none"), string.format("Enchant Relic rolls: %d (need Hasty) | Cosmic rolls: %d (need Tryhard)", tryhard.enchantTries, tryhard.cosmicTries), "normal")
 				task.wait(0.3)
 			elseif needSecondary then
-				if keeperLevel < 2 then
-					setThStatus("Keeper Level " .. tostring(keeperLevel) .. " - Cosmic pillar locked", "The Cosmic pillar needs Keeper Level 2. Do Keeper Warden's quests at the Keepers Altar / Enchanted Crevice (Keepers Guidance series), then start Auto Tryhard again.", "warn")
-					return false, "keeper_level"
-				end
-				local pillarE = getPillarByType("Enchant")
-				local pillarC = getPillarByType("Cosmic")
-				if not (pillarE and pillarC) then
-					if now - lastNotice >= 3 then
-						lastNotice = now
-						setThStatus("Waiting for pillars", "Need the raised Enchant and Cosmic pillars during a Power Burst", "normal")
-					end
-					task.wait(0.5)
-					continue
-				end
-				local enchantRelics = countItem(ENCHANT_RELIC)
-				local cosmicRelics = countItem(COSMIC_RELIC)
-				if cosmicRelics < 1 or enchantRelics < 3 then
-					setThStatus("Not enough relics", string.format("A Cosmic roll needs 1 Cosmic Relic + 2 Enchant Relics (one offered, one held). You have Cosmic %d, Enchant %d.", cosmicRelics, enchantRelics), "warn")
+				if countItem(COSMIC_RELIC) < 1 then
+					setThStatus("No Cosmic Relics", "Adding a secondary enchant needs 1 Cosmic Relic held in hand. You have 0 Cosmic Relics - get more from Fallen Stars during Starfall, Black Market, Kaito weekly or trading.", "warn")
 					return false, "no_relics"
 				end
-				if now - lastOfferAt < 1.5 then
-					task.wait(0.2)
-					continue
+				local st = findAltarStand()
+				local altar = Workspace:FindFirstChild("EnchantAltar", true)
+				local core = altar and altar:FindFirstChild("Core")
+				if core and core:IsA("BasePart") then
+					gotoPoint(Vector3.new(core.Position.X, st.Y, core.Position.Z + 5), core.Position)
+				else
+					gotoPoint(st, st + Vector3.new(0, 0, -8))
 				end
-				lastOfferAt = now
-				local offerIdE = findOfferRelicId("Enchant")
-				local offerEOk = false
-				if offerIdE then
-					standNearPillar(pillarE)
-					local okE, resE, msgE = pcall(function()
-						return offerRF:InvokeServer(pillarE, offerIdE)
-					end)
-					if okE and resE ~= false then
-						offerEOk = true
-					else
-						thlog("offer enchant relic", tostring(resE), tostring(msgE))
-					end
-				end
-				if not offerEOk and not altarHasRelic("Enchant") then
-					if not offerIdE then
-						setThStatus("No Enchant Relic to offer", "A Cosmic roll needs Enchant + Cosmic relics offered on the pillars.", "warn")
-					end
-					task.wait(1.0)
-					continue
-				end
-				local offerIdC = findOfferRelicId("Cosmic")
-				local offerCOk = false
-				if offerIdC then
-					standNearPillar(pillarC)
-					local okO2, resO2, msgO2 = pcall(function()
-						return offerRF:InvokeServer(pillarC, offerIdC)
-					end)
-					if okO2 and resO2 ~= false then
-						offerCOk = true
-					else
-						thlog("offer cosmic relic", tostring(resO2), tostring(msgO2))
-					end
-				end
-				if not offerCOk and not altarHasRelic("Cosmic") then
-					if not offerIdC then
-						setThStatus("No Cosmic Relic to offer", "Need a Cosmic Relic in your inventory for the Cosmic pillar.", "warn")
-					end
-					task.wait(1.0)
-					continue
-				end
+				task.wait(0.2)
 				local heldC, heldNameC = holdRelic(COSMIC_RELIC)
 				if not heldC then
 					thlog("could not hold Cosmic Relic")
@@ -8763,13 +9556,17 @@ do
 				local doneC, okI, resI, msgI = invokeInteractPrompted(interactRF, heldNameC or COSMIC_RELIC, 10)
 				tryhard.cosmicTries += 1
 				thlog("cosmic roll", tryhard.cosmicTries, "done=" .. tostring(doneC), "ok=" .. tostring(okI), tostring(resI), tostring(msgI))
-				waitAlive(token, 1.4)
+				waitAlive(token, 1.8)
 				if not alive(token) then
 					return false, "stopped"
 				end
 				local rec2 = getRodRecord(FLIMSY_ROD) or {}
+				if tostring(rec2.enchant or "") ~= "Hasty" then
+					thlog("ALERT primary changed after cosmic roll", tostring(rec2.enchant))
+					return false, "primary_changed"
+				end
 				setThStatus("Secondary enchant: " .. tostring(rec2.secondaryEnchant or "none"), string.format("Primary: %s | Cosmic rolls: %d (need Tryhard)", tostring(rec2.enchant or "none"), tryhard.cosmicTries), "normal")
-				task.wait(0.3)
+				task.wait(0.6)
 			end
 			task.wait(0.25)
 		end
@@ -8870,6 +9667,411 @@ do
 			return true, "used"
 		end
 		return false, "not consumed"
+	end
+
+	tryhard.relic = {
+		running = false,
+		token = 0,
+		target = 0,
+		startCosmic = 0,
+		looted = 0,
+		bought = 0,
+		status = "Idle - Relic Farm is off.",
+		detail = "",
+		tone = "normal",
+	}
+
+	tryhard.relicSetStatus = function(status, detail, tone)
+		local r = tryhard.relic
+		if status then
+			r.status = status
+		end
+		if detail ~= nil then
+			r.detail = detail
+		end
+		r.tone = tone or "normal"
+		if tryhard.relicStatusPara then
+			local line = tostring(r.status)
+			if r.detail and r.detail ~= "" then
+				line ..= " - " .. tostring(r.detail)
+			end
+			pcall(function()
+				tryhard.relicStatusPara:SetDesc(line)
+			end)
+		end
+		if tryhard.relicInfoPara then
+			local w = ReplicatedStorage:FindFirstChild("world")
+			local weather = w and w:FindFirstChild("weather") and w.weather:FindFirstChild("meteorological") and tostring(w.weather.meteorological.Value) or "?"
+			local coins = "?"
+			pcall(function()
+				local lpd = require(ReplicatedStorage.client.modules.legacyLocalPlayerData).fetch()
+				coins = tostring(lpd.Stats.coins.Value)
+			end)
+			pcall(function()
+				tryhard.relicInfoPara:SetDesc(string.format("Cosmic Relics: %d (target %d) | Enchant: %d | Exalted: %d | C$: %s | Weather: %s", countItem("Cosmic Relic"), tonumber(r.target) or 0, countItem("Enchant Relic"), countItem("Exalted Relic"), coins, weather))
+			end)
+		end
+	end
+
+	tryhard.buyCosmicRelics = function(verbose)
+		local bought = 0
+		local notes = {}
+		local pk = ReplicatedStorage:FindFirstChild("packages")
+		local net = pk and pk:FindFirstChild("Net")
+		if not net then
+			return 0, "no net"
+		end
+		local function readCoins()
+			local ok, lpd = pcall(function()
+				return require(ReplicatedStorage.client.modules.legacyLocalPlayerData).fetch()
+			end)
+			if not ok or not lpd then
+				return 0, 0
+			end
+			local c = lpd:FindFirstChild("Stats") and lpd.Stats:FindFirstChild("coins")
+			local lc = lpd:FindFirstChild("LocalCurrencies")
+			local s = lc and lc:FindFirstChild("Shady Scrip")
+			return c and tonumber(c.Value) or 0, s and tonumber(s.Value) or 0
+		end
+		local getK = net:FindFirstChild("RF/KaitosShop/GetState")
+		local buyK = net:FindFirstChild("RF/KaitosShop/Purchase")
+		if getK and buyK then
+			local okS, st = pcall(function()
+				return getK:InvokeServer()
+			end)
+			if okS and type(st) == "table" and type(st.Items) == "table" then
+				for key, it in pairs(st.Items) do
+					if type(it) == "table" and (it.id == "Cosmic Relic" or it.name == "Cosmic Relic") then
+						local rem = tonumber(it.remaining) or 0
+						if rem > 0 then
+							local okB, res = pcall(function()
+								return buyK:InvokeServer(key, rem)
+							end)
+							if okB and type(res) == "table" then
+								bought += rem
+								notes[#notes + 1] = "Kaito x" .. tostring(rem)
+							end
+						end
+					end
+				end
+			end
+		end
+		local getD = net:FindFirstChild("RF/Dealer/GetState")
+		local buyD = net:FindFirstChild("RF/Dealer/Purchase")
+		local exRF = net:FindFirstChild("RF/ScripVendor/Exchange")
+		if getD and buyD then
+			local okD, dst = pcall(function()
+				return getD:InvokeServer("Rare Goods Dealer")
+			end)
+			if okD and type(dst) == "table" and type(dst.Items) == "table" then
+				local itemKey, item
+				for k, it in pairs(dst.Items) do
+					if type(it) == "table" and (k == "Cosmic Relic" or it.Name == "Cosmic Relic" or it.name == "Cosmic Relic" or it.Id == "Cosmic Relic" or it.id == "Cosmic Relic") then
+						itemKey, item = k, it
+						break
+					end
+				end
+				if item then
+					local remaining = tonumber(item.Remaining or item.remaining or item.Stock or item.stock) or 0
+					local priceS = tonumber(item.Price or item.price) or 125
+					local guard = 0
+					while remaining > 0 and guard < 10 do
+						guard += 1
+						local coins, scrip = readCoins()
+						local needS = math.max(0, priceS - scrip)
+						local needC = needS * 100000
+						if coins < needC then
+							break
+						end
+						if needS > 0 then
+							if not exRF then
+								break
+							end
+							local okE, resE = pcall(function()
+								return exRF:InvokeServer(needC)
+							end)
+							if not (okE and resE) then
+								break
+							end
+							task.wait(0.6)
+							coins, scrip = readCoins()
+						end
+						if scrip < priceS then
+							break
+						end
+						local okP, resP = pcall(function()
+							return buyD:InvokeServer("Rare Goods Dealer", itemKey, 1)
+						end)
+						if not (okP and type(resP) == "table") then
+							break
+						end
+						bought += 1
+						notes[#notes + 1] = "Rare Goods x1"
+						local it2 = type(resP.Items) == "table" and resP.Items[itemKey] or nil
+						remaining = tonumber(it2 and (it2.Remaining or it2.remaining or it2.Stock or it2.stock)) or (remaining - 1)
+						task.wait(0.4)
+					end
+				end
+			end
+		end
+		if verbose then
+			if #notes > 0 then
+				notify("Relic Farm", "Bought " .. tostring(bought) .. " Cosmic Relic(s): " .. table.concat(notes, ", "), "coins", 6, false)
+			else
+				notify("Relic Farm", "No Cosmic Relics bought - not in stock or not enough C$ (Rare Goods Dealer is 12.5M C$ each, Kaito 50k C$).", "coins", 5, false)
+			end
+		end
+		return bought, table.concat(notes, ", ")
+	end
+
+	tryhard.relicLootStarfall = function(token, r)
+		local looted = 0
+		local touched = {}
+		local idleSince = os.clock()
+		local function reachablePos(inst)
+			if not inst or not inst.Parent then
+				return nil
+			end
+			local ok, p = pcall(function()
+				if inst:IsA("BasePart") then
+					return inst.Position
+				end
+				if inst:IsA("Model") then
+					return inst:GetPivot().Position
+				end
+				if inst:IsA("Attachment") then
+					return inst.WorldPosition
+				end
+				local d = inst:FindFirstChildWhichIsA("BasePart", true)
+				return d and d.Position or nil
+			end)
+			return ok and p or nil
+		end
+		while running and tryhard.relic.running and tryhard.relic.token == token do
+			local w = ReplicatedStorage:FindFirstChild("world")
+			local weather = w and w:FindFirstChild("weather") and w.weather:FindFirstChild("meteorological") and tostring(w.weather.meteorological.Value) or ""
+			if weather ~= "Starfall" then
+				break
+			end
+			local targets = {}
+			for _, inst in ipairs(CollectionService:GetTagged("MeteorItem")) do
+				if inst and inst.Parent then
+					targets[#targets + 1] = inst
+				end
+			end
+			if #targets == 0 then
+				for _, inst in ipairs(CollectionService:GetTagged("MeteorCrater")) do
+					if inst and inst.Parent then
+						targets[#targets + 1] = inst
+					end
+				end
+			end
+			if #targets == 0 then
+				if os.clock() - idleSince > 1.5 then
+					break
+				end
+				task.wait(0.25)
+				continue
+			end
+			idleSince = os.clock()
+			local now = os.clock()
+			local inst = targets[1]
+			for _, t in ipairs(targets) do
+				local last = touched[t]
+				if not last or now - last > 2.5 then
+					inst = t
+					break
+				end
+			end
+			touched[inst] = now
+			local pos = reachablePos(inst)
+			local char, hum, hrp = thChar()
+			if pos and char and hrp and (hrp.Position - pos).Magnitude > 6 then
+				local dest = pos + Vector3.new(0, 4, 0)
+				pcall(function()
+					char:PivotTo(CFrame.lookAt(dest, pos))
+				end)
+				task.wait(0.15)
+			end
+			local fired = false
+			local prompts = {}
+			if inst:IsA("ProximityPrompt") then
+				prompts[#prompts + 1] = inst
+			end
+			for _, d in ipairs(inst:GetDescendants()) do
+				if d:IsA("ProximityPrompt") then
+					prompts[#prompts + 1] = d
+				elseif d:IsA("ClickDetector") then
+					pcall(function()
+						fireclickdetector(d)
+					end)
+					fired = true
+				end
+			end
+			for _, pr in ipairs(prompts) do
+				if pr.Enabled ~= false then
+					pcall(function()
+						fireproximityprompt(pr)
+					end)
+					fired = true
+				end
+			end
+			if not fired and inst:IsA("BasePart") and hrp then
+				pcall(function()
+					firetouchinterest(hrp, inst, 0)
+					task.wait(0.05)
+					firetouchinterest(hrp, inst, 1)
+				end)
+			end
+			local parentBefore = inst.Parent
+			task.wait(0.35)
+			if not parentBefore or inst.Parent ~= parentBefore then
+				looted += 1
+				r.looted = (r.looted or 0) + 1
+			end
+			tryhard.relicSetStatus("Looting Fallen Stars during Starfall", string.format("Cosmic Relics: %d (target %d) | Stars looted: %d", countItem("Cosmic Relic"), r.target or 0, r.looted or 0), "normal")
+			task.wait(0.12)
+		end
+		return looted
+	end
+
+	tryhard.relicStop = function(reason, silent)
+		local r = tryhard.relic
+		if not r.running then
+			return
+		end
+		r.running = false
+		r.token = (r.token or 0) + 1
+		if fish.running then
+			pcall(stopAutoFish, "Relic Farm stopped")
+		end
+		if moneyFarm.running and stopMoneyFarm then
+			pcall(stopMoneyFarm, "Relic Farm stopped", true)
+		end
+		cfg.relicAutoEnabled = false
+		setToggleProgrammatic("relicAutoEnabled", false)
+		tryhard.relicSetStatus("Idle - Relic Farm is off.", reason or "", "normal")
+		if not silent then
+			notify("Relic Farm", "Stopped", "coins", 4, false)
+		end
+	end
+
+	tryhard.relicStart = function()
+		if not running or tryhard.relic.running then
+			return
+		end
+		local r = tryhard.relic
+		if tryhard.running and tryhard.stop then
+			pcall(tryhard.stop, "Stopped for Relic Farm", true)
+		end
+		if fish.running then
+			pcall(stopAutoFish, "Relic Farm start")
+		end
+		r.token = (r.token or 0) + 1
+		local token = r.token
+		r.running = true
+		r.looted = 0
+		r.bought = 0
+		r.startCosmic = countItem("Cosmic Relic")
+		r.target = r.startCosmic + math.max(1, math.floor(tonumber(cfg.relicStopAfter) or 1))
+		cfg.relicAutoEnabled = true
+		setToggleProgrammatic("relicAutoEnabled", true)
+		thlog("relic farm start", "target", r.target, "cosmic", r.startCosmic)
+		tryhard.relicSetStatus("Starting Relic Farm", "Target " .. tostring(r.target) .. " Cosmic Relic(s)", "normal")
+		notify("Relic Farm", "Started - target " .. tostring(r.target) .. " Cosmic Relic(s)", "coins", 4, false)
+		task.spawn(function()
+			local lastBuyAt = 0
+			while running and r.running and r.token == token do
+				local cosmic = countItem("Cosmic Relic")
+				if cosmic >= r.target then
+					r.running = false
+					cfg.relicAutoEnabled = false
+					setToggleProgrammatic("relicAutoEnabled", false)
+					if fish.running then
+						pcall(stopAutoFish, "Relic Farm done")
+					end
+					if moneyFarm.running and stopMoneyFarm then
+						pcall(stopMoneyFarm, "Relic Farm done", true)
+					end
+					tryhard.relicSetStatus("Done - Cosmic Relics: " .. tostring(cosmic), "Target reached", "good")
+					thlog("relic farm done", "cosmic", cosmic)
+					notify("Relic Farm", "Done! Cosmic Relics: " .. tostring(cosmic), "coins", 6, false)
+					break
+				end
+				if cfg.relicAutoBuy ~= false and (os.clock() - lastBuyAt >= 5) then
+					lastBuyAt = os.clock()
+					local okB, bought, note = pcall(tryhard.buyCosmicRelics, false)
+					if okB and (tonumber(bought) or 0) > 0 then
+						r.bought = (r.bought or 0) + (tonumber(bought) or 0)
+						thlog("relic farm bought", bought, note)
+						tryhard.relicSetStatus("Bought Cosmic Relic(s)", tostring(bought) .. " (" .. tostring(note) .. ") | Cosmic Relics: " .. tostring(countItem("Cosmic Relic")), "good")
+						task.wait(0.4)
+						continue
+					end
+				end
+				local w = ReplicatedStorage:FindFirstChild("world")
+				local weather = w and w:FindFirstChild("weather") and w.weather:FindFirstChild("meteorological") and tostring(w.weather.meteorological.Value) or ""
+				if weather == "Starfall" then
+					if moneyFarm.running and stopMoneyFarm then
+						pcall(stopMoneyFarm, "Starfall started", true)
+					end
+					if fish.running then
+						pcall(stopAutoFish, "Starfall started")
+					end
+					tryhard.relicSetStatus("Starfall active - looting Fallen Stars", string.format("Cosmic Relics: %d (target %d) | Stars looted: %d", countItem("Cosmic Relic"), r.target, r.looted or 0), "normal")
+					tryhard.relicLootStarfall(token, r)
+					task.wait(0.2)
+				else
+					local usedTotem = false
+					if cfg.relicUseTotem ~= false and findToolTh("Starfall Totem") then
+						tryhard.relicSetStatus("Using Starfall Totem", "Summoning Starfall", "normal")
+						local okT, whyT = popTotemTh("Starfall Totem")
+						thlog("relic farm starfall totem", tostring(okT), tostring(whyT))
+						if okT then
+							usedTotem = true
+							task.wait(1.5)
+						end
+					end
+					if not usedTotem then
+						if cfg.relicMoneyWhileWaiting ~= false and startMoneyFarm then
+							if not moneyFarm.running then
+								pcall(startMoneyFarm, "living")
+								task.wait(1.0)
+							end
+							tryhard.relicSetStatus("Waiting for Starfall - Money Farm (Living Garden)", string.format("Cosmic Relics: %d (target %d) | earning C$ for Cosmic Relics", countItem("Cosmic Relic"), r.target), "normal")
+						else
+							tryhard.relicSetStatus("Waiting for Starfall", string.format("Cosmic Relics: %d (target %d) | Weather: %s", countItem("Cosmic Relic"), r.target, weather), "normal")
+						end
+					end
+					task.wait(0.8)
+				end
+			end
+		end)
+	end
+
+	tryhard.relicBuyNow = function()
+		local bought, note = tryhard.buyCosmicRelics(true)
+		tryhard.relicSetStatus(bought > 0 and ("Bought " .. tostring(bought) .. " Cosmic Relic(s)") or "No Cosmic Relics bought", note ~= "" and note or "not in stock or not enough C$", bought > 0 and "good" or "warn")
+		return bought
+	end
+
+	tryhard.relicLootNow = function()
+		local r = tryhard.relic
+		local w = ReplicatedStorage:FindFirstChild("world")
+		local weather = w and w:FindFirstChild("weather") and w.weather:FindFirstChild("meteorological") and tostring(w.weather.meteorological.Value) or ""
+		if weather ~= "Starfall" then
+			notify("Relic Farm", "Fallen Stars only appear during Starfall weather.", "coins", 4, false)
+			return 0
+		end
+		local oldRunning = r.running
+		local oldToken = r.token
+		r.running = true
+		r.token = (r.token or 0) + 1
+		local n = tryhard.relicLootStarfall(r.token, r)
+		r.running = oldRunning
+		r.token = oldToken
+		notify("Relic Farm", "Looted " .. tostring(n) .. " Fallen Star(s)", "coins", 4, false)
+		return n
 	end
 
 	local function findMegalodonHuntPool()
@@ -10377,6 +11579,476 @@ do
 		setTpStatus("Teleported", msg)
 		hudSetMessage("Teleported", msg, "good", 3.5)
 		notify("Teleport", "Teleported to " .. player.Name .. " (" .. info.name .. ")", "move", 3, false)
+	end
+
+	tpState.aurora = { running = false, token = 0, target = 0, startCount = 0, bought = 0, status = "Idle - Aurora Totem Hunter is off.", detail = "", tone = "normal" }
+
+	tpState.auroraSetStatus = function(status, detail, tone)
+		local a = tpState.aurora
+		if status then a.status = status end
+		if detail ~= nil then a.detail = detail end
+		a.tone = tone or "normal"
+		if tpState.auroraStatusPara then
+			local line = tostring(a.status)
+			if a.detail and a.detail ~= "" then line ..= " - " .. tostring(a.detail) end
+			pcall(function() tpState.auroraStatusPara:SetDesc(line) end)
+		end
+		if tpState.auroraInfoPara then
+			local auroraCount, coins = 0, "?"
+			pcall(function()
+				local dc = require(ReplicatedStorage.client.legacyControllers.DataController)
+				for _, v in pairs(dc.InventoryReplicator.Data.Inventory) do
+					if type(v) == "table" and v.name == "Aurora Totem" then
+						auroraCount += (type(v.sub) == "table" and tonumber(v.sub.Stack)) or 1
+					end
+				end
+				local lpd = require(ReplicatedStorage.client.modules.legacyLocalPlayerData).fetch()
+				coins = tostring(lpd.Stats.coins.Value)
+			end)
+			pcall(function()
+				tpState.auroraInfoPara:SetDesc(string.format("Aurora Totems: %d (target %d) | Bought this run: %d | C$: %s", auroraCount, tonumber(a.target) or 0, tonumber(a.bought) or 0, coins))
+			end)
+		end
+	end
+
+	tpState.auroraZoneAt = function(pos)
+		local folder = getZonesPlayerFolder()
+		if not folder then return { name = "Ocean", locked = false, key = nil } end
+		local best, bestPri = nil, nil
+		for _, z in ipairs(folder:GetChildren()) do
+			if z:IsA("BasePart") then
+				local ok, cp = pcall(function() return z:GetClosestPointOnSurface(pos) end)
+				if ok and cp and (cp - pos).Magnitude <= 0.8 then
+					local priVal = z:FindFirstChild("priority")
+					local pri = priVal and tonumber(priVal.Value) or 0
+					if not best or pri > bestPri then
+						best, bestPri = z, pri
+					end
+				end
+			end
+		end
+		if not best then return { name = "Ocean", locked = false, key = nil } end
+		local nameVal = best:FindFirstChild("zonename")
+		local nm = tostring(nameVal and nameVal.Value or best.Name)
+		if nm == "" or nm == "???" then nm = best.Name end
+		local discVal = best:FindFirstChild("discover")
+		local key = discVal and tostring(discVal.Value) or nil
+		if key == "" then key = nil end
+		local locked = false
+		if cfg.tpCheckUnlock and key then
+			local tld = getDiscoveredFolder()
+			if tld then locked = tld:FindFirstChild(key .. "Discovered") == nil end
+		end
+		return { name = nm, locked = locked, key = key }
+	end
+
+	tpState.auroraFind = function()
+		local w = Workspace:FindFirstChild("world")
+		local it = w and w:FindFirstChild("interactables")
+		if not it then return nil end
+		for _, c in ipairs(it:GetChildren()) do
+			local match = c.Name:lower():find("aurora") ~= nil
+			local prompt
+			for _, d in ipairs(c:GetDescendants()) do
+				if d:IsA("ProximityPrompt") then
+					local txt = (tostring(d.ObjectText) .. " " .. tostring(d.ActionText) .. " " .. tostring(d.Name)):lower()
+					if txt:find("aurora") then match = true end
+					prompt = prompt or d
+				end
+			end
+			if match and prompt then
+				local okP, pos = pcall(function() return c:GetPivot().Position end)
+				if okP and pos then return c, prompt, pos end
+			end
+		end
+		return nil
+	end
+
+	tpState.clickGuiButton = function(btn)
+		if not btn then return false end
+		if type(firesignal) == "function" then
+			local ok = pcall(firesignal, btn.Activated)
+			if ok then return true end
+		end
+		if type(getconnections) == "function" then
+			local okC, conns = pcall(getconnections, btn.Activated)
+			if okC and type(conns) == "table" then
+				local any = false
+				for _, c in ipairs(conns) do
+					local fn = c.Function or c.func
+					if type(fn) == "function" then
+						pcall(fn)
+						any = true
+					end
+				end
+				return any
+			end
+		end
+		return false
+	end
+
+	tpState.auroraBuyKaitoNow = function(maxBuy)
+		local bought = 0
+		local left = tonumber(maxBuy) or 1000000
+		if left <= 0 then return 0 end
+		local pk = ReplicatedStorage:FindFirstChild("packages")
+		local net = pk and pk:FindFirstChild("Net")
+		local getK = net and net:FindFirstChild("RF/KaitosShop/GetState")
+		local buyK = net and net:FindFirstChild("RF/KaitosShop/Purchase")
+		if not (getK and buyK) then return 0 end
+		local okS, st = pcall(function() return getK:InvokeServer() end)
+		if not (okS and type(st) == "table" and type(st.Items) == "table") then return 0 end
+		local coins = 0
+		pcall(function()
+			local lpd = require(ReplicatedStorage.client.modules.legacyLocalPlayerData).fetch()
+			coins = tonumber(lpd.Stats.coins.Value) or 0
+		end)
+		for key, it in pairs(st.Items) do
+			if left <= 0 then break end
+			if type(it) == "table" and (it.id == "Aurora Totem" or it.name == "Aurora Totem") then
+				local rem = tonumber(it.remaining) or 0
+				local price = tonumber(it.price) or 150000
+				local can = math.min(rem, left, math.floor(coins / math.max(1, price)))
+				if can > 0 then
+					local okB, res = pcall(function() return buyK:InvokeServer(key, can) end)
+					if okB and type(res) == "table" then
+						bought += can
+						left -= can
+						coins -= can * price
+					end
+				end
+			end
+		end
+		return bought
+	end
+
+	tpState.auroraBuyOne = function(verbose)
+		local model, prompt, pos = tpState.auroraFind()
+		if not (model and prompt and pos) then
+			return false, "no_model", "No Aurora Totem purchase spot is in the world right now."
+		end
+		local zin = tpState.auroraZoneAt(pos)
+		if zin.locked then
+			return false, "antizone", "antizone: " .. tostring(zin.name) .. " zone is locked"
+		end
+		local function countAuroraLocal()
+			local n = 0
+			pcall(function()
+				local dc = require(ReplicatedStorage.client.legacyControllers.DataController)
+				for _, v in pairs(dc.InventoryReplicator.Data.Inventory) do
+					if type(v) == "table" and v.name == "Aurora Totem" then
+						n += (type(v.sub) == "table" and tonumber(v.sub.Stack)) or 1
+					end
+				end
+			end)
+			return n
+		end
+		local beforeCount = countAuroraLocal()
+		local price = 500000
+		local pm = tostring(prompt.ActionText):match("([%d,]+)%s*C%$")
+		if pm then price = tonumber((pm:gsub(",", ""))) or 500000 end
+		local coins = 0
+		pcall(function()
+			local lpd = require(ReplicatedStorage.client.modules.legacyLocalPlayerData).fetch()
+			coins = tonumber(lpd.Stats.coins.Value) or 0
+		end)
+		if coins < price then
+			return false, "no_coins", string.format("Not enough C$: need %d, have %d", price, coins)
+		end
+		local char = LocalPlayer.Character
+		local hum = char and char:FindFirstChildOfClass("Humanoid")
+		if not (char and hum and hum.Health > 0) then
+			return false, "no_char", "Wait for your character to respawn."
+		end
+		local it = Workspace.world and Workspace.world:FindFirstChild("interactables")
+		local params = RaycastParams.new()
+		params.FilterType = Enum.RaycastFilterType.Exclude
+		params.FilterDescendantsInstances = { char, it }
+		local okR, res = pcall(function() return Workspace:Raycast(pos + Vector3.new(0, 30, 0), Vector3.new(0, -200, 0), params) end)
+		local ground = (okR and res and res.Position) or pos
+		local hrp = char:FindFirstChild("HumanoidRootPart")
+		local dir = Vector3.new(2.5, 0, 0)
+		if hrp then
+			local flat = Vector3.new(hrp.Position.X - pos.X, 0, hrp.Position.Z - pos.Z)
+			if flat.Magnitude > 0.5 then dir = -flat.Unit * 2.5 end
+		end
+		local dest = ground + dir + Vector3.new(0, 3, 0)
+		for _ = 1, 3 do
+			pcall(function() char:PivotTo(CFrame.lookAt(dest, pos)) end)
+			local cam = Workspace.CurrentCamera
+			if cam then pcall(function() cam.CFrame = CFrame.lookAt(dest + Vector3.new(0, 3, 0), pos) end) end
+			task.wait(0.45)
+			char = LocalPlayer.Character
+			hrp = char and char:FindFirstChild("HumanoidRootPart")
+			if hrp and (hrp.Position - pos).Magnitude <= 16 then break end
+		end
+		char = LocalPlayer.Character
+		hrp = char and char:FindFirstChild("HumanoidRootPart")
+		if not hrp then return false, "no_char", "Character lost" end
+		if (hrp.Position - pos).Magnitude > 16 then
+			return false, "too_far", "Teleport did not land close enough to the Aurora Totem"
+		end
+		pcall(function() fireproximityprompt(prompt) end)
+		local pr
+		local untilAt = os.clock() + 2.5
+		while os.clock() < untilAt do
+			task.wait(0.12)
+			local pg = LocalPlayer:FindFirstChild("PlayerGui")
+			local over = pg and pg:FindFirstChild("over")
+			pr = over and over:FindFirstChild("prompt")
+			if pr then break end
+		end
+		if not pr then
+			local pk = ReplicatedStorage:FindFirstChild("packages")
+			local net = pk and pk:FindFirstChild("Net")
+			local rf = net and net:FindFirstChild("RF/AuroraTotem/Purchase")
+			if rf then
+				local okP, okRes, errRes = pcall(function() return rf:InvokeServer(1) end)
+				if okP and okRes then
+					task.wait(1.0)
+					return true, "bought", "Bought Aurora Totem (direct)"
+				end
+				return false, "purchase_failed", tostring(errRes or okRes)
+			end
+			return false, "no_prompt", "Purchase prompt did not open"
+		end
+		local q = pr:FindFirstChild("question")
+		local qText = q and tostring(q.Text) or ""
+		if not qText:lower():find("aurora") then
+			return false, "wrong_prompt", "Unexpected prompt: " .. qText:sub(1, 80)
+		end
+		local confirm = pr:FindFirstChild("confirm")
+		if confirm and confirm:IsA("GuiButton") then
+			tpState.clickGuiButton(confirm)
+		end
+		local untilC = os.clock() + 2.8
+		local afterCount = beforeCount
+		while os.clock() < untilC do
+			task.wait(0.15)
+			afterCount = countAuroraLocal()
+			if afterCount > beforeCount then break end
+		end
+		if afterCount > beforeCount then
+			return true, "bought", "Bought Aurora Totem for " .. tostring(price) .. " C$"
+		end
+		return false, "purchase_failed", "Purchase did not complete (not enough C$ or the prompt was rejected)"
+	end
+
+	tpState.auroraStop = function(reason, silent)
+		local a = tpState.aurora
+		local was = a.running
+		a.running = false
+		a.token = (a.token or 0) + 1
+		cfg.auroraAutoEnabled = false
+		setToggleProgrammatic("auroraAutoEnabled", false)
+		tpState.auroraSetStatus("Idle - Aurora Totem Hunter is off.", reason or "", "normal")
+		if was and not silent then
+			notify("Aurora Totem Hunter", "Stopped", "moon-star", 4, false)
+		end
+	end
+
+	tpState.auroraBuyNow = function()
+		local ok, why, note = tpState.auroraBuyOne(true)
+		tpState.auroraSetStatus(ok and "Bought Aurora Totem" or ("Aurora: " .. tostring(why)), tostring(note or ""), ok and "good" or "warn")
+		notify("Aurora Totem Hunter", tostring(note or why), ok and "moon-star" or "triangle-alert", 5, false)
+		return ok
+	end
+
+	tpState.auroraStart = function()
+		if not running or tpState.aurora.running then return end
+		local a = tpState.aurora
+		local function countAurora()
+			local n = 0
+			pcall(function()
+				local dc = require(ReplicatedStorage.client.legacyControllers.DataController)
+				for _, v in pairs(dc.InventoryReplicator.Data.Inventory) do
+					if type(v) == "table" and v.name == "Aurora Totem" then
+						n += (type(v.sub) == "table" and tonumber(v.sub.Stack)) or 1
+					end
+				end
+			end)
+			return n
+		end
+		a.token = (a.token or 0) + 1
+		local token = a.token
+		a.running = true
+		a.bought = 0
+		a.startCount = countAurora()
+		a.target = a.startCount + math.max(1, math.floor(tonumber(cfg.auroraStopAfter) or 1))
+		cfg.auroraAutoEnabled = true
+		setToggleProgrammatic("auroraAutoEnabled", true)
+		tpState.auroraSetStatus("Starting Aurora Totem Hunter", "Target " .. tostring(a.target) .. " Aurora Totems", "normal")
+		notify("Aurora Totem Hunter", "Started - target " .. tostring(a.target) .. " Aurora Totem(s)", "moon-star", 4, false)
+		task.spawn(function()
+			local lastKaitoAt = 0
+			local noModelSince = 0
+			while running and a.running and a.token == token do
+				local cur = countAurora()
+				if cur >= a.target then
+					a.running = false
+					cfg.auroraAutoEnabled = false
+					setToggleProgrammatic("auroraAutoEnabled", false)
+					tpState.auroraSetStatus("Done - Aurora Totems: " .. tostring(cur), "Target reached", "good")
+					notify("Aurora Totem Hunter", "Done! Aurora Totems: " .. tostring(cur), "moon-star", 6, false)
+					break
+				end
+				if cfg.auroraBuyKaito ~= false and os.clock() - lastKaitoAt >= 10 then
+					lastKaitoAt = os.clock()
+					local kb = tpState.auroraBuyKaitoNow(math.max(0, a.target - cur))
+					if kb > 0 then
+						a.bought += kb
+						tpState.auroraSetStatus("Bought from Kaito", tostring(kb) .. " x Aurora Totem | Aurora Totems: " .. tostring(countAurora()), "good")
+						task.wait(0.5)
+						continue
+					end
+				end
+				local model, prompt, pos = tpState.auroraFind()
+				if not model then
+					if noModelSince == 0 then noModelSince = os.clock() end
+					tpState.auroraSetStatus("Waiting for the Aurora Totem to appear", "Scanning world interactables...", "normal")
+					if os.clock() - noModelSince > 8 then
+						a.running = false
+						cfg.auroraAutoEnabled = false
+						setToggleProgrammatic("auroraAutoEnabled", false)
+						tpState.auroraSetStatus("No Aurora Totem found", "No scatter Aurora Totem in the world right now", "warn")
+						break
+					end
+					task.wait(1.0)
+					continue
+				end
+				noModelSince = 0
+				local zin = tpState.auroraZoneAt(pos)
+				if zin.locked then
+					a.running = false
+					cfg.auroraAutoEnabled = false
+					setToggleProgrammatic("auroraAutoEnabled", false)
+					setTpStatus("antizone", "You don't have the " .. tostring(zin.name) .. " zone unlocked yet.")
+					hudSetMessage("antizone", "You don't have the " .. tostring(zin.name) .. " zone unlocked yet", "bad", 4.5)
+					notify("antizone", "Aurora Totem is in the " .. tostring(zin.name) .. " zone, which you have not unlocked. Teleport blocked.", "triangle-alert", 5, false)
+					tpState.auroraSetStatus("antizone - " .. tostring(zin.name) .. " zone locked", "The Aurora Totem is in a zone you have not discovered yet", "warn")
+					break
+				end
+				tpState.auroraSetStatus("Found Aurora Totem in " .. tostring(zin.name), "Teleporting and buying...", "normal")
+				local ok, why, note = tpState.auroraBuyOne(false)
+				if ok then
+					tpState.auroraSetStatus("Bought Aurora Totem (" .. tostring(countAurora()) .. ")", tostring(note) .. " | waiting for it to relocate", "good")
+					task.wait(1.0)
+				elseif why == "antizone" then
+					a.running = false
+					cfg.auroraAutoEnabled = false
+					setToggleProgrammatic("auroraAutoEnabled", false)
+					notify("antizone", tostring(note), "triangle-alert", 5, false)
+					tpState.auroraSetStatus("antizone", tostring(note), "warn")
+					break
+				else
+					tpState.auroraSetStatus("Aurora purchase failed", tostring(why) .. ": " .. tostring(note), "warn")
+					if why == "no_coins" or why == "too_far" or why == "no_prompt" or why == "purchase_failed" then
+						a.running = false
+						cfg.auroraAutoEnabled = false
+						setToggleProgrammatic("auroraAutoEnabled", false)
+						break
+					end
+					task.wait(0.8)
+				end
+			end
+		end)
+	end
+
+	tpState.tpSafeGo = function(x, y, z, label)
+		if tpState.busy then
+			return false
+		end
+		local pos = Vector3.new(x, y, z)
+		local zin = tpState.auroraZoneAt(pos)
+		if zin.locked then
+			setTpStatus("antizone", "You don't have the " .. tostring(zin.name) .. " zone unlocked yet.")
+			hudSetMessage("antizone", "You don't have the " .. tostring(zin.name) .. " zone unlocked yet", "bad", 4.5)
+			notify("antizone", "You don't have the " .. tostring(zin.name) .. " zone unlocked yet. Teleport blocked.", "triangle-alert", 5, false)
+			return false
+		end
+		local char = LocalPlayer.Character
+		local hum = char and char:FindFirstChildOfClass("Humanoid")
+		if not (char and hum and hum.Health > 0) then
+			setTpStatus("No character", "Wait for your character to respawn.")
+			return false
+		end
+		tpState.busy = true
+		local w = Workspace:FindFirstChild("world")
+		local excl = { char }
+		local it = w and w:FindFirstChild("interactables")
+		if it then excl[#excl + 1] = it end
+		local npcs = w and w:FindFirstChild("npcs")
+		if npcs then excl[#excl + 1] = npcs end
+		local params = RaycastParams.new()
+		params.FilterType = Enum.RaycastFilterType.Exclude
+		params.FilterDescendantsInstances = excl
+		local function castDown(xx, yy, zz, dist, up)
+			local ok, res = pcall(function()
+				return Workspace:Raycast(Vector3.new(xx, yy + (up or 6), zz), Vector3.new(0, -(dist or 120), 0), params)
+			end)
+			if ok and res and res.Position and res.Material ~= Enum.Material.Water then
+				return res.Position
+			end
+			return nil
+		end
+		local ground = castDown(pos.X, pos.Y, pos.Z, 120, 6)
+		if not ground then
+			local offs = { 8, 16, 24, 36, 48, 64, 80, 100 }
+			for _, r in ipairs(offs) do
+				for _, d in ipairs({ { 1, 0 }, { -1, 0 }, { 0, 1 }, { 0, -1 }, { 1, 1 }, { -1, -1 }, { 1, -1 }, { -1, 1 } }) do
+					ground = castDown(pos.X + d[1] * r, pos.Y, pos.Z + d[2] * r, 140, 10)
+					if ground then break end
+				end
+				if ground then break end
+			end
+		end
+		if not ground then
+			ground = pos
+		end
+		local dest = ground + Vector3.new(0, 3.2, 0)
+		local look = pos + Vector3.new(0, 1.5, 0)
+		local okP, errP = pcall(function()
+			char:PivotTo(CFrame.lookAt(dest + Vector3.new(1.5, 0, 1.5), look))
+		end)
+		local cam = Workspace.CurrentCamera
+		if cam then
+			pcall(function()
+				cam.CFrame = CFrame.lookAt(dest + Vector3.new(0, 3, 0), look)
+			end)
+		end
+		task.wait(0.7)
+		tpState.busy = false
+		if not okP then
+			setTpStatus("Teleport failed", tostring(errP))
+			return false
+		end
+		local msg = tostring(label) .. " (" .. tostring(zin.name) .. ")"
+		setTpStatus("Teleported", msg)
+		hudSetMessage("Teleported", msg, "good", 3.5)
+		notify("Teleport", "Teleported to " .. msg, "map-pin", 4, false)
+		return true
+	end
+
+	tpState.tpLocationGo = function()
+		local target = cfg.tpLocTarget
+		for _, e in ipairs(tpState.locationData) do
+			if e.name == target then
+				return tpState.tpSafeGo(e.x, e.y, e.z, e.name)
+			end
+		end
+		setTpStatus("Location not found", tostring(target))
+		return false
+	end
+
+	tpState.tpNpcGo = function()
+		local target = cfg.tpNpcTarget
+		for _, e in ipairs(tpState.npcData) do
+			if e.label == target then
+				return tpState.tpSafeGo(e.x, e.y, e.z, e.label)
+			end
+		end
+		setTpStatus("NPC not found", tostring(target))
+		return false
 	end
 end
 
@@ -14221,6 +15893,47 @@ do
 	api.TeleportTo = function(player)
 		teleportToPlayer(player)
 	end
+	api.StartAuroraHunt = function()
+		if tpState.auroraStart then
+			tpState.auroraStart()
+		end
+	end
+	api.StopAuroraHunt = function()
+		if tpState.auroraStop then
+			tpState.auroraStop("Stopped")
+		end
+	end
+	api.BuyAuroraTotemNow = function()
+		if tpState.auroraBuyNow then
+			return tpState.auroraBuyNow()
+		end
+	end
+	api.Aurora = tpState.aurora
+	api.TeleportToLocation = function(name)
+		local target = tostring(name or "")
+		for _, e in ipairs(tpState.locationData or {}) do
+			if e.name == target or e.name:lower() == target:lower() then
+				if tpState.tpSafeGo then
+					return tpState.tpSafeGo(e.x, e.y, e.z, e.name)
+				end
+			end
+		end
+		return false
+	end
+	api.TeleportToNpc = function(name)
+		local target = tostring(name or "")
+		local tl = target:lower()
+		for _, e in ipairs(tpState.npcData or {}) do
+			if e.label == target or e.label:lower() == tl or e.label:lower():find("^" .. tl:gsub("([^%w])", "%%%1") .. " %(") then
+				if tpState.tpSafeGo then
+					return tpState.tpSafeGo(e.x, e.y, e.z, e.label)
+				end
+			end
+		end
+		return false
+	end
+	api.Locations = tpState.locationData
+	api.Npcs = tpState.npcData
 	api.StartHeaven = function()
 		startHeavenAuto()
 	end
@@ -14300,6 +16013,27 @@ do
 			return tryhard.captureHuntSpot(true)
 		end
 	end
+	api.StartRelicFarm = function()
+		if tryhard.relicStart then
+			tryhard.relicStart()
+		end
+	end
+	api.StopRelicFarm = function()
+		if tryhard.relicStop then
+			tryhard.relicStop("Stopped")
+		end
+	end
+	api.BuyCosmicRelics = function()
+		if tryhard.relicBuyNow then
+			return tryhard.relicBuyNow()
+		end
+	end
+	api.LootFallenStars = function()
+		if tryhard.relicLootNow then
+			return tryhard.relicLootNow()
+		end
+	end
+	api.RelicFarm = tryhard.relic
 	api.LeverTargets = function()
 		return leverEspState.list
 	end
