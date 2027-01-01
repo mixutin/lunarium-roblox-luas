@@ -4,6 +4,13 @@ All notable changes to Lunarium. The canonical file is [`CHANGELOG.md`](https://
 
 ## 2027-01-01
 
+### Fisch 1.9.0 - Auto Tryhard Rod, saved fishing spot + Onirifalx planned
+- New **Rods -> Tryhard Rod - RoRed's Quests** automation: talks to RoRed, accepts / hands in **The True Tryhard** Parts 1-3 and claims the **Tryhard Rod**. Parts 1 & 2 fish the 10 / 25 Flimsy Rod perfect streaks with Auto Fish Blatant at your **saved fishing spot** and stop when the objective completes. Part 3 enchants the Flimsy Rod with **Hasty** + **Tryhard** at the Keepers Altar (Night + Power Burst; Cosmic pillar needs Keeper Level 2) and fishes a **Megalodon Hunt** with **Tryhard Worm** bait using a Megalodon Hunt Totem.
+- **Saved fishing spot:** press **Set fishing spot to my current position** to save your position + facing (persisted to `lunarium_space_tryhard_spot.json`); the auto teleports back there in future runs. Default is the tested Moosewood dock spot `(299.185, 135.093, 217.909)`.
+- Toggles: Auto Tryhard Rod (active, never saved/auto-started), Teleport to my saved fishing spot, Auto enchant Flimsy Rod, Use a Megalodon Hunt Totem. Buttons for both saved spots; Status / Progress / Fishing spot paragraphs. API `StartTryhard()`, `StopTryhard()`, `RefreshTryhard()`, `SetTryhardSpot()`, `SetTryhardHuntSpot()`, `Tryhard`.
+- **Onirifalx** (Nick's Charred Boot, Wrath Scylla with the Scylla boss fight, Shiny Sparkling Wrath Floppy) added to **Planned rods** with Verdant Oath and Ruinous Oath.
+- Docs updated: [Fisch script](/fisch/).
+
 ### Knife For Animals 1.1.0 - auto-sell bad pets from inventory to clear space
 - **Auto-sell bad pets from inventory** now runs continuously in the Full AFK Loop: starts at **55%** full, sells lowest-`IncomePerSecond` pets down to **35%** (configurable sliders), skips favorites and Gift Egg / Limited pets, batches 200 per `SellInventoryItems` call, and clears space immediately when **`BackpackFull`** blocks throwing during the catch phase.
 - Added **Sell bad pets now** button in Auto Farm -> Catch Options, `api.SellBadPets()`, and AFK status sale feedback. Fixes being stuck with a full backpack and unable to throw.

@@ -129,6 +129,12 @@ local DEFAULTS = {
 	
 	newYearsNessieAuto = false,
 	newYearsNessieTruffle = true,
+
+	
+	tryhardAutoEnabled = false,
+	tryhardUseSpot = true,
+	tryhardAutoEnchant = true,
+	tryhardUseHuntTotem = true,
 }
 
 local cfg = {}
@@ -345,6 +351,35 @@ local heaven = {
 	tone = "normal",
 	progress = { owned = false, finished = false },
 	progressText = "",
+}
+local tryhard = {
+	running = false,
+	status = "Idle - Auto Tryhard Rod is off.",
+	detail = "",
+	tone = "normal",
+	phase = "IDLE",
+	runToken = 0,
+	startedAt = 0,
+	quest = 0,
+	progress = 0,
+	target = 0,
+	stage = "Idle",
+	spot = nil,
+	huntSpot = nil,
+	prevPreset = nil,
+	prevCastDelay = nil,
+	prevCastPower = nil,
+	prevAutoEquip = nil,
+	prevAutoShake = nil,
+	prevBait = nil,
+	baitChanged = false,
+	fishLine = "",
+	enchantTries = 0,
+	cosmicTries = 0,
+	huntsUsed = 0,
+	keeperLevel = 0,
+	powerBurst = false,
+	lastRollResult = "",
 }
 
 
@@ -753,7 +788,7 @@ local function createLoader(gameName, features)
 			Font = Enum.Font.Gotham,
 			TextSize = 13,
 			TextColor3 = LC.textDim,
-			Text = string.format('<font color="#93c5fd">%s</font>  ·  %s', feature[1], feature[2]),
+			Text = string.format('<font color="#93c5fd">%s</font>  Â·  %s', feature[1], feature[2]),
 			Parent = center,
 		})
 	end
@@ -1035,7 +1070,7 @@ end
 local function startupFail(message, detail)
 	warn(string.format("[%s] %s: %s", SCRIPT_NAME, message, tostring(detail)))
 	if loader then
-		loader:Fail(message .. "  ·  " .. tostring(detail))
+		loader:Fail(message .. "  Â·  " .. tostring(detail))
 		task.wait(2.2)
 		loader:FadeOut(0.4)
 		loader = nil
@@ -1054,7 +1089,7 @@ if not okFetch or type(winduiSource) ~= "string" then
 end
 
 if loader then
-	loader:SetStage(0.55, string.format("Downloaded %.0f KB  ·  compiling...", #winduiSource / 1024))
+	loader:SetStage(0.55, string.format("Downloaded %.0f KB  Â·  compiling...", #winduiSource / 1024))
 end
 local winduiChunk, compileErr = loadstring(winduiSource)
 if not winduiChunk then
@@ -1475,7 +1510,7 @@ end)
 addToggle(espMaster, "espAlert", "Grandpa spawn alert", "WindUI toast + Roblox notification when a new Grandpa spawns")
 espTracked = espMaster:Paragraph({ Title = "Tracked", Desc = "Scanning..." })
 
-local espVisuals = grandpaTab:Section({ Title = "ESP · Visuals", Icon = "eye" })
+local espVisuals = grandpaTab:Section({ Title = "ESP Â· Visuals", Icon = "eye" })
 addToggle(espVisuals, "espBox", "Box", "2D box around the fish hitbox")
 addToggle(espVisuals, "espFill", "Box fill", "Translucent fill inside the box")
 addToggle(espVisuals, "espName", "Name + rarity", "Name tag with rarity above the box")
@@ -1484,13 +1519,13 @@ addToggle(espVisuals, "espTracer", "Tracer line", "Line from the bottom of the s
 addToggle(espVisuals, "espHighlight", "3D highlight (chams)", "Always-on-top Highlight on the fish model")
 addToggle(espVisuals, "espArrows", "Off-screen arrows", "Edge arrows pointing at tracked fish outside the view")
 
-local espAppearance = grandpaTab:Section({ Title = "ESP · Appearance", Icon = "palette" })
+local espAppearance = grandpaTab:Section({ Title = "ESP Â· Appearance", Icon = "palette" })
 addDropdown(espAppearance, "espColor", "Grandpa color", "Color used for Grandpa Horseshoe Crab ESP", COLOR_NAMES, function(value)
 	grandpaColor = COLOR_BY_NAME[value] or COLOR_PRESETS[1].color
 end)
 addSlider(espAppearance, "espTextSize", "Text size", "Name and distance text size", 10, 28, 1)
 
-local espRange = grandpaTab:Section({ Title = "ESP · Range Highlight", Icon = "ruler" })
+local espRange = grandpaTab:Section({ Title = "ESP Â· Range Highlight", Icon = "ruler" })
 addToggle(espRange, "espRangeTint", "Green when in range", "Tint tracked fish green when inside your harpoon range")
 addToggle(espRange, "espRangeAuto", "Auto-detect owned range", "Use the highest range harpoon gun you own", function(value)
 	if value then
@@ -1517,7 +1552,7 @@ espRange:Button({
 	end,
 })
 
-local espFilters = grandpaTab:Section({ Title = "ESP · Filters", Icon = "list-filter" })
+local espFilters = grandpaTab:Section({ Title = "ESP Â· Filters", Icon = "list-filter" })
 addSlider(espFilters, "espMaxDist", "Max ESP distance", "Hide tracked fish farther than this", 100, 5000, 50)
 addToggle(espFilters, "espNearestOnly", "Nearest only", "Only draw the closest tracked fish")
 
@@ -1564,12 +1599,12 @@ end)
 autoStatus = autoControl:Paragraph({ Title = "Status", Desc = "Idle - automation is off." })
 autoStats = autoControl:Paragraph({ Title = "Session Stats", Desc = "Caught 0  |  Failed 0  |  Attempts 0" })
 
-local autoPosition = grandpaTab:Section({ Title = "Automation · Positioning", Icon = "move" })
+local autoPosition = grandpaTab:Section({ Title = "Automation Â· Positioning", Icon = "move" })
 addDropdown(autoPosition, "autoTeleportMode", "Teleport style", "Smooth = quick stepped move, Instant = single pivot", { "Smooth", "Instant" })
 addSlider(autoPosition, "autoMaxDistance", "Max target distance", "Ignore targets farther than this from your character", 50, 1000, 10)
 addToggle(autoPosition, "autoRestore", "Restore position & tool", "Return to where you were and re-equip your original tool after each attempt")
 
-local autoMinigame = grandpaTab:Section({ Title = "Automation · Minigame", Icon = "mouse-pointer-click" })
+local autoMinigame = grandpaTab:Section({ Title = "Automation Â· Minigame", Icon = "mouse-pointer-click" })
 addToggle(autoMinigame, "autoClickEnabled", "Auto-play harpoon minigame", "Clicks pull buttons on any active harpoon minigame, including manual shots. Required for auto-catch.", function(value)
 	if not value and cfg.autoEnabled then
 		stopAutomation()
@@ -1581,7 +1616,7 @@ autoMinigame:Paragraph({
 	Desc = "Switching auto-catch off after firing still finishes the current minigame. Unloading stops immediately.",
 })
 
-local autoHuman = grandpaTab:Section({ Title = "Automation · Humanization", Icon = "sliders-horizontal" })
+local autoHuman = grandpaTab:Section({ Title = "Automation Â· Humanization", Icon = "sliders-horizontal" })
 addToggle(autoHuman, "autoHumanize", "Randomized timing + stand variation", "When off, automation uses fast, fixed micro-delays")
 addSlider(autoHuman, "autoReactionMin", "Min reaction delay", "Seconds between equipping and firing (humanized)", 0.04, 0.60, 0.01, function(value)
 	if not configLoading and value > cfg.autoReactionMax then
@@ -1604,7 +1639,7 @@ addSlider(autoHuman, "autoClickMax", "Max button click delay", "Delay before cli
 	end
 end)
 
-local autoCooldowns = grandpaTab:Section({ Title = "Automation · Cooldowns", Icon = "timer" })
+local autoCooldowns = grandpaTab:Section({ Title = "Automation Â· Cooldowns", Icon = "timer" })
 addSlider(autoCooldowns, "autoBetweenDelay", "Delay between attempts", "Seconds to wait after a failed or lost attempt", 0.2, 3.0, 0.1)
 addSlider(autoCooldowns, "autoFailCooldown", "Failed target cooldown", "Seconds before retrying the same failed target", 2, 30, 1)
 
@@ -1945,6 +1980,73 @@ local plannedRods = rodsTab:Section({ Title = "Planned rods", Icon = "list", Ope
 plannedRods:Paragraph({
 	Title = "On the list",
 	Desc = "Verdant Oath and Ruinous Oath automation are on the list for later.",
+})
+plannedRods:Paragraph({
+	Title = "Onirifalx (planned)",
+	Desc = "Nick's quests in The Depths: Charred Boot (Zeus Rod thunderstorm), Wrath Scylla (Scylla Hunt totem in Veil of the Forsaken, including the chessboard statue puzzle and Scylla boss fight) and Shiny Sparkling Wrath Floppy (Rod Of The Zenith at Ancient Isle pond). Planned for a later update.",
+})
+
+local tryhardSection = rodsTab:Section({
+	Title = "Tryhard Rod - RoRed's Quests",
+	Desc = "The True Tryhard: 10 Perfect Catches in a row with the Flimsy Rod, then 25 Perfect Casts + Catches in a row, then a Megalodon on a Hasty + Tryhard Flimsy Rod with Tryhard Worm bait.",
+	Icon = "trophy",
+	Box = true,
+	BoxBorder = true,
+	Opened = true,
+})
+addToggle(tryhardSection, "tryhardAutoEnabled", "Auto Tryhard Rod (RoRed's 3 quests)", "Talks to RoRed at Roslit Volcano, fishes the two Flimsy Rod perfect streaks with Auto Fish Blatant at your saved fishing spot, enchants the Flimsy Rod (Hasty + Tryhard) at the Keeper's Altar and catches a Megalodon during a Megalodon Hunt with Tryhard Worm bait.", function(value)
+	if value then
+		if tryhard.start then
+			tryhard.start()
+		end
+	else
+		if tryhard.stop then
+			tryhard.stop("Stopped")
+		end
+	end
+end, true)
+addToggle(tryhardSection, "tryhardUseSpot", "Teleport to my saved fishing spot", "Teleports to your saved spot (position + facing) before fishing and returns there if you get moved. Save the spot with the button below while standing where you want to fish.")
+addToggle(tryhardSection, "tryhardAutoEnchant", "Auto enchant Flimsy Rod (Hasty + Tryhard)", "Waits at the Keeper's Altar for a Power Burst at night, offers Enchant Relic / Cosmic Relic to the raised pillars and rolls until the Flimsy Rod has Hasty (primary) and Tryhard (Cosmic secondary). The Cosmic pillar needs Keeper Level 2.")
+addToggle(tryhardSection, "tryhardUseHuntTotem", "Use a Megalodon Hunt Totem if needed", "Once the Flimsy Rod is Hasty + Tryhard, uses a Megalodon Hunt Totem at the saved Megalodon spot when no hunt is active, then fishes the hunt with Tryhard Worm bait.")
+tryhardSection:Button({
+	Title = "Set fishing spot to my current position",
+	Desc = "Saves where you are standing and the direction you are facing as the spot the auto teleports to before fishing.",
+	Icon = "map-pin",
+	Callback = function()
+		if tryhard.captureSpot then
+			tryhard.captureSpot(true)
+		end
+	end,
+})
+tryhardSection:Button({
+	Title = "Set Megalodon spot to my current position",
+	Desc = "Saves where you stand at Ancient Isle for the Megalodon Hunt step (face the red hunt pool behind the island).",
+	Icon = "map-pin",
+	Callback = function()
+		if tryhard.captureHuntSpot then
+			tryhard.captureHuntSpot(true)
+		end
+	end,
+})
+tryhard.statusPara = tryhardSection:Paragraph({ Title = "Status", Desc = "Idle - Auto Tryhard Rod is off." })
+tryhard.infoPara = tryhardSection:Paragraph({ Title = "Progress", Desc = "Checking RoRed's quests..." })
+tryhard.spotPara = tryhardSection:Paragraph({ Title = "Fishing spot", Desc = "Saved spot loading..." })
+local tryhardHelp = rodsTab:Section({ Title = "Tryhard Rod - how it works", Icon = "info", Opened = false })
+tryhardHelp:Paragraph({
+	Title = "RoRed's quests",
+	Desc = "RoRed stands at the Roslit Volcano exit (-1922, 260, 121) and only gives the quest at Level 999. Part 1: 10 Perfect Catches in a row with the Flimsy Rod. Part 2: 25 Perfect Casts + Catches in a row with the Flimsy Rod. Part 3: catch a Megalodon during a Megalodon Hunt with Tryhard Worm bait while using a Flimsy Rod enchanted Hasty (primary) + Tryhard (Cosmic secondary).",
+})
+tryhardHelp:Paragraph({
+	Title = "Fishing spot",
+	Desc = "The auto fishes with your Flimsy Rod and Auto Fish (Blatant preset, Auto shake, cast power 95) so every cast is a Perfect Cast and every catch a Perfect Catch. Stand where you want to fish, face the water and press 'Set fishing spot to my current position'. The saved spot (position + facing) is written to lunarium_space_tryhard_spot.json and reused in future sessions.",
+})
+tryhardHelp:Paragraph({
+	Title = "Hasty + Tryhard enchanting",
+	Desc = "Enchanting happens at the Keepers Altar under the Statue of Sovereignty, only at Night and while a Power Burst is active (the pillars rise for 5 minutes; Power Bursts are random and catching fish at the Enchanted Crevice builds their chance). The Enchant pillar needs any Keeper level and rolls the primary enchant (Hasty is 1 of 29, ~3.5% per Enchant Relic). The Cosmic pillar needs Keeper Level 2 (Keeper Warden's quests) and rolls one of 7 Cosmic secondary enchants (Tryhard is 1/7 per Cosmic Relic). The auto offers the relics, rolls until both are on the Flimsy Rod, and tells you if your Keeper level is too low.",
+})
+tryhardHelp:Paragraph({
+	Title = "Megalodon step",
+	Desc = "When the Flimsy Rod has Hasty + Tryhard, the auto equips Tryhard Worm bait (100 come from RoRed when Part 3 starts), uses a Megalodon Hunt Totem at the saved Megalodon spot if no Megalodon Hunt is active and fishes the red hunt pool behind Ancient Isle with Auto Fish Blatant. Finishing Part 3 rewards the Tryhard Rod, Elite Chair boat, Tryhard title and Tryhard Chroma skin.",
 })
 
 
@@ -3138,9 +3240,9 @@ do
 		elseif fish.running then
 			mainText, detailText, tone = fish.status, fish.detail, fish.tone
 			if detailText == nil or detailText == "" then
-				detailText = string.format("%d caught  ·  %d lost  ·  %d casts", fishStats.caught, fishStats.lost, fishStats.casts)
+				detailText = string.format("%d caught  Â·  %d lost  Â·  %d casts", fishStats.caught, fishStats.lost, fishStats.casts)
 			else
-				detailText = string.format("%s  ·  %d caught", tostring(detailText), fishStats.caught)
+				detailText = string.format("%s  Â·  %d caught", tostring(detailText), fishStats.caught)
 			end
 		elseif leverState.running then
 			mainText, detailText, tone = leverState.status, leverState.detail, leverState.tone
@@ -3148,7 +3250,7 @@ do
 			mainText, detailText, tone = heaven.status, heaven.detail, heaven.tone
 		else
 			mainText = "Idle"
-			detailText = "Auto Fish off  ·  levers idle"
+			detailText = "Auto Fish off  Â·  levers idle"
 			tone = "normal"
 		end
 
@@ -3204,7 +3306,7 @@ do
 			hud.shakePill.BackgroundColor3 = Color3.fromHex("#14532d")
 			hud.shakePill.BackgroundTransparency = 0
 			hud.shakeLabel.TextColor3 = Color3.fromHex("#86efac")
-			hud.shakeLabel.Text = "● SHAKING"
+			hud.shakeLabel.Text = "â— SHAKING"
 		else
 			hud.shakePill.BackgroundColor3 = Color3.fromHex("#0a1733")
 			hud.shakePill.BackgroundTransparency = 0.25
@@ -3955,7 +4057,7 @@ do
 		task.spawn(fishLoop)
 		task.spawn(shakeLoop)
 		local presetLabel = cfg.fishPreset == "Legit" and "Legit" or "Blatant (risky)"
-		notify("Auto Fish started", "Preset: " .. presetLabel .. "  ·  " .. (cfg.fishAutoEquip and "auto-equip rod on" or "auto-equip rod off"), "fish", 4, false)
+		notify("Auto Fish started", "Preset: " .. presetLabel .. "  Â·  " .. (cfg.fishAutoEquip and "auto-equip rod on" or "auto-equip rod off"), "fish", 4, false)
 	end
 
 	stopAutoFish = function(reason)
@@ -5199,7 +5301,7 @@ do
 				refreshMoneyStatsText()
 				local elapsed = os.clock() - moneyFarm.sessionStart
 				moneyFarm.hudDetail = string.format(
-					"%s  ·  %s C$ earned  ·  %d fish  ·  %d sales  ·  %s",
+					"%s  Â·  %s C$ earned  Â·  %d fish  Â·  %d sales  Â·  %s",
 					moneyFarm.rateLabel or "...",
 					formatMoney(moneyFarm.earned),
 					catches,
@@ -5207,7 +5309,7 @@ do
 					formatDurationShort(elapsed)
 				)
 				if moneyFarm.sales > 0 then
-					moneyFarm.detail = string.format("Auto-selling  ·  last sale +%s C$  ·  %d sold", formatMoney(moneyFarm.lastSale), moneyFarm.sales)
+					moneyFarm.detail = string.format("Auto-selling  Â·  last sale +%s C$  Â·  %d sold", formatMoney(moneyFarm.lastSale), moneyFarm.sales)
 				else
 					moneyFarm.detail = "Waiting for the first catch"
 				end
@@ -5413,7 +5515,7 @@ do
 		moneyFarm.status = "Stopped"
 		moneyFarm.detail = reason or "Money Farm is off"
 		moneyFarm.tone = "normal"
-		moneyFarm.hudDetail = string.format("Stopped  ·  %s C$ earned  ·  %s C$/hr", formatMoney(moneyFarm.earned), formatMoney(moneyFarm.rateNow))
+		moneyFarm.hudDetail = string.format("Stopped  Â·  %s C$ earned  Â·  %s C$/hr", formatMoney(moneyFarm.earned), formatMoney(moneyFarm.rateNow))
 		mlog("stopped", reason or "", "earned=" .. moneyFarm.earned, "sales=" .. moneyFarm.sales)
 		if not silent then
 			notify("Money Farm", string.format("Stopped. Earned %s C$ this session.", formatMoney(moneyFarm.earned)), "circle-pause", 4, false)
@@ -6876,6 +6978,1606 @@ end
 
 
 do
+	local FLIMSY_ROD = "Flimsy Rod"
+	local TRYHARD_ROD = "Tryhard Rod"
+	local TRYHARD_WORM = "Tryhard Worm"
+	local ENCHANT_RELIC = "Enchant Relic"
+	local COSMIC_RELIC = "Cosmic Relic"
+	local RED_FALLBACK = Vector3.new(-1922.05, 259.69, 120.6)
+	local ALTAR_FALLBACK = Vector3.new(1263.6, -795.8, -69.2)
+	local DEFAULT_SPOT = { pos = Vector3.new(299.185, 135.093, 217.909), look = Vector3.new(-0.072, 0, 0.997) }
+	local SPOT_FILE = "lunarium_space_tryhard_spot.json"
+	local QUEST_IDS = { "TryhardRod1", "TryhardRod2", "TryhardRod3" }
+	local AVOID_WORDS = { "goodbye", "bye", "nevermind", "nah", "not yet", "not ready", "not over", "how much", "why did", "makes it special", "buy it", "just buy", "cancel", "no thanks" }
+
+	local function thlog(...)
+		local parts = {}
+		for i = 1, select("#", ...) do
+			parts[#parts + 1] = tostring(select(i, ...))
+		end
+		log("[tryhard]", table.concat(parts, " "))
+	end
+
+	local function fmtVec(v)
+		return string.format("%.3f,%.3f,%.3f", v.X, v.Y, v.Z)
+	end
+
+	local function setThStatus(status, detail, tone)
+		local changed = tryhard.status ~= status or tryhard.detail ~= (detail or "")
+		tryhard.status = status
+		tryhard.detail = detail or ""
+		tryhard.tone = tone or "normal"
+		if changed then
+			thlog(status, detail and detail ~= "" and ("- " .. detail) or "")
+		end
+	end
+
+	local netInstCache = nil
+	local function getNetInst()
+		if netInstCache then
+			return netInstCache
+		end
+		local pk = ReplicatedStorage:FindFirstChild("packages")
+		local net = pk and pk:FindFirstChild("Net")
+		if net then
+			netInstCache = net
+		end
+		return netInstCache
+	end
+	local function getNetChild(name)
+		local net = getNetInst()
+		if not net then
+			return nil
+		end
+		return net:FindFirstChild(name) or net:FindFirstChild("RF/" .. name) or net:FindFirstChild("RE/" .. name)
+	end
+	local function getNetRF(name)
+		local r = getNetChild(name)
+		if r then
+			return r
+		end
+		local ok, mod = pcall(function()
+			return require(ReplicatedStorage.packages.Net)
+		end)
+		if ok and type(mod) == "table" and type(mod.RemoteFunction) == "function" then
+			local ok2, r2 = pcall(function()
+				return mod:RemoteFunction(name, -1)
+			end)
+			if ok2 then
+				return r2
+			end
+		end
+		return nil
+	end
+	local function getNetRE(name)
+		local r = getNetChild(name)
+		if r then
+			return r
+		end
+		local ok, mod = pcall(function()
+			return require(ReplicatedStorage.packages.Net)
+		end)
+		if ok and type(mod) == "table" and type(mod.RemoteEvent) == "function" then
+			local ok2, r2 = pcall(function()
+				return mod:RemoteEvent(name, -1)
+			end)
+			if ok2 then
+				return r2
+			end
+		end
+		return nil
+	end
+
+	local function getLPD()
+		local ok, mod = pcall(function()
+			return require(ReplicatedStorage.client.modules.legacyLocalPlayerData)
+		end)
+		if ok and type(mod) == "table" and type(mod.fetch) == "function" then
+			local ok2, folder = pcall(function()
+				return mod.fetch()
+			end)
+			if ok2 and folder then
+				return folder
+			end
+		end
+		return nil
+	end
+	local function getStatsFolder()
+		local lpd = getLPD()
+		return lpd and lpd:FindFirstChild("Stats") or nil
+	end
+	local function getBaitFolder()
+		local stats = getStatsFolder()
+		return stats and stats:FindFirstChild("bait") or nil
+	end
+	local function getEquippedBaitTh()
+		local bf = getBaitFolder()
+		return bf and tostring(bf.Value) or nil
+	end
+	local function getBaitCountTh(name)
+		local bf = getBaitFolder()
+		if not bf then
+			return 0
+		end
+		local c = bf:FindFirstChild("bait_" .. name)
+		return c and tonumber(c.Value) or 0
+	end
+	local function getEquippedRodName()
+		local stats = getStatsFolder()
+		local r = stats and stats:FindFirstChild("rod")
+		return r and tostring(r.Value) or nil
+	end
+	local function hasRodToolTh(name)
+		local char = LocalPlayer.Character
+		if char then
+			for _, c in ipairs(char:GetChildren()) do
+				if c:IsA("Tool") and c.Name == name then
+					return true
+				end
+			end
+		end
+		local bp = LocalPlayer:FindFirstChild("Backpack")
+		if bp then
+			for _, c in ipairs(bp:GetChildren()) do
+				if c:IsA("Tool") and c.Name == name then
+					return true
+				end
+			end
+		end
+		return false
+	end
+	local function equipBaitTh(name)
+		local re = getNetChild("RE/Bait/Equip")
+		if not re then
+			return false, "RE/Bait/Equip not found"
+		end
+		local ok = pcall(function()
+			re:FireServer(name)
+		end)
+		if not ok then
+			return false, "fire failed"
+		end
+		local untilAt = os.clock() + 1.3
+		while os.clock() < untilAt do
+			if getEquippedBaitTh() == name then
+				return true
+			end
+			task.wait(0.08)
+		end
+		return getEquippedBaitTh() == name
+	end
+	local function equipRodTh(name)
+		if getEquippedRodName() == name and hasRodToolTh(name) then
+			return true
+		end
+		local rf = getNetRF("Rod/Equip")
+		if not rf then
+			return false, "Rod/Equip remote missing"
+		end
+		local ok, res = pcall(function()
+			return rf:InvokeServer(name)
+		end)
+		if not ok then
+			return false, tostring(res)
+		end
+		local untilAt = os.clock() + 3.0
+		while os.clock() < untilAt do
+			if getEquippedRodName() == name and hasRodToolTh(name) then
+				return true
+			end
+			task.wait(0.1)
+		end
+		return getEquippedRodName() == name, tostring(res)
+	end
+
+	local sdhCache = nil
+	local function getSDH()
+		if sdhCache then
+			return sdhCache
+		end
+		local ok, mod = pcall(function()
+			return require(ReplicatedStorage.shared.modules.SharedDataHelper)
+		end)
+		if ok and type(mod) == "table" then
+			sdhCache = mod
+		end
+		return sdhCache
+	end
+	local function getNewFormat(path)
+		local sdh = getSDH()
+		if not sdh or type(sdh.indexNewFormat) ~= "function" then
+			return nil
+		end
+		local ok, res = pcall(function()
+			return sdh.indexNewFormat(LocalPlayer, path)
+		end)
+		if ok then
+			return res
+		end
+		return nil
+	end
+	local function getRodRecord(name)
+		local rec = getNewFormat({ "Rods", name })
+		return type(rec) == "table" and rec or nil
+	end
+	local function ownsTryhardRod()
+		return getRodRecord(TRYHARD_ROD) ~= nil
+	end
+	local function getKeeperLevel()
+		local lvl = getNewFormat({ "StatuesSecret", "Keeper", "Level" })
+		return tonumber(lvl) or 0
+	end
+
+	local qsCache = nil
+	local function getQS()
+		if qsCache then
+			return qsCache
+		end
+		local ok, mod = pcall(function()
+			return require(ReplicatedStorage.shared.modules.QuestShared)
+		end)
+		if ok and type(mod) == "table" then
+			qsCache = mod
+		end
+		return qsCache
+	end
+	local function questState(id)
+		local qs = getQS()
+		if not qs then
+			return nil
+		end
+		local ok, st = pcall(function()
+			return qs:GetState(LocalPlayer, id)
+		end)
+		return ok and tonumber(st) or nil
+	end
+	local function questProgress(id)
+		local lpd = getLPD()
+		local qa = lpd and lpd:FindFirstChild("QuestActive")
+		local folder = qa and qa:FindFirstChild(id)
+		if not folder then
+			return 0
+		end
+		local v = folder:FindFirstChild("1")
+		if v and v:IsA("ValueBase") then
+			return tonumber(v.Value) or 0
+		end
+		for _, c in ipairs(folder:GetChildren()) do
+			if c:IsA("NumberValue") then
+				return tonumber(c.Value) or 0
+			end
+		end
+		return 0
+	end
+	local function questStates()
+		return questState(QUEST_IDS[1]), questState(QUEST_IDS[2]), questState(QUEST_IDS[3])
+	end
+
+	local function getInventory()
+		local ok, dc = pcall(function()
+			return require(ReplicatedStorage.client.legacyControllers.DataController)
+		end)
+		if ok and type(dc) == "table" and dc.InventoryReplicator and dc.InventoryReplicator.Data then
+			return dc.InventoryReplicator.Data.Inventory
+		end
+		return nil
+	end
+	local function countItem(name)
+		local inv = getInventory()
+		if not inv then
+			return 0
+		end
+		local n = 0
+		for _, v in pairs(inv) do
+			if type(v) == "table" and v.name == name then
+				local sub = v.sub
+				n += (type(sub) == "table" and tonumber(sub.Stack)) or 1
+			end
+		end
+		return n
+	end
+
+	local function thChar()
+		local char = LocalPlayer.Character
+		if not char then
+			return nil
+		end
+		local hum = char:FindFirstChildOfClass("Humanoid")
+		local hrp = char:FindFirstChild("HumanoidRootPart")
+		if not hum or hum.Health <= 0 or not hrp then
+			return nil
+		end
+		return char, hum, hrp
+	end
+
+	local function alive(token)
+		return running and tryhard.running and cfg.tryhardAutoEnabled and token == tryhard.runToken
+	end
+	local function waitAlive(token, seconds)
+		local untilAt = os.clock() + (seconds or 0.1)
+		while os.clock() < untilAt do
+			if not alive(token) then
+				return false
+			end
+			task.wait(0.05)
+		end
+		return alive(token)
+	end
+
+	local function gotoPoint(pos, lookPoint)
+		local char, hum = thChar()
+		if not char then
+			return false
+		end
+		pcall(function()
+			if hum.Sit then
+				hum.Sit = false
+			end
+		end)
+		local ok = pcall(function()
+			char:PivotTo(CFrame.lookAt(pos, lookPoint))
+		end)
+		if not ok then
+			return false
+		end
+		task.wait(0.2)
+		local cam = Workspace.CurrentCamera
+		if cam then
+			pcall(function()
+				cam.CFrame = CFrame.lookAt(pos + Vector3.new(0, 3, 0), Vector3.new(lookPoint.X, lookPoint.Y + 1, lookPoint.Z))
+			end)
+		end
+		return true
+	end
+	local function gotoSpotObj(spot)
+		if not spot then
+			return false
+		end
+		return gotoPoint(spot.pos, spot.pos + spot.look * 10)
+	end
+
+	local function updateSpotPara()
+		if not tryhard.spotPara then
+			return
+		end
+		local s = tryhard.spot or DEFAULT_SPOT
+		local h = tryhard.huntSpot
+		local text = string.format("Fishing spot: %s  |  Megalodon spot: %s", fmtVec(s.pos), h and fmtVec(h.pos) or "not set (stand at Ancient Isle and press the Megalodon spot button)")
+		tryhard.spotPara:SetDesc(text)
+	end
+	local function parseSpotFile()
+		if type(readfile) ~= "function" or type(isfile) ~= "function" then
+			return nil
+		end
+		local okExists, exists = pcall(isfile, SPOT_FILE)
+		if not okExists or not exists then
+			return nil
+		end
+		local ok, raw = pcall(readfile, SPOT_FILE)
+		if not ok or type(raw) ~= "string" then
+			return nil
+		end
+		local function num(key)
+			local m = raw:match('"' .. key .. '"%s*:%s*(-?[%d%.]+)')
+			return m and tonumber(m) or nil
+		end
+		local res = {}
+		local x, y, z, lx, ly, lz = num("x"), num("y"), num("z"), num("lx"), num("ly"), num("lz")
+		if x and y and z and lx and ly and lz then
+			res.spot = { pos = Vector3.new(x, y, z), look = Vector3.new(lx, ly, lz) }
+		end
+		local hx, hy, hz, hlx, hly, hlz = num("hx"), num("hy"), num("hz"), num("hlx"), num("hly"), num("hlz")
+		if hx and hy and hz and hlx and hly and hlz then
+			res.hunt = { pos = Vector3.new(hx, hy, hz), look = Vector3.new(hlx, hly, hlz) }
+		end
+		return res
+	end
+	local function writeSpotFile()
+		if type(writefile) ~= "function" then
+			return false
+		end
+		local s = tryhard.spot or DEFAULT_SPOT
+		local h = tryhard.huntSpot
+		local parts = {
+			string.format('"x":%.3f,"y":%.3f,"z":%.3f,"lx":%.3f,"ly":%.3f,"lz":%.3f', s.pos.X, s.pos.Y, s.pos.Z, s.look.X, s.look.Y, s.look.Z),
+		}
+		if h then
+			parts[#parts + 1] = string.format('"hx":%.3f,"hy":%.3f,"hz":%.3f,"hlx":%.3f,"hly":%.3f,"hlz":%.3f', h.pos.X, h.pos.Y, h.pos.Z, h.look.X, h.look.Y, h.look.Z)
+		end
+		return pcall(writefile, SPOT_FILE, "{" .. table.concat(parts, ",") .. "}")
+	end
+	tryhard.captureSpot = function(announce)
+		local char = thChar()
+		if not char then
+			if announce then
+				notify("No character", "Wait until you spawn and try again.", "triangle-alert", 4, false)
+			end
+			return false
+		end
+		local p = char:GetPivot()
+		local look = p.LookVector
+		look = Vector3.new(look.X, 0, look.Z)
+		if look.Magnitude < 0.05 then
+			look = Vector3.new(0, 0, 1)
+		end
+		look = look.Unit
+		tryhard.spot = { pos = p.Position, look = look }
+		writeSpotFile()
+		updateSpotPara()
+		thlog("saved fishing spot", fmtVec(p.Position), "look", fmtVec(look))
+		if announce then
+			notify("Fishing spot saved", string.format("Position %.1f, %.1f, %.1f - facing %.2f, %.2f", p.Position.X, p.Position.Y, p.Position.Z, look.X, look.Z), "map-pin", 4, false)
+		end
+		return true
+	end
+	tryhard.captureHuntSpot = function(announce)
+		local char = thChar()
+		if not char then
+			if announce then
+				notify("No character", "Wait until you spawn and try again.", "triangle-alert", 4, false)
+			end
+			return false
+		end
+		local p = char:GetPivot()
+		local look = p.LookVector
+		look = Vector3.new(look.X, 0, look.Z)
+		if look.Magnitude < 0.05 then
+			look = Vector3.new(0, 0, 1)
+		end
+		look = look.Unit
+		tryhard.huntSpot = { pos = p.Position, look = look }
+		writeSpotFile()
+		updateSpotPara()
+		thlog("saved megalodon spot", fmtVec(p.Position), "look", fmtVec(look))
+		if announce then
+			notify("Megalodon spot saved", string.format("Position %.1f, %.1f, %.1f - facing %.2f, %.2f", p.Position.X, p.Position.Y, p.Position.Z, look.X, look.Z), "map-pin", 4, false)
+		end
+		return true
+	end
+
+	do
+		local saved = parseSpotFile()
+		if saved and saved.spot then
+			tryhard.spot = saved.spot
+		end
+		if saved and saved.hunt then
+			tryhard.huntSpot = saved.hunt
+		end
+		if not tryhard.spot then
+			tryhard.spot = { pos = DEFAULT_SPOT.pos, look = DEFAULT_SPOT.look }
+		end
+		updateSpotPara()
+	end
+
+	local function getVim()
+		local ok, vim = pcall(function()
+			return game:GetService("VirtualInputManager")
+		end)
+		if ok and vim then
+			return vim
+		end
+		return nil
+	end
+	local function pressETh()
+		local vim = getVim()
+		if not vim then
+			return false
+		end
+		pcall(function()
+			vim:SendKeyEvent(true, Enum.KeyCode.E, false, game)
+			task.wait(0.08)
+			vim:SendKeyEvent(false, Enum.KeyCode.E, false, game)
+		end)
+		return true
+	end
+	local function getRealOptions()
+		local pg = LocalPlayer:FindFirstChild("PlayerGui")
+		local out = {}
+		local o = pg and pg:FindFirstChild("options")
+		if not o then
+			return out
+		end
+		for _, d in ipairs(o:GetDescendants()) do
+			if d:IsA("Frame") and d.Name:match("^%d+option$") then
+				local lbl = d:FindFirstChild("text", true)
+				local btn = d:FindFirstChild("button", true) or d:FindFirstChildWhichIsA("ImageButton", true) or d:FindFirstChildWhichIsA("TextButton", true)
+				if btn and (lbl == nil or tostring(lbl.Text) ~= "") then
+					out[#out + 1] = { name = d.Name, text = lbl and tostring(lbl.Text) or "", btn = btn }
+				end
+			end
+		end
+		table.sort(out, function(a, b)
+			return a.name < b.name
+		end)
+		return out
+	end
+	local function isAvoidText(text)
+		local low = tostring(text):lower()
+		for _, w in ipairs(AVOID_WORDS) do
+			if low:find(w, 1, true) then
+				return true
+			end
+		end
+		return false
+	end
+	local function clickOption(btn)
+		if type(firesignal) == "function" then
+			local ok = pcall(firesignal, btn.MouseButton1Click)
+			if ok then
+				return true
+			end
+		end
+		if type(getconnections) == "function" then
+			local okC, conns = pcall(getconnections, btn.MouseButton1Click)
+			if okC and type(conns) == "table" then
+				for _, c in ipairs(conns) do
+					local fn = c.Function or c.func
+					if type(fn) == "function" then
+						if pcall(fn) then
+							return true
+						end
+					end
+				end
+			end
+		end
+		return false
+	end
+	local function ensureRoRed()
+		local red = Workspace:FindFirstChild("RoRed", true)
+		if red then
+			return red
+		end
+		local char = thChar()
+		if char then
+			local base = RED_FALLBACK + Vector3.new(0, 3, 0)
+			gotoPoint(base, base + Vector3.new(0, 0, -2))
+			task.wait(0.9)
+		end
+		return Workspace:FindFirstChild("RoRed", true)
+	end
+	local function talkToRed(token, goalFn, budgetSeconds)
+		local t0 = os.clock()
+		local budget = budgetSeconds or 70
+		local lastSig, sameCount = nil, 0
+		local clicks = 0
+		while alive(token) and os.clock() - t0 < budget do
+			if goalFn and goalFn() then
+				return true
+			end
+			local char = thChar()
+			local red = ensureRoRed()
+			if not (char and red) then
+				task.wait(0.3)
+				continue
+			end
+			local np = red:GetPivot().Position
+			pcall(function()
+				char:PivotTo(CFrame.lookAt(np + Vector3.new(-1.5, 2.5, 1.5), np))
+			end)
+			task.wait(0.15)
+			pressETh()
+			local opts = {}
+			local waitUntil = os.clock() + 2.2
+			while os.clock() < waitUntil and alive(token) do
+				task.wait(0.12)
+				opts = getRealOptions()
+				if #opts > 0 then
+					break
+				end
+			end
+			if #opts > 0 then
+				local texts = {}
+				for i, o in ipairs(opts) do
+					texts[i] = o.name .. ":" .. o.text:gsub("\n", " ")
+				end
+				local sig = table.concat(texts, "|")
+				if sig == lastSig then
+					sameCount += 1
+				else
+					lastSig = sig
+					sameCount = 0
+				end
+				if sameCount >= 4 then
+					thlog("dialog stuck, leaving", sig:sub(1, 120))
+					break
+				end
+				local pick = nil
+				for _, o in ipairs(opts) do
+					if not isAvoidText(o.text) then
+						pick = o
+						break
+					end
+				end
+				if pick then
+					clickOption(pick.btn)
+					clicks += 1
+					tryhard.lastTalkOption = pick.text:gsub("\n", " "):sub(1, 80)
+					thlog("dialog click", clicks, pick.name, tryhard.lastTalkOption)
+					task.wait(1.25)
+				else
+					thlog("dialog has no positive option; stopping", sig:sub(1, 120))
+					break
+				end
+			else
+				task.wait(0.15)
+			end
+		end
+		return goalFn and goalFn() or false
+	end
+
+	local function saveFishSettings()
+		if tryhard.prevPreset ~= nil then
+			return
+		end
+		tryhard.prevPreset = cfg.fishPreset
+		tryhard.prevCastDelay = cfg.fishCastDelay
+		tryhard.prevCastPower = cfg.fishCastPower
+		tryhard.prevAutoEquip = cfg.fishAutoEquip
+		tryhard.prevAutoShake = cfg.fishAutoShake
+		tryhard.prevBait = getEquippedBaitTh()
+		tryhard.baitChanged = false
+	end
+	local function restoreFishSettings(restoreBait)
+		if tryhard.prevPreset ~= nil then
+			setDropdownProgrammatic("fishPreset", tryhard.prevPreset)
+		end
+		if tryhard.prevCastDelay ~= nil then
+			setSliderProgrammatic("fishCastDelay", tryhard.prevCastDelay)
+		end
+		if tryhard.prevCastPower ~= nil then
+			setSliderProgrammatic("fishCastPower", tryhard.prevCastPower)
+		end
+		if tryhard.prevAutoEquip ~= nil then
+			setToggleProgrammatic("fishAutoEquip", tryhard.prevAutoEquip)
+		end
+		if tryhard.prevAutoShake ~= nil then
+			setToggleProgrammatic("fishAutoShake", tryhard.prevAutoShake)
+		end
+		if restoreBait and tryhard.baitChanged and tryhard.prevBait and tryhard.prevBait ~= "" then
+			local okB, errB = equipBaitTh(tryhard.prevBait)
+			thlog("restored bait", tryhard.prevBait, okB and "ok" or tostring(errB or "failed"))
+		end
+		tryhard.baitChanged = false
+		tryhard.prevBait = nil
+		tryhard.prevPreset = nil
+		tryhard.prevCastDelay = nil
+		tryhard.prevCastPower = nil
+		tryhard.prevAutoEquip = nil
+		tryhard.prevAutoShake = nil
+		local resetRE = getNetChild("RE/FishingRod/Reset")
+		if resetRE then
+			pcall(function()
+				resetRE:FireServer()
+			end)
+		end
+	end
+	local function ensureFlimsyBait()
+		local cur = getEquippedBaitTh()
+		if cur and cur ~= "" and getBaitCountTh(cur) > 0 then
+			return true
+		end
+		for _, b in ipairs({ "Garbage", "Insect", "Worm", "Minnow", "Shrimp", "Maggot", "Bagel" }) do
+			if getBaitCountTh(b) > 0 then
+				local okB = equipBaitTh(b)
+				thlog("equipped fallback bait", b, okB)
+				if okB then
+					return true
+				end
+			end
+		end
+		return false
+	end
+	local function applyBlatantFishSettings()
+		setDropdownProgrammatic("fishPreset", "Blatant (risky)")
+		setSliderProgrammatic("fishCastDelay", 0.35)
+		setSliderProgrammatic("fishCastPower", 95)
+		if not cfg.fishAutoEquip then
+			setToggleProgrammatic("fishAutoEquip", true)
+		end
+		if not cfg.fishAutoShake then
+			setToggleProgrammatic("fishAutoShake", true)
+		end
+	end
+
+	local function runStreakQuest(token, questId, target, label)
+		if not getRodRecord(FLIMSY_ROD) then
+			setThStatus("Flimsy Rod missing", "You need the starter Flimsy Rod in your inventory.", "warn")
+			return false, "no_rod"
+		end
+		local okRod, rodErr = equipRodTh(FLIMSY_ROD)
+		if not okRod then
+			setThStatus("Could not equip Flimsy Rod", tostring(rodErr or "Rod/Equip failed"), "warn")
+			return false, "equip_failed"
+		end
+		waitAlive(token, 0.5)
+		if not alive(token) then
+			return false, "stopped"
+		end
+		saveFishSettings()
+		ensureFlimsyBait()
+		applyBlatantFishSettings()
+		local spot = tryhard.spot or DEFAULT_SPOT
+		local useSpot = cfg.tryhardUseSpot ~= false
+		local resetRE = getNetChild("RE/FishingRod/Reset")
+		if useSpot then
+			gotoSpotObj(spot)
+			waitAlive(token, 0.8)
+			if not alive(token) then
+				return false, "stopped"
+			end
+		end
+		if resetRE then
+			pcall(function()
+				resetRE:FireServer()
+			end)
+		end
+		waitAlive(token, 0.5)
+		if useSpot then
+			gotoSpotObj(spot)
+			waitAlive(token, 0.4)
+		end
+		if not alive(token) then
+			return false, "stopped"
+		end
+		startAutoFish()
+		if not fish.running then
+			setThStatus("Auto Fish failed to start", fish.detail or "Check rod and settings", "warn")
+			return false, "fish_failed"
+		end
+		thlog("fishing started", questId, "target", target, "spot", fmtVec(spot.pos))
+		local lastLine = ""
+		local lastMoveCheck = 0
+		while alive(token) do
+			local st = questState(questId)
+			local prog = questProgress(questId)
+			tryhard.quest = tonumber(questId:sub(-1)) or 0
+			tryhard.progress = prog
+			tryhard.target = target
+			tryhard.stage = label
+			if st ~= 2 or prog >= target then
+				stopAutoFish("Tryhard step complete")
+				return true, "done"
+			end
+			if not fish.running then
+				startAutoFish()
+			end
+			local fishLine = tostring(fish.status or "Fishing")
+			if fish.detail and fish.detail ~= "" then
+				fishLine ..= " - " .. tostring(fish.detail)
+			end
+			if fishLine ~= lastLine then
+				lastLine = fishLine
+				tryhard.fishLine = fishLine
+				tryhard.status = string.format("%s: %d/%d", label, prog, target)
+				tryhard.detail = fishLine
+				tryhard.tone = "normal"
+			end
+			local now = os.clock()
+			if useSpot and now >= lastMoveCheck then
+				lastMoveCheck = now + 1.0
+				local char, _, hrp = thChar()
+				if char and hrp and (hrp.Position - spot.pos).Magnitude > 9 then
+					thlog("moved away from spot, teleporting back", fmtVec(hrp.Position))
+					gotoSpotObj(spot)
+				end
+			end
+			task.wait(0.3)
+		end
+		stopAutoFish("Tryhard automation stopped")
+		return false, "stopped"
+	end
+
+	local popTotemTh
+	local function getPillarByType(relicType)
+		for _, inst in ipairs(CollectionService:GetTagged("AltarRelicInput")) do
+			if inst:GetAttribute("RelicType") == relicType and inst.Parent and inst.Parent:GetAttribute("Active") == true then
+				return inst
+			end
+		end
+		return nil
+	end
+	local function findAltarStand()
+		local zp = Workspace:FindFirstChild("zones")
+		local zpFolder = zp and zp:FindFirstChild("player")
+		if zpFolder then
+			for _, z in ipairs(zpFolder:GetChildren()) do
+				if z:IsA("BasePart") then
+					local nm = tostring(z:FindFirstChild("zonename") and z.zonename.Value or z.Name)
+					if nm == "Keepers Altar" then
+						return z.Position + Vector3.new(0, 6, 0)
+					end
+				end
+			end
+		end
+		return ALTAR_FALLBACK + Vector3.new(0, 6, 0)
+	end
+
+	local function runAltarEnchant(token)
+		local offerRF = getNetRF("EnchantAltar/OfferRelic")
+		local interactRF = getNetRF("EnchantAltar/Interact")
+		if not (offerRF and interactRF) then
+			setThStatus("Enchanting unavailable", "EnchantAltar remotes not found in this game.", "warn")
+			return false, "no_remote"
+		end
+		if not equipRodTh(FLIMSY_ROD) then
+			setThStatus("Could not equip Flimsy Rod", "The altar enchants your equipped rod.", "warn")
+			return false, "equip_failed"
+		end
+		setThStatus("Going to Keeper's Altar", "Enchanting the Flimsy Rod needs a Power Burst at Night", "normal")
+		local stand = findAltarStand()
+		gotoPoint(stand, stand + Vector3.new(0, 0, -8))
+		waitAlive(token, 1.5)
+		if not alive(token) then
+			return false, "stopped"
+		end
+		local lastNotice = 0
+		local lastOfferAt = 0
+		while alive(token) do
+			local rec = getRodRecord(FLIMSY_ROD) or {}
+			local primary = tostring(rec.enchant or "none")
+			local secondary = tostring(rec.secondaryEnchant or "none")
+			local needPrimary = primary ~= "Hasty"
+			local needSecondary = secondary ~= "Tryhard"
+			tryhard.quest = 3
+			tryhard.stage = "Enchant"
+			if not needPrimary and not needSecondary then
+				setThStatus("Flimsy Rod enchanted", "Hasty + Tryhard are on the Flimsy Rod", "good")
+				return true, "done"
+			end
+			local char, _, hrp = thChar()
+			if char and hrp and (hrp.Position - stand).Magnitude > 60 then
+				gotoPoint(stand, stand + Vector3.new(0, 0, -8))
+			end
+			local w = ReplicatedStorage:FindFirstChild("world")
+			local burst = Workspace:GetAttribute("PowerBurstActive") == true
+			local cycle = w and w.cycle and tostring(w.cycle.Value) or ""
+			local timeshift = w and w.cycle_timeshift and tonumber(w.cycle_timeshift.Value) or 0.04
+			local isNight = cycle == "Night" or timeshift ~= 0.04
+			local keeperLevel = getKeeperLevel()
+			tryhard.keeperLevel = keeperLevel
+			tryhard.powerBurst = burst
+			tryhard.progress = (needPrimary and 0 or 1)
+			tryhard.target = 2
+			local now = os.clock()
+			if not burst then
+				if now - lastNotice >= 3 then
+					lastNotice = now
+					local extra = ""
+					if not needPrimary and needSecondary and keeperLevel < 2 then
+						extra = "  |  Cosmic pillar needs Keeper Level 2 (yours is " .. tostring(keeperLevel) .. ")"
+					end
+					setThStatus("Waiting for Power Burst", "Keeper's Altar pillars are down - Power Bursts are random (5 min window)" .. extra, "normal")
+				end
+				task.wait(1.0)
+				continue
+			end
+			if not isNight then
+				if now - lastNotice >= 3 then
+					lastNotice = now
+					setThStatus("Waiting for Night", "Power Burst is up but the Altar only enchants at Night", "normal")
+				end
+				if (not tryhard.sundialUsedAt) or now - tryhard.sundialUsedAt > 8 then
+					tryhard.sundialUsedAt = now
+					local okS, whyS = popTotemTh("Sundial Totem")
+					thlog("sundial totem", tostring(okS), tostring(whyS))
+				end
+				task.wait(0.8)
+				continue
+			end
+			if needPrimary then
+				local pillar = getPillarByType("Enchant")
+				if not pillar then
+					if now - lastNotice >= 3 then
+						lastNotice = now
+						setThStatus("Waiting for the Enchant pillar", "Power Burst is active but the Enchant pillar is not raised", "normal")
+					end
+					task.wait(0.4)
+					continue
+				end
+				if countItem(ENCHANT_RELIC) < 2 then
+					setThStatus("Not enough Enchant Relics", string.format("Rolling a primary enchant needs 2 Enchant Relics per try (one offered, one held). You have %d.", countItem(ENCHANT_RELIC)), "warn")
+					return false, "no_relics"
+				end
+				if now - lastOfferAt < 1.2 then
+					task.wait(0.2)
+					continue
+				end
+				lastOfferAt = now
+				local okO, resO = pcall(function()
+					return offerRF:InvokeServer(pillar, ENCHANT_RELIC)
+				end)
+				if not okO or resO == false then
+					thlog("offer enchant relic failed", tostring(resO))
+					task.wait(0.6)
+					continue
+				end
+				local okI, resI = pcall(function()
+					return interactRF:InvokeServer(ENCHANT_RELIC)
+				end)
+				tryhard.enchantTries += 1
+				thlog("enchant roll", tryhard.enchantTries, "ok=" .. tostring(okI), tostring(resI))
+				waitAlive(token, 1.4)
+				if not alive(token) then
+					return false, "stopped"
+				end
+				local rec2 = getRodRecord(FLIMSY_ROD) or {}
+				tryhard.lastRollResult = tostring(rec2.enchant or "none")
+				setThStatus("Primary enchant: " .. tostring(rec2.enchant or "none"), string.format("Enchant Relic rolls: %d (need Hasty) | Cosmic rolls: %d (need Tryhard)", tryhard.enchantTries, tryhard.cosmicTries), "normal")
+				task.wait(0.3)
+			elseif needSecondary then
+				if keeperLevel < 2 then
+					setThStatus("Keeper Level " .. tostring(keeperLevel) .. " - Cosmic pillar locked", "The Cosmic pillar needs Keeper Level 2. Do Keeper Warden's quests at the Keepers Altar / Enchanted Crevice (Keepers Guidance series), then start Auto Tryhard again.", "warn")
+					return false, "keeper_level"
+				end
+				local pillarE = getPillarByType("Enchant")
+				local pillarC = getPillarByType("Cosmic")
+				if not (pillarE and pillarC) then
+					if now - lastNotice >= 3 then
+						lastNotice = now
+						setThStatus("Waiting for pillars", "Need the raised Enchant and Cosmic pillars during a Power Burst", "normal")
+					end
+					task.wait(0.5)
+					continue
+				end
+				local enchantRelics = countItem(ENCHANT_RELIC)
+				local cosmicRelics = countItem(COSMIC_RELIC)
+				if cosmicRelics < 1 or enchantRelics < 3 then
+					setThStatus("Not enough relics", string.format("A Cosmic roll needs 1 Cosmic Relic + 2 Enchant Relics (one offered, one held). You have Cosmic %d, Enchant %d.", cosmicRelics, enchantRelics), "warn")
+					return false, "no_relics"
+				end
+				if now - lastOfferAt < 1.2 then
+					task.wait(0.2)
+					continue
+				end
+				lastOfferAt = now
+				local okO1, resO1 = pcall(function()
+					return offerRF:InvokeServer(pillarE, ENCHANT_RELIC)
+				end)
+				local okO2, resO2 = pcall(function()
+					return offerRF:InvokeServer(pillarC, COSMIC_RELIC)
+				end)
+				if (not okO1 or resO1 == false) or (not okO2 or resO2 == false) then
+					thlog("offer cosmic relics failed", tostring(resO1), tostring(resO2))
+					task.wait(0.6)
+					continue
+				end
+				local okI, resI = pcall(function()
+					return interactRF:InvokeServer(COSMIC_RELIC)
+				end)
+				tryhard.cosmicTries += 1
+				thlog("cosmic roll", tryhard.cosmicTries, "ok=" .. tostring(okI), tostring(resI))
+				waitAlive(token, 1.4)
+				if not alive(token) then
+					return false, "stopped"
+				end
+				local rec2 = getRodRecord(FLIMSY_ROD) or {}
+				setThStatus("Secondary enchant: " .. tostring(rec2.secondaryEnchant or "none"), string.format("Primary: %s | Cosmic rolls: %d (need Tryhard)", tostring(rec2.enchant or "none"), tryhard.cosmicTries), "normal")
+				task.wait(0.3)
+			end
+			task.wait(0.25)
+		end
+		return false, "stopped"
+	end
+
+	local function findToolTh(name)
+		local char = LocalPlayer.Character
+		if char then
+			for _, c in ipairs(char:GetChildren()) do
+				if c:IsA("Tool") and c.Name == name then
+					return c
+				end
+			end
+		end
+		local bp = LocalPlayer:FindFirstChild("Backpack")
+		if bp then
+			for _, c in ipairs(bp:GetChildren()) do
+				if c:IsA("Tool") and c.Name == name then
+					return c
+				end
+			end
+		end
+		return nil
+	end
+	popTotemTh = function(name)
+		local tool = findToolTh(name)
+		if not tool then
+			return false, "not in backpack"
+		end
+		local char, hum = thChar()
+		if not char then
+			return false, "no character"
+		end
+		if tool.Parent ~= char then
+			pcall(function()
+				hum:UnequipTools()
+			end)
+			task.wait(0.25)
+			for _ = 1, 3 do
+				if tool.Parent == nil then
+					break
+				end
+				pcall(function()
+					hum:EquipTool(tool)
+				end)
+				local waited = 0
+				while tool.Parent ~= char and waited < 0.5 and tool.Parent ~= nil do
+					task.wait(0.05)
+					waited += 0.05
+				end
+				if tool.Parent == char then
+					break
+				end
+				task.wait(0.2)
+			end
+		end
+		if tool.Parent ~= char then
+			return false, "could not equip"
+		end
+		local vim = getVim()
+		for _ = 1, 2 do
+			if tool.Parent == nil then
+				break
+			end
+			pcall(function()
+				tool:Activate()
+			end)
+			task.wait(0.25)
+			if tool.Parent == nil then
+				break
+			end
+			if vim then
+				local okv, vp = pcall(function()
+					return Workspace.CurrentCamera.ViewportSize
+				end)
+				if not okv or not vp then
+					vp = Vector2.new(1280, 720)
+				end
+				local cx, cy = vp.X / 2, vp.Y / 2
+				pcall(function()
+					vim:SendMouseMoveEvent(cx, cy, game)
+					task.wait(0.08)
+					vim:SendMouseButtonEvent(cx, cy, 0, true, game, 1)
+					task.wait(0.12)
+					vim:SendMouseButtonEvent(cx, cy, 0, false, game, 1)
+				end)
+				task.wait(0.7)
+			end
+		end
+		local consumed = tool.Parent == nil
+		if not consumed and tool.Parent == char then
+			pcall(function()
+				hum:UnequipTools()
+			end)
+		end
+		if consumed then
+			return true, "used"
+		end
+		return false, "not consumed"
+	end
+
+	local function findMegalodonHuntPool()
+		local zones = Workspace:FindFirstChild("zones")
+		local f = zones and zones:FindFirstChild("fishing")
+		if not f then
+			return nil
+		end
+		for _, z in ipairs(f:GetChildren()) do
+			if z:IsA("BasePart") then
+				local nm = z.Name:lower()
+				if nm:find("megalodon") then
+					return z
+				end
+			end
+		end
+		return nil
+	end
+
+	local function runMegalodon(token)
+		local rec = getRodRecord(FLIMSY_ROD) or {}
+		if tostring(rec.enchant or "none") ~= "Hasty" or tostring(rec.secondaryEnchant or "none") ~= "Tryhard" then
+			return false, "not_enchanted"
+		end
+		local okRod, rodErr = equipRodTh(FLIMSY_ROD)
+		if not okRod then
+			setThStatus("Could not equip Flimsy Rod", tostring(rodErr or ""), "warn")
+			return false, "equip_failed"
+		end
+		if getBaitCountTh(TRYHARD_WORM) <= 0 then
+			talkToRed(token, function()
+				return getBaitCountTh(TRYHARD_WORM) > 0
+			end, 25)
+		end
+		if getBaitCountTh(TRYHARD_WORM) <= 0 then
+			setThStatus("No Tryhard Worm bait", "Talk to RoRed for more Tryhard Worms (Part 3 gives 100) or buy them from the Black Market, then start again.", "warn")
+			return false, "no_worms"
+		end
+		local prevBait = getEquippedBaitTh()
+		if prevBait ~= TRYHARD_WORM then
+			local okB = equipBaitTh(TRYHARD_WORM)
+			if okB then
+				if tryhard.prevBait == nil then
+					tryhard.prevBait = prevBait
+				end
+				tryhard.baitChanged = true
+			end
+			thlog("equipped tryhard worm", okB)
+		end
+		waitAlive(token, 0.5)
+		if not alive(token) then
+			return false, "stopped"
+		end
+		local pool = findMegalodonHuntPool()
+		if not pool and cfg.tryhardUseHuntTotem then
+			local tool = findToolTh("Megalodon Hunt Totem")
+			if not tool then
+				setThStatus("No Megalodon Hunt active", "You have no Megalodon Hunt Totem. Wait for a natural Megalodon Hunt at Ancient Isle or get a totem, then start again.", "warn")
+				return false, "no_totem"
+			end
+			local hspot = tryhard.huntSpot
+			if not hspot then
+				setThStatus("Megalodon spot not set", "Stand on the Ancient Isle shore where you will fish the red hunt pool behind the island, face the water and press 'Set Megalodon spot to my current position', then start again.", "warn")
+				return false, "no_hunt_spot"
+			end
+			saveFishSettings()
+			applyBlatantFishSettings()
+			gotoSpotObj(hspot)
+			waitAlive(token, 1.0)
+			if not alive(token) then
+				return false, "stopped"
+			end
+			setThStatus("Using Megalodon Hunt Totem", "Summoning a Megalodon Hunt...", "normal")
+			local okT, whyT = popTotemTh("Megalodon Hunt Totem")
+			thlog("megalodon hunt totem", tostring(okT), tostring(whyT))
+			tryhard.huntsUsed += 1
+			local untilAt = os.clock() + 10
+			while os.clock() < untilAt and alive(token) do
+				pool = findMegalodonHuntPool()
+				if pool then
+					break
+				end
+				task.wait(0.5)
+			end
+		end
+		if not pool then
+			local lastNotice = 0
+			while alive(token) do
+				pool = findMegalodonHuntPool()
+				if pool then
+					break
+				end
+				local now = os.clock()
+				if now - lastNotice > 4 then
+					lastNotice = now
+					setThStatus("Waiting for a Megalodon Hunt", "No Megalodon Hunt is active. Hunts are random at Ancient Isle or can be started with a Megalodon Hunt Totem.", "normal")
+				end
+				task.wait(1.0)
+			end
+			if not alive(token) then
+				return false, "stopped"
+			end
+		end
+		local hspot = tryhard.huntSpot
+		if not hspot then
+			local main = tryhard.spot or DEFAULT_SPOT
+			if pool and (main.pos - pool.Position).Magnitude < 600 then
+				hspot = main
+			else
+				setThStatus("Megalodon spot not set", "Stand on the Ancient Isle shore facing the red hunt pool and press 'Set Megalodon spot to my current position', then start again.", "warn")
+				return false, "no_hunt_spot"
+			end
+		end
+		saveFishSettings()
+		applyBlatantFishSettings()
+		local resetRE = getNetChild("RE/FishingRod/Reset")
+		gotoSpotObj(hspot)
+		waitAlive(token, 0.8)
+		if resetRE then
+			pcall(function()
+				resetRE:FireServer()
+			end)
+		end
+		waitAlive(token, 0.5)
+		gotoSpotObj(hspot)
+		waitAlive(token, 0.4)
+		if not alive(token) then
+			return false, "stopped"
+		end
+		startAutoFish()
+		if not fish.running then
+			setThStatus("Auto Fish failed to start", fish.detail or "", "warn")
+			return false, "fish_failed"
+		end
+		thlog("fishing megalodon hunt", pool and fmtVec(pool.Position) or "?", "spot", fmtVec(hspot.pos))
+		local lastLine = ""
+		local lastMoveCheck = 0
+		while alive(token) do
+			local st = questState("TryhardRod3")
+			local prog = questProgress("TryhardRod3")
+			tryhard.quest = 3
+			tryhard.progress = prog
+			tryhard.target = 1
+			tryhard.stage = "Megalodon Hunt"
+			if st ~= 2 or prog >= 1 then
+				stopAutoFish("Megalodon caught")
+				return true, "done"
+			end
+			if not fish.running then
+				startAutoFish()
+			end
+			local fishLine = tostring(fish.status or "Fishing")
+			if fish.detail and fish.detail ~= "" then
+				fishLine ..= " - " .. tostring(fish.detail)
+			end
+			if fishLine ~= lastLine then
+				lastLine = fishLine
+				tryhard.fishLine = fishLine
+				tryhard.status = string.format("Megalodon Hunt: %d/1", prog)
+				tryhard.detail = fishLine .. "  |  Flimsy Rod (Hasty + Tryhard) + Tryhard Worm"
+				tryhard.tone = "normal"
+			end
+			local now = os.clock()
+			if now >= lastMoveCheck then
+				lastMoveCheck = now + 1.0
+				local char, _, hrp = thChar()
+				if char and hrp and (hrp.Position - hspot.pos).Magnitude > 9 then
+					gotoSpotObj(hspot)
+				end
+			end
+			task.wait(0.3)
+		end
+		stopAutoFish("Tryhard automation stopped")
+		return false, "stopped"
+	end
+
+	local function runTryhard(token)
+		while alive(token) do
+			local s1, s2, s3 = questStates()
+			tryhard.qStates = { s1, s2, s3 }
+			if s1 == nil then
+				setThStatus("Quest data unavailable", "Could not read RoRed's quests. Try again in a moment.", "warn")
+				return "error"
+			end
+			if ownsTryhardRod() then
+				setThStatus("Tryhard Rod obtained!", "The True Tryhard is complete.", "good")
+				return "done"
+			end
+			if s1 < 4 then
+				tryhard.quest = 1
+				if s1 == 1 then
+					tryhard.stage = "Talk to RoRed"
+					setThStatus("Asking RoRed for Part 1", "Talking to RoRed at Roslit Volcano", "normal")
+					local ok = talkToRed(token, function()
+						return questState(QUEST_IDS[1]) == 2
+					end, 70)
+					if not alive(token) then
+						return "stopped"
+					end
+					if not ok then
+						setThStatus("Could not start Part 1", "Talk to RoRed at the Roslit Volcano exit (-1922, 260, 121) - he needs Level 999.", "warn")
+						return "talk_failed"
+					end
+				elseif s1 == 2 then
+					tryhard.stage = "Part 1 fishing"
+					local ok, why = runStreakQuest(token, QUEST_IDS[1], 10, "The True Tryhard [Part 1]")
+					if not alive(token) then
+						return "stopped"
+					end
+					if not ok then
+						return why
+					end
+				elseif s1 == 3 then
+					tryhard.stage = "Hand in Part 1"
+					setThStatus("Handing in Part 1", "Talking to RoRed", "normal")
+					local ok = talkToRed(token, function()
+						return questState(QUEST_IDS[1]) == 4
+					end, 70)
+					if not alive(token) then
+						return "stopped"
+					end
+					if not ok then
+						setThStatus("Could not hand in Part 1", "Talk to RoRed to finish The True Tryhard [Part 1].", "warn")
+						return "talk_failed"
+					end
+				end
+				task.wait(0.4)
+				continue
+			end
+			if s2 < 4 then
+				tryhard.quest = 2
+				if s2 == 1 then
+					tryhard.stage = "Talk to RoRed"
+					setThStatus("Asking RoRed for Part 2", "Talking to RoRed at Roslit Volcano", "normal")
+					local ok = talkToRed(token, function()
+						return questState(QUEST_IDS[2]) == 2
+					end, 70)
+					if not alive(token) then
+						return "stopped"
+					end
+					if not ok then
+						setThStatus("Could not start Part 2", "Talk to RoRed to accept The True Tryhard [Part 2].", "warn")
+						return "talk_failed"
+					end
+				elseif s2 == 2 then
+					tryhard.stage = "Part 2 fishing"
+					local ok, why = runStreakQuest(token, QUEST_IDS[2], 25, "The True Tryhard [Part 2]")
+					if not alive(token) then
+						return "stopped"
+					end
+					if not ok then
+						return why
+					end
+				elseif s2 == 3 then
+					tryhard.stage = "Hand in Part 2"
+					setThStatus("Handing in Part 2", "Talking to RoRed", "normal")
+					local ok = talkToRed(token, function()
+						return questState(QUEST_IDS[2]) == 4
+					end, 70)
+					if not alive(token) then
+						return "stopped"
+					end
+					if not ok then
+						setThStatus("Could not hand in Part 2", "Talk to RoRed to finish The True Tryhard [Part 2].", "warn")
+						return "talk_failed"
+					end
+				end
+				task.wait(0.4)
+				continue
+			end
+			if s3 < 4 then
+				tryhard.quest = 3
+				if s3 == 1 then
+					tryhard.stage = "Talk to RoRed"
+					setThStatus("Asking RoRed for Part 3", "Talking to RoRed at Roslit Volcano", "normal")
+					local ok = talkToRed(token, function()
+						return questState(QUEST_IDS[3]) == 2
+					end, 70)
+					if not alive(token) then
+						return "stopped"
+					end
+					if not ok then
+						setThStatus("Could not start Part 3", "Talk to RoRed to accept The True Tryhard [Part 3].", "warn")
+						return "talk_failed"
+					end
+					task.wait(0.4)
+					continue
+				end
+				if s3 == 2 then
+					local rec = getRodRecord(FLIMSY_ROD) or {}
+					local primary = tostring(rec.enchant or "none")
+					local secondary = tostring(rec.secondaryEnchant or "none")
+					if primary ~= "Hasty" or secondary ~= "Tryhard" then
+						if not cfg.tryhardAutoEnchant then
+							setThStatus("Flimsy Rod needs enchants", string.format("Current: %s / %s. Turn on Auto enchant or apply Hasty (primary) + Tryhard (Cosmic secondary) at the Keeper's Altar.", primary, secondary), "warn")
+							return "needs_enchant"
+						end
+						local ok, why = runAltarEnchant(token)
+						if not alive(token) then
+							return "stopped"
+						end
+						if not ok then
+							return why
+						end
+					end
+					local rec2 = getRodRecord(FLIMSY_ROD) or {}
+					if tostring(rec2.enchant or "none") == "Hasty" and tostring(rec2.secondaryEnchant or "none") == "Tryhard" then
+						local ok, why = runMegalodon(token)
+						if not alive(token) then
+							return "stopped"
+						end
+						if not ok then
+							return why
+						end
+					end
+					task.wait(0.4)
+					continue
+				end
+				if s3 == 3 then
+					tryhard.stage = "Hand in Part 3"
+					setThStatus("Handing in Part 3", "Talking to RoRed to claim the Tryhard Rod", "normal")
+					local ok = talkToRed(token, function()
+						return questState(QUEST_IDS[3]) == 4 or ownsTryhardRod()
+					end, 70)
+					if not alive(token) then
+						return "stopped"
+					end
+					if not ok then
+						setThStatus("Could not hand in Part 3", "Talk to RoRed to claim the Tryhard Rod.", "warn")
+						return "talk_failed"
+					end
+					task.wait(0.6)
+					if ownsTryhardRod() then
+						setThStatus("Tryhard Rod obtained!", "The True Tryhard is complete. Rewards: Tryhard Rod, Elite Chair, Tryhard title and Tryhard Chroma skin.", "good")
+						return "done"
+					end
+				end
+			end
+			if ownsTryhardRod() or questState(QUEST_IDS[3]) == 4 then
+				setThStatus("Tryhard Rod obtained!", "The True Tryhard is complete.", "good")
+				return "done"
+			end
+			task.wait(0.5)
+		end
+		return "stopped"
+	end
+
+	local function buildTryhardInfo()
+		local s1, s2, s3 = questStates()
+		local names = { [1] = "not started", [2] = "in progress", [3] = "ready to hand in", [4] = "complete" }
+		local rec = getRodRecord(FLIMSY_ROD) or {}
+		local parts = {}
+		parts[#parts + 1] = ownsTryhardRod() and "Tryhard Rod: OWNED" or "Tryhard Rod: not owned yet"
+		parts[#parts + 1] = string.format("Part 1: %s (%d/10)", names[s1 or 0] or "?", s1 == 2 and questProgress(QUEST_IDS[1]) or ((s1 or 0) >= 3 and 10 or 0))
+		parts[#parts + 1] = string.format("Part 2: %s (%d/25)", names[s2 or 0] or "?", s2 == 2 and questProgress(QUEST_IDS[2]) or ((s2 or 0) >= 3 and 25 or 0))
+		parts[#parts + 1] = string.format("Part 3: %s (%d/1)", names[s3 or 0] or "?", s3 == 2 and questProgress(QUEST_IDS[3]) or 0)
+		parts[#parts + 1] = string.format("Flimsy Rod: %s / %s", tostring(rec.enchant or "none"), tostring(rec.secondaryEnchant or "none"))
+		parts[#parts + 1] = string.format("Tryhard Worms x%d | Keeper Lv %d", getBaitCountTh(TRYHARD_WORM), getKeeperLevel())
+		return table.concat(parts, "  |  ")
+	end
+
+	tryhard.refresh = function(showToast)
+		local s1, s2, s3 = questStates()
+		tryhard.qStates = { s1, s2, s3 }
+		if tryhard.infoPara then
+			tryhard.infoPara:SetDesc(buildTryhardInfo())
+		end
+		if tryhard.statusPara then
+			local line = tostring(tryhard.status or "Idle - Auto Tryhard Rod is off.")
+			if tryhard.detail and tryhard.detail ~= "" then
+				line ..= " - " .. tostring(tryhard.detail)
+			end
+			tryhard.statusPara:SetDesc(line)
+		end
+		updateSpotPara()
+		if showToast then
+			notify("Tryhard progress refreshed", "RoRed's quests, Flimsy Rod enchants and saved spots re-read.", "refresh-cw", 3, false)
+		end
+		return tryhard.qStates
+	end
+
+	tryhard.start = function()
+		if not running then
+			return
+		end
+		if tryhard.running then
+			return
+		end
+		local function clearToggle()
+			cfg.tryhardAutoEnabled = false
+			setToggleProgrammatic("tryhardAutoEnabled", false)
+		end
+		local qs = getQS()
+		if not qs then
+			notify("Tryhard automation unavailable", "Could not load QuestShared in this game.", "triangle-alert", 5, false)
+			clearToggle()
+			return
+		end
+		local s1 = questState(QUEST_IDS[1])
+		if s1 == nil then
+			notify("Quest state unavailable", "Could not read RoRed's quests right now. Try again in a moment.", "triangle-alert", 5, false)
+			clearToggle()
+			return
+		end
+		if newYears.running and stopNewYearsTubes then
+			stopNewYearsTubes("Stopped for Tryhard Rod")
+		end
+		if newYears.nessie.running and newYears.stopNessie then
+			newYears.stopNessie("Stopped for Tryhard Rod")
+		end
+		if fang.running and stopFangAuto then
+			stopFangAuto("Stopped for Tryhard Rod", true)
+		end
+		if apollo.running and stopApolloAuto then
+			stopApolloAuto("Stopped for Tryhard Rod", true)
+		end
+		if moneyFarm.running and stopMoneyFarm then
+			stopMoneyFarm("Stopped for Tryhard Rod", true)
+		end
+		if fish.running then
+			stopAutoFish("Restarting for Tryhard Rod")
+		end
+		tryhard.running = true
+		tryhard.phase = "STARTING"
+		tryhard.runToken += 1
+		local token = tryhard.runToken
+		tryhard.startedAt = os.clock()
+		tryhard.enchantTries = 0
+		tryhard.cosmicTries = 0
+		tryhard.huntsUsed = 0
+		tryhard.lastTalkOption = nil
+		tryhard.prevPreset = nil
+		tryhard.prevCastDelay = nil
+		tryhard.prevCastPower = nil
+		tryhard.prevAutoEquip = nil
+		tryhard.prevAutoShake = nil
+		tryhard.prevBait = nil
+		tryhard.baitChanged = false
+		tryhard.status = "Starting Auto Tryhard Rod"
+		tryhard.detail = "Reading RoRed's quests..."
+		tryhard.tone = "normal"
+		cfg.tryhardAutoEnabled = true
+		setToggleProgrammatic("tryhardAutoEnabled", true)
+		notify("Auto Tryhard Rod started", "RoRed's 3 quests: Flimsy Rod perfect streaks, Hasty + Tryhard enchanting and a Megalodon Hunt.", "trophy", 4, false)
+		task.spawn(function()
+			local ok, result = pcall(function()
+				return runTryhard(token)
+			end)
+			if not ok then
+				thlog("error:", result)
+				if token == tryhard.runToken then
+					setThStatus("Error", tostring(result):sub(1, 180), "warn")
+					notify("Tryhard automation error", tostring(result):sub(1, 160), "triangle-alert", 5, false)
+				end
+			end
+			if token == tryhard.runToken then
+				local finalStatus, finalDetail, finalTone = tryhard.status, tryhard.detail, tryhard.tone
+				if fish.running then
+					stopAutoFish("Tryhard automation ended")
+				end
+				restoreFishSettings(true)
+				tryhard.running = false
+				tryhard.phase = "IDLE"
+				tryhard.stage = "Idle"
+				cfg.tryhardAutoEnabled = false
+				setToggleProgrammatic("tryhardAutoEnabled", false)
+				if finalStatus and finalStatus ~= "" then
+					tryhard.status = finalStatus
+					tryhard.detail = finalDetail or ""
+					tryhard.tone = finalTone or "normal"
+				end
+				thlog("run ended:", "result=" .. tostring(result), "elapsed=" .. string.format("%.0fs", os.clock() - (tryhard.startedAt or os.clock())))
+				if result == "done" or result == "owned" then
+					notify("Tryhard Rod", tostring(finalStatus or "Finished"), "trophy", 8, false)
+				end
+			end
+		end)
+	end
+
+	tryhard.stop = function(reason)
+		if not tryhard.running and not cfg.tryhardAutoEnabled then
+			cfg.tryhardAutoEnabled = false
+			setToggleProgrammatic("tryhardAutoEnabled", false)
+			return
+		end
+		tryhard.running = false
+		tryhard.phase = "IDLE"
+		tryhard.stage = "Idle"
+		tryhard.runToken += 1
+		cfg.tryhardAutoEnabled = false
+		setToggleProgrammatic("tryhardAutoEnabled", false)
+		if fish.running then
+			stopAutoFish("Tryhard automation stopped")
+		end
+		restoreFishSettings(true)
+		tryhard.status = "Stopped"
+		tryhard.detail = reason or "Auto Tryhard Rod is off."
+		tryhard.tone = "normal"
+		thlog("stopped:", tostring(reason or "off"))
+	end
+
+	task.spawn(function()
+		while running do
+			pcall(function()
+				if tryhard.infoPara then
+					tryhard.infoPara:SetDesc(buildTryhardInfo())
+				end
+				if tryhard.statusPara then
+					local line = tostring(tryhard.status or "Idle - Auto Tryhard Rod is off.")
+					if tryhard.detail and tryhard.detail ~= "" then
+						line ..= " - " .. tostring(tryhard.detail)
+					end
+					tryhard.statusPara:SetDesc(line)
+				end
+			end)
+			task.wait(0.5)
+		end
+	end)
+end
+
+
+
+
+
+do
 	local function alog(...)
 		local parts = {}
 		for i = 1, select("#", ...) do
@@ -7729,9 +9431,9 @@ do
 		for _, e in ipairs(entries) do
 			local plr = e.player
 			local title = plr.DisplayName ~= plr.Name and (plr.Name .. " (" .. plr.DisplayName .. ")") or plr.Name
-			local desc = string.format("Zone: %s  ·  %s", e.zoneName, formatDistance(e.dist))
+			local desc = string.format("Zone: %s  Â·  %s", e.zoneName, formatDistance(e.dist))
 			if e.locked then
-				desc ..= "  ·  LOCKED (antizone)"
+				desc ..= "  Â·  LOCKED (antizone)"
 			end
 			local okBtn, btn = pcall(function()
 				return tpSection:Button({
@@ -7805,7 +9507,7 @@ do
 			if #entries == 0 then
 				tpPlayersPara:SetDesc("No other players in the server right now.")
 			else
-				tpPlayersPara:SetDesc(string.format("%d player%s  ·  nearest: %s  ·  %d locked", #entries, #entries == 1 and "" or "s", nearestText, lockedCount))
+				tpPlayersPara:SetDesc(string.format("%d player%s  Â·  nearest: %s  Â·  %d locked", #entries, #entries == 1 and "" or "s", nearestText, lockedCount))
 			end
 		end
 		return entries
@@ -11390,6 +13092,10 @@ do
 			cfg.newYearsNessieAuto = false
 			setToggleProgrammatic("newYearsNessieAuto", false)
 		end
+		if not tryhard.running and cfg.tryhardAutoEnabled then
+			cfg.tryhardAutoEnabled = false
+			setToggleProgrammatic("tryhardAutoEnabled", false)
+		end
 		if refreshESP then
 			refreshESP()
 		end
@@ -11482,6 +13188,9 @@ do
 		if fang.running and stopFangAuto then
 			stopFangAuto("Defaults restored", true)
 		end
+		if tryhard.running and tryhard.stop then
+			tryhard.stop("Defaults restored")
+		end
 		suppress += 1
 		for flag, info in pairs(elements) do
 			local default = DEFAULTS[flag]
@@ -11558,6 +13267,9 @@ do
 		end
 		if newYears.nessie.running and newYears.stopNessie then
 			pcall(newYears.stopNessie, "Unloaded")
+		end
+		if tryhard.running and tryhard.stop then
+			pcall(tryhard.stop, "Unloaded")
 		end
 		if moneyFarm.running and stopMoneyFarm then
 			pcall(stopMoneyFarm, "Unloaded", true)
@@ -11740,6 +13452,31 @@ do
 	api.StopNessieHunt = function()
 		newYears.stopNessie("Stopped")
 	end
+	api.StartTryhard = function()
+		if tryhard.start then
+			tryhard.start()
+		end
+	end
+	api.StopTryhard = function()
+		if tryhard.stop then
+			tryhard.stop("Stopped")
+		end
+	end
+	api.RefreshTryhard = function()
+		if tryhard.refresh then
+			return tryhard.refresh(true)
+		end
+	end
+	api.SetTryhardSpot = function()
+		if tryhard.captureSpot then
+			return tryhard.captureSpot(true)
+		end
+	end
+	api.SetTryhardHuntSpot = function()
+		if tryhard.captureHuntSpot then
+			return tryhard.captureHuntSpot(true)
+		end
+	end
 	api.LeverTargets = function()
 		return leverEspState.list
 	end
@@ -11760,9 +13497,10 @@ do
 	api.Nuke = nuke
 	api.NewYears = newYears
 	api.Nessie = newYears.nessie
+	api.Tryhard = tryhard
 	api.Elements = elements
 	api.Window = Window
-	api.Version = "1.8.0"
+	api.Version = "1.9.0"
 	genv[SCRIPT_KEY] = api
 
 	
@@ -11900,7 +13638,7 @@ do
 			task.wait(0.03)
 		end
 		if loader then
-			loader:SetStage(1.0, "Loaded  ·  enjoy!")
+			loader:SetStage(1.0, "Loaded  Â·  enjoy!")
 		end
 		task.wait(0.25)
 		local ld = loader

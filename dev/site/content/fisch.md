@@ -1,8 +1,8 @@
 # Fisch Script
 
-**Free Lunarium hub script for Fisch** — Auto Fish, Money Farm, Grandpa Horseshoe Crab ESP + harpoon automation, a dedicated Rods tab with Rod of the Forgotten Fang automation, Heaven's Rod, Apollo's Song of Light / Sunshot, Nuke auto-balance (on by default), teleports and Forsaken Shores levers.
+**Free Lunarium hub script for Fisch** — Auto Fish, Money Farm, Grandpa Horseshoe Crab ESP + harpoon automation, a dedicated Rods tab with Rod of the Forgotten Fang automation, Tryhard Rod automation, Heaven's Rod, Apollo's Song of Light / Sunshot, Nuke auto-balance (on by default), teleports and Forsaken Shores levers.
 
-**PlaceId:** `16732694052` · **Version:** 1.8.0 · **Menu key:** `RightShift`
+**PlaceId:** `16732694052` · **Version:** 1.9.0 · **Menu key:** `RightShift`
 
 > **New Years 2027 update (Dec 31, 2026):** new Boomer questline, Countdown Caster rod, New Year Nessie and Firecracker bait. Step-by-step guide: [Fisch New Years 2027 update](/blog/fisch-new-years-2027/).
 
@@ -13,6 +13,18 @@ loadstring(game:HttpGet("https://raw.githubusercontent.com/mixutin/lunarium-robl
 ```
 
 The hub detects Fisch and loads it automatically. Direct script: `games/fisch.lua`. Standalone Grandpa Horseshoe Crab ESP: `games/grandpa_horseshoe_esp.lua`.
+
+## What's new in 1.9.0
+
+- **Rods tab — Auto Tryhard Rod (RoRed's The True Tryhard):** automates RoRed's three quests at the Roslit Volcano exit.
+  - **Talks to RoRed** for you: accepts Part 1 / Part 2 / Part 3, hands in finished parts and claims the **Tryhard Rod** (plus the Elite Chair boat, Tryhard title and Tryhard Chroma skin).
+  - **Part 1 & Part 2 (Flimsy Rod streaks):** equips your **Flimsy Rod**, keeps your saved bait (or equips a fallback bait you own), sets **Auto Fish** to **Blatant (risky)** + **Auto shake** + **cast power 95** so every cast is a Perfect Cast and every catch a Perfect Catch, teleports to your **saved fishing spot** and fishes until the streak completes (10, then 25).
+  - **Saved fishing spot (new):** the auto stores the exact **position and facing** you were at when you press **Set fishing spot to my current position** (saved to `lunarium_space_tryhard_spot.json`) and teleports back there in future sessions, including after respawns. The default is the tested Moosewood dock spot `(299.185, 135.093, 217.909)` facing `+Z`.
+  - **Part 3 — Hasty + Tryhard enchanting:** if the Flimsy Rod is missing the enchants, the auto goes to the **Keepers Altar** under the Statue of Sovereignty, waits for **Night + a Power Burst**, offers **Enchant Relics** to the raised Enchant pillar and rolls until the primary enchant is **Hasty**; then offers **Enchant Relic + Cosmic Relic** and rolls the Cosmic secondary until it is **Tryhard** (the Cosmic pillar needs **Keeper Level 2** — the auto tells you if your Keeper level is too low).
+  - **Part 3 — Megalodon Hunt:** once the Flimsy Rod is Hasty + Tryhard, it equips **Tryhard Worm** bait (100 come from RoRed when Part 3 starts), uses a **Megalodon Hunt Totem** at the saved Megalodon spot when no hunt is active, and fishes the red hunt pool behind Ancient Isle with Auto Fish Blatant.
+  - New toggles: **Auto Tryhard Rod (RoRed's 3 quests)**, **Teleport to my saved fishing spot**, **Auto enchant Flimsy Rod (Hasty + Tryhard)**, **Use a Megalodon Hunt Totem if needed**; buttons **Set fishing spot to my current position** and **Set Megalodon spot to my current position**; live **Status**, **Progress** and **Fishing spot** paragraphs.
+  - API: `StartTryhard()`, `StopTryhard()`, `RefreshTryhard()`, `SetTryhardSpot()`, `SetTryhardHuntSpot()`, `Tryhard`.
+- **Planned rods:** **Onirifalx** (Nick's Charred Boot, Wrath Scylla and Shiny Sparkling Wrath Floppy quests, including the chessboard statue puzzle and Scylla boss fight) was added to the **Planned rods** list alongside Verdant Oath and Ruinous Oath.
 
 ## What's new in 1.8.0
 
@@ -53,10 +65,11 @@ The hub detects Fisch and loads it automatically. Direct script: `games/fisch.lu
 
 ### Rods tab
 - **Rod of the Forgotten Fang:** full auto-get described above. Recipe costs 500,000 C$, requires level 450, gives the Tidal mutation passive and a chance to summon a Meg after 3 perfect catches.
+- **Tryhard Rod (RoRed's The True Tryhard, new in 1.9.0):** full auto-get described above — RoRed dialogs, Flimsy Rod perfect streaks at your saved spot, Hasty + Tryhard enchanting at the Keepers Altar and a Megalodon Hunt with Tryhard Worm bait.
 - **Auto-equip rod:** moved here from Auto Fish.
 - **Heaven's Rod:** full Northern Summit crystal puzzle automation — Blue crystal pickaxe, Green NPC, Yellow Avalanche Totem, Red crystal buttons, shard placement, oxygen refills and buying the rod.
 - **Apollo's Song of Light (Wrath of Olympus 2nd floor):** instruments, mirrors, Solar Chorus tablets, Helios Sunray hunt, Apollo boss and auto-buy **Apollo's Sunshot (17,500,000 C$)**.
-- **Planned rods:** Verdant Oath and Ruinous Oath automation are on the list for later.
+- **Planned rods:** **Onirifalx** (Nick's three quests in The Depths — Charred Boot, Wrath Scylla with the Scylla boss fight, Shiny Sparkling Wrath Floppy), Verdant Oath and Ruinous Oath automation are on the list for later.
 
 ### Nuke tab
 - **Auto-balance Nuke minigame** toggle, **on by default** (the only automation default-on; it only reacts when a Nuke minigame actually starts).
@@ -85,13 +98,17 @@ The hub detects Fisch and loads it automatically. Direct script: `games/fisch.lu
 
 ### Settings & API
 - Menu keybind, auto-saved config (`knifeforanimals`-style per-game config in `WindUI/lunarium/config/default.json`), save/reload/reset, Unload.
-- API: `getgenv().LunariumSpace` exposes `StartFish/StopFish/ToggleFish`, `StartMoneyFarm(method)/StopMoneyFarm`, `StartHeaven/StopHeaven`, `StartApollo/StopApollo`, `StartForgottenFang/StopForgottenFang`, `OpenForgottenFangBench`, `TeleportToForgottenFangSpot`, `StartTubeHunt/StopTubeHunt/RefreshTubeHunt`, `StartNessieHunt/StopNessieHunt`, `TeleportTo`, `Config`, `Fang`, `Nuke`, `NewYears`, `Nessie`, `MoneyFarm`, `Apollo`, `Window`, `Unload`.
+- API: `getgenv().LunariumSpace` exposes `StartFish/StopFish/ToggleFish`, `StartMoneyFarm(method)/StopMoneyFarm`, `StartHeaven/StopHeaven`, `StartApollo/StopApollo`, `StartForgottenFang/StopForgottenFang`, `OpenForgottenFangBench`, `TeleportToForgottenFangSpot`, `StartTryhard/StopTryhard/RefreshTryhard`, `SetTryhardSpot/SetTryhardHuntSpot`, `StartTubeHunt/StopTubeHunt/RefreshTubeHunt`, `StartNessieHunt/StopNessieHunt`, `TeleportTo`, `Config`, `Fang`, `Nuke`, `Tryhard`, `NewYears`, `Nessie`, `MoneyFarm`, `Apollo`, `Window`, `Unload`.
 
 ## FAQ
 
 ### How do I get the Rod of the Forgotten Fang?
 
 Turn on **Auto-get Rod of the Forgotten Fang** in the Rods tab (or call `getgenv().LunariumSpace.StartForgottenFang()`). The script fishes the Ancient Isle ocean for Meg's Fang ×2 and Meg's Spine ×2 using the Auto Fish Blatant loop, counts any Lunar Thread and materials you already own, then crafts at the Ancient Archives when you have 500,000 C$. Use **Open crafting bench** if you want to open and select the recipe yourself.
+
+### How do I get the Tryhard Rod?
+
+Stand where you want to fish (for example the Moosewood dock), face the water and press **Rods -> Tryhard Rod -> Set fishing spot to my current position**. Then turn on **Auto Tryhard Rod (RoRed's 3 quests)** (or call `getgenv().LunariumSpace.StartTryhard()`). It talks to RoRed, fishes Part 1 (10 Perfect Catches in a row) and Part 2 (25 Perfect Casts + Catches in a row) with the Flimsy Rod using Auto Fish Blatant at your saved spot. For Part 3 it enchants the Flimsy Rod with **Hasty** (Enchant Relic, Enchant pillar) and **Tryhard** (Cosmic Relic, Cosmic pillar — requires **Keeper Level 2** from the Keeper Warden's quests) at the Keepers Altar during Night + a Power Burst, then uses a Megalodon Hunt Totem at your saved Megalodon spot (stand on the Ancient Isle shore facing the red hunt pool behind the island) and fishes with **Tryhard Worm** bait until the Megalodon is caught. If you are below Keeper Level 2 the status line tells you and the auto stops until you level up.
 
 ### Does Nuke auto-balance start turned on?
 
