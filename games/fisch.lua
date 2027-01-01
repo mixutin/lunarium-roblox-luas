@@ -8380,21 +8380,24 @@ do
 				end
 				lastOfferAt = now
 				standNearPillar(pillar)
-				if not altarHasRelic("Enchant") then
-					local offerId = findOfferRelicId("Enchant")
-					if not offerId then
-						setThStatus("No Enchant Relic to offer", "Need an Enchant Relic in your inventory for the Enchant pillar.", "warn")
-						task.wait(0.8)
-						continue
-					end
+				local offerId = findOfferRelicId("Enchant")
+				local offerOk = false
+				if offerId then
 					local okO, resO, msgO = pcall(function()
 						return offerRF:InvokeServer(pillar, offerId)
 					end)
-					if not okO or resO == false then
-						thlog("offer enchant relic failed", tostring(resO), tostring(msgO))
-						task.wait(1.0)
-						continue
+					if okO and resO ~= false then
+						offerOk = true
+					else
+						thlog("offer enchant relic", tostring(resO), tostring(msgO))
 					end
+				end
+				if not offerOk and not altarHasRelic("Enchant") then
+					if not offerId then
+						setThStatus("No Enchant Relic to offer", "Need an Enchant Relic in your inventory for the Enchant pillar.", "warn")
+					end
+					task.wait(1.0)
+					continue
 				end
 				local held, heldName = holdRelic(ENCHANT_RELIC)
 				if not held then
@@ -8439,39 +8442,45 @@ do
 					continue
 				end
 				lastOfferAt = now
-				if not altarHasRelic("Enchant") then
-					local offerIdE0 = findOfferRelicId("Enchant")
-					if not offerIdE0 then
-						setThStatus("No Enchant Relic to offer", "A Cosmic roll needs Enchant + Cosmic relics offered on the pillars.", "warn")
-						task.wait(0.8)
-						continue
-					end
+				local offerIdE = findOfferRelicId("Enchant")
+				local offerEOk = false
+				if offerIdE then
 					standNearPillar(pillarE)
 					local okE, resE, msgE = pcall(function()
-						return offerRF:InvokeServer(pillarE, offerIdE0)
+						return offerRF:InvokeServer(pillarE, offerIdE)
 					end)
-					if not okE or resE == false then
-						thlog("offer enchant relic failed", tostring(resE), tostring(msgE))
-						task.wait(1.0)
-						continue
+					if okE and resE ~= false then
+						offerEOk = true
+					else
+						thlog("offer enchant relic", tostring(resE), tostring(msgE))
 					end
 				end
-				if not altarHasRelic("Cosmic") then
-					local offerIdC = findOfferRelicId("Cosmic")
-					if not offerIdC then
-						setThStatus("No Cosmic Relic to offer", "Need a Cosmic Relic in your inventory for the Cosmic pillar.", "warn")
-						task.wait(0.8)
-						continue
+				if not offerEOk and not altarHasRelic("Enchant") then
+					if not offerIdE then
+						setThStatus("No Enchant Relic to offer", "A Cosmic roll needs Enchant + Cosmic relics offered on the pillars.", "warn")
 					end
+					task.wait(1.0)
+					continue
+				end
+				local offerIdC = findOfferRelicId("Cosmic")
+				local offerCOk = false
+				if offerIdC then
 					standNearPillar(pillarC)
 					local okO2, resO2, msgO2 = pcall(function()
 						return offerRF:InvokeServer(pillarC, offerIdC)
 					end)
-					if not okO2 or resO2 == false then
-						thlog("offer cosmic relic failed", tostring(resO2), tostring(msgO2))
-						task.wait(1.0)
-						continue
+					if okO2 and resO2 ~= false then
+						offerCOk = true
+					else
+						thlog("offer cosmic relic", tostring(resO2), tostring(msgO2))
 					end
+				end
+				if not offerCOk and not altarHasRelic("Cosmic") then
+					if not offerIdC then
+						setThStatus("No Cosmic Relic to offer", "Need a Cosmic Relic in your inventory for the Cosmic pillar.", "warn")
+					end
+					task.wait(1.0)
+					continue
 				end
 				local heldC, heldNameC = holdRelic(COSMIC_RELIC)
 				if not heldC then
