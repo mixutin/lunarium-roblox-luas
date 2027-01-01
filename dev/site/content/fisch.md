@@ -2,7 +2,7 @@
 
 **Free Lunarium hub script for Fisch** — Auto Fish, Money Farm, Grandpa Horseshoe Crab ESP + harpoon automation, a dedicated Rods tab with Rod of the Forgotten Fang automation, Heaven's Rod, Apollo's Song of Light / Sunshot, Nuke auto-balance (on by default), teleports and Forsaken Shores levers.
 
-**PlaceId:** `16732694052` · **Version:** 1.7.0 · **Menu key:** `RightShift`
+**PlaceId:** `16732694052` · **Version:** 1.8.0 · **Menu key:** `RightShift`
 
 > **New Years 2027 update (Dec 31, 2026):** new Boomer questline, Countdown Caster rod, New Year Nessie and Firecracker bait. Step-by-step guide: [Fisch New Years 2027 update](/blog/fisch-new-years-2027/).
 
@@ -13,6 +13,13 @@ loadstring(game:HttpGet("https://raw.githubusercontent.com/mixutin/lunarium-robl
 ```
 
 The hub detects Fisch and loads it automatically. Direct script: `games/fisch.lua`. Standalone Grandpa Horseshoe Crab ESP: `games/grandpa_horseshoe_esp.lua`.
+
+## What's new in 1.8.0
+
+- **New Years tab — Auto Catch New Year Nessie:** fishes for the limited New Year Nessie until one is caught. It checks the event is active, turns in Boomer's final **Light It Up** quest if it is ready (including clicking the **"I saw it."** dialogue option to claim Countdown Caster), equips Truffle Worm bait when owned, fishes at Moosewood Docks with Auto Fish Blatant + Auto shake, tracks the Celebration buff and stops/restores your settings when Nessie is caught.
+- Live **Nessie hunt** line shows time of day, equipped bait, Truffle Worm count, session catches/casts, Celebration multipliers and Bestiary state; HUD badge **NESSIE** and STOP support.
+- API: `StartNessieHunt()`, `StopNessieHunt()`, `Nessie`.
+- **Temporary event feature:** the whole **New Years** tab (Auto Tube Hunt and Auto Catch New Year Nessie) exists only for the New Years 2027 event and is scheduled to be removed after **January 9, 2027 17:00 UTC**. The removal checklist is saved in the [blog guide](/blog/fisch-new-years-2027/#temporary-event-features-removal-checklist).
 
 ## What's new in 1.7.0
 
@@ -64,15 +71,21 @@ The hub detects Fisch and loads it automatically. Direct script: `games/fisch.lu
 - Teleport next to other players with optional zone unlock check (`antizone` message for locked zones).
 - Forsaken Shores: auto-pull only the levers you still need, grab the TNT when the vault opens, return you, plus lever ESP.
 
-### New Years 2027 — Tube Hunt
+### New Years 2027 — Tube Hunt (temporary, removed after January 9, 2027)
 - **Auto Tube Hunt (find all 6 + hand in)** toggle in the **New Years** tab. Requires **Tube Hunt** to be active; if the quest is not started or already complete, the toggle switches itself back off and tells you why.
 - Teleports to each uncollected Launch Tube in Moosewood, waits for the map to stream in, fires its **Pick up** prompt and checks the quest objective (`1-1` to `1-6`) before moving on. The HUD shows **TUBES** with live status and the STOP button also stops this automation.
 - After 6/6 it teleports to Boomer in Moosewood and talks to him to finish Tube Hunt (optional **Hand in to Boomer after 6/6** toggle, on by default).
 - **Status** and **Tube Hunt progress** paragraphs plus a **Refresh Tube Hunt status** button; the tab lists all six Launch Tube coordinates under **Launch Tube locations**.
 
+### New Years 2027 — Auto Catch New Year Nessie (temporary, removed after January 9, 2027)
+- **Auto Catch New Year Nessie** toggle in the **New Years** tab. Requires Boomer's Big Show to be finished (or ready to turn in). If **Light It Up** is `Finished`, the automation teleports to Boomer, fires **Talk** and clicks the **"I saw it."** dialog option to claim Countdown Caster and unlock Nessie.
+- **Equip Truffle Worm bait if owned** toggle (on by default): equips Truffle Worm through `RE/Bait/Equip` if your bait count is above 0 and restores your previous bait when the hunt stops.
+- Teleports to Moosewood Docks `(305, 136, 216.5)` looking west, resets any stuck cast and runs Auto Fish with **Blatant (risky)** + **Auto shake** + auto-equip, cast delay 0.3. Stops and restores your old settings when **New Year Nessie** is caught (or when Auto Fish is stopped).
+- Tracks catches with `fishStats.lastFish` and the Bestiary entry for New Year Nessie. Live **Status** and **Nessie hunt** paragraphs, HUD badge **NESSIE**; STOP button stops it. Event-inactive or unfinished-quest states switch the toggle back off with a notification.
+
 ### Settings & API
 - Menu keybind, auto-saved config (`knifeforanimals`-style per-game config in `WindUI/lunarium/config/default.json`), save/reload/reset, Unload.
-- API: `getgenv().LunariumSpace` exposes `StartFish/StopFish/ToggleFish`, `StartMoneyFarm(method)/StopMoneyFarm`, `StartHeaven/StopHeaven`, `StartApollo/StopApollo`, `StartForgottenFang/StopForgottenFang`, `OpenForgottenFangBench`, `TeleportToForgottenFangSpot`, `StartTubeHunt/StopTubeHunt/RefreshTubeHunt`, `TeleportTo`, `Config`, `Fang`, `Nuke`, `NewYears`, `MoneyFarm`, `Apollo`, `Window`, `Unload`.
+- API: `getgenv().LunariumSpace` exposes `StartFish/StopFish/ToggleFish`, `StartMoneyFarm(method)/StopMoneyFarm`, `StartHeaven/StopHeaven`, `StartApollo/StopApollo`, `StartForgottenFang/StopForgottenFang`, `OpenForgottenFangBench`, `TeleportToForgottenFangSpot`, `StartTubeHunt/StopTubeHunt/RefreshTubeHunt`, `StartNessieHunt/StopNessieHunt`, `TeleportTo`, `Config`, `Fang`, `Nuke`, `NewYears`, `Nessie`, `MoneyFarm`, `Apollo`, `Window`, `Unload`.
 
 ## FAQ
 
@@ -87,6 +100,10 @@ Yes — the Nuke tab option defaults to on as requested. It is a passive guard: 
 ### How do I complete Tube Hunt automatically?
 
 Open the **New Years** tab and turn on **Auto Tube Hunt (find all 6 + hand in)** (or call `getgenv().LunariumSpace.StartTubeHunt()`). It picks up all remaining Launch Tubes around Moosewood and hands the quest in to Boomer. See the [New Years 2027 guide](/blog/fisch-new-years-2027/#tube-hunt-all-6-launch-tube-locations) for all six coordinates.
+
+### How do I auto catch New Year Nessie?
+
+Finish Boomer's Big Show through **Light It Up** (if the final quest is ready to turn in, the auto claims it from Boomer with the "I saw it." dialog option), then turn on **New Years -> New Year Nessie (Auto Catch)** or call `getgenv().LunariumSpace.StartNessieHunt()`. It equips Truffle Worm when owned, fishes at Moosewood Docks with Auto Fish Blatant + Auto shake, shows the Celebration buff and stops when Nessie is caught. This is a temporary New Years 2027 feature and will be removed after the event. See the [blog guide](/blog/fisch-new-years-2027/#auto-catch-new-year-nessie-in-the-lunarium-fisch-hub-v180).
 
 ### Is the Fisch script free?
 

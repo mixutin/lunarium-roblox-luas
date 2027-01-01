@@ -2,7 +2,7 @@
 
 *A behind-the-scenes blog about building a multi-game Roblox script hub, researching games with decompilation and live probes, and open-sourcing every tool we use.*
 
-> **Newest post:** [Fisch New Years 2027 update - Boomer's supplies and all 6 Launch Tube locations](/blog/fisch-new-years-2027/) - how to get the Gunpowder Pouch, Fuse Spool and Shell Casings, all Tube Hunt Launch Tube coordinates and the hub's Auto Tube Hunt, built from the new update dump and tested live.
+> **Newest post:** [Fisch New Years 2027 update - Boomer's supplies, Launch Tubes and Auto New Year Nessie](/blog/fisch-new-years-2027/) - how to get the Gunpowder Pouch, Fuse Spool and Shell Casings, all Tube Hunt Launch Tube coordinates, the hub's Auto Tube Hunt and Auto Catch New Year Nessie, plus the saved removal checklist for when the event ends on January 9, 2027 at 17:00 UTC.
 
 ## Where it started
 

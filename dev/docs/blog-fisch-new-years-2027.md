@@ -1,12 +1,14 @@
-# Fisch New Years 2027 update: Boomer's supplies and all 6 Launch Tube locations
+# Fisch New Years 2027 update: Boomer's supplies, Launch Tubes and Auto New Year Nessie
 
 *Posted 2026-12-31 - first post in our Fisch New Years 2027 update series*
 
 The Fisch New Years 2027 update went live on **December 31, 2026 at 17:00 UTC** and runs until **January 9, 2027 at 17:00 UTC**. The first quest from **Boomer** in Moosewood is **The Workshop Accident**: Boomer blew up his own workshop and his Firework Supplies landed in the sea around three islands.
 
-This guide covers exactly how to get all three quest items from Boomer's first quest: **Gunpowder Pouch** at Roslit Bay, **Fuse Spool** at Sunstone Island and **Shell Casings** at Terrapin Island. It also lists all **6 Launch Tube locations** for the next quest, **Tube Hunt**, and how the Lunarium Fisch hub's new **Auto Tube Hunt** does it for you. We pulled the quest data from the new update dump and then verified the catches, drops and Tube Hunt live on a real client.
+This guide covers exactly how to get all three quest items from Boomer's first quest: **Gunpowder Pouch** at Roslit Bay, **Fuse Spool** at Sunstone Island and **Shell Casings** at Terrapin Island. It also lists all **6 Launch Tube locations** for the next quest, **Tube Hunt**, and how the Lunarium Fisch hub's **Auto Tube Hunt** (v1.7.0) and **Auto Catch New Year Nessie** (v1.8.0) do them for you. We pulled the quest data from the new update dump and then verified the catches, drops, Boomer turn-ins, Tube Hunt and Nessie automation live on a real client.
 
 > **Note:** every one of the three items is a random bonus catch while fishing in the right area. You do not need a special rod, bait or the Firecracker bait for this quest. Just fish in the correct spot until each counter reads 1/1.
+
+> **Temporary event features:** **Auto Tube Hunt** and **Auto Catch New Year Nessie** exist only for the New Years 2027 event. They are scheduled to be removed from the hub, docs and blog after the event ends on **January 9, 2027 at 17:00 UTC**. The removal checklist is saved at the end of this post.
 
 ## Quick answer
 
@@ -119,7 +121,45 @@ The Fisch hub now has a **New Years** tab with **Auto Tube Hunt (find all 6 + ha
 - If Tube Hunt is not active (for example you have not finished The Workshop Accident yet), it tells you and switches itself back off instead of running.
 - Launch Tube locations are also listed in the **Launch Tube locations** section of the New Years tab.
 
-Live test of the hub automation: started at **1/6** with Launch Tube 1 already collected, picked up Launch Tubes 2, 3, 4, 5 and 6 in order, returned to Boomer, handed in the quest and ended with **Tube Hunt complete** on the first run. API: `StartTubeHunt()`, `StopTubeHunt()`, `RefreshTubeHunt()` and `NewYears` on `getgenv().LunariumSpace`.
+Live test of the hub automation: started at **1/6** with Launch Tube 1 already collected, picked up Launch Tubes 2, 3, 4, 5 and 6 in order, returned to Boomer, handed in the quest and ended with **Tube Hunt complete** on the first run. API: `StartTubeHunt()`, `StopTubeHunt()`, `RefreshTubeHunt()` and `NewYears` on `getgenv().LunariumSpace`. **Auto Tube Hunt is temporary and will be removed after the event.**
+
+### Auto Catch New Year Nessie in the Lunarium Fisch hub (v1.8.0)
+
+New Year Nessie is the limited fish woken by Boomer's firework show. Once you finish Boomer's whole questline through **Light It Up**, she can be hooked at **any fishing location**. The hub adds **New Years -> New Year Nessie (Auto Catch)**.
+
+What **Auto Catch New Year Nessie** does:
+
+- Checks that the New Years 2027 event is still active and reads **Light It Up** (`NewYears27_07_MainFuse`).
+- If Light It Up is `Finished` but not claimed yet, it teleports to Boomer in Moosewood, fires the **Talk** prompt and clicks the **"I saw it."** dialogue option to claim **Countdown Caster** and unlock Nessie. We verified that clicking `["I saw it."]` flips the quest to `RewardClaimed`, sets `IsRewardCollected = true` and adds Countdown Caster to your rods.
+- If you have not finished Boomer's Big Show yet, it tells you and switches itself back off instead of running.
+- Equips **Truffle Worm** bait through the game's `RE/Bait/Equip` remote when **Equip Truffle Worm bait if owned** is on (it reads your bait counts from the game data and restores your previous bait when the hunt stops).
+- Teleports to **Moosewood Docks** (`305, 136, 216.5`, looking west) - the event hub where players gather for the Celebration buff - resets any stuck cast and starts **Auto Fish** with the **Blatant (risky)** preset, **Auto shake**, auto-equip and a short cast delay.
+- Watches every catch (`fishStats.lastFish`) and the Bestiary entry for **New Year Nessie**. On a catch it stops Auto Fish, restores your previous preset, cast delay, auto-equip, auto-shake and bait settings, sends a **New Year Nessie caught!** notification and stops itself.
+- Shows live **Status** and **Nessie hunt** lines: time of day, equipped bait, Truffle Worm count, session catches and casts, Celebration buff values (New Year Nessie multiplier, Luck multiplier, stack), Bestiary state and elapsed time. The HUD shows a **NESSIE** badge and the red STOP button stops it.
+- API: `StartNessieHunt()`, `StopNessieHunt()` and `Nessie` on `getgenv().LunariumSpace`.
+
+How the New Year Nessie catch works (from the dump + web patch notes):
+
+| Detail | Value |
+| --- | --- |
+| Where | Any fishing location, after Boomer's Big Show is complete |
+| First-catch odds | `0.0066667` (about 1/150, 0.667%) |
+| Base odds | `0.001` (0.1%) |
+| Group catch odds | `0.001` up to `0.01` (1%) with more players fishing together |
+| Favourite bait | Truffle Worm |
+| Favourite time | Night |
+| Favourite weather | Clear |
+| Season | Winter |
+| Weight / value | 20,000-40,000 kg, 20,270 C$ and 20,270 XP |
+| Fight passive | Counts down from 10 and fires 7 fireworks across the bar; fireworks that hit your bar take 5 progress |
+
+- **Preferences are not requirements.** Truffle Worm, Night and Clear weather raise your chances but Nessie can still be hooked without them; the auto only guarantees Truffle Worm when you own some.
+- **Celebration buff:** the automatic event status effect stores `Stack`, `LuckMultiply`, `NewYearsNessieMult` and `ProgressSpeed`. At 1 stack with nobody nearby it shows x1 multipliers; fishing near more players raises the stack. Community patch notes describe the top end as up to 3x Luck, +10% Progress Speed and higher New Year Nessie odds. That is why the auto fishes at Moosewood Docks instead of an empty late-game pond, and the **Nessie hunt** line shows the exact live multipliers.
+- **Blatant vs fireworks:** the Nessie minigame fires fireworks that can knock 5 progress off your bar. Auto Fish's Blatant preset calls `EndMinigame(true)` as soon as the reel is ready, so the fight ends immediately and the firework hazard never gets a chance to hit. Auto shake makes the lure bite phase faster too.
+- **Bait use:** Truffle Worm is consumed as you fish (we started with 242 and watched the count tick down per catch). Turn off **Equip Truffle Worm bait if owned** to fish with your current bait instead.
+- **Need Truffle Worm bait?** Truffle Worm comes from bait crates and trading; the auto simply skips the bait swap when your count is 0 and tells you in the log.
+
+Live hub test on January 1, 2027: the account's final quest was at `Finished` (state 3) with the main fuse lit and Countdown Caster not owned. We verified the Boomer turn-in by clicking the `["I saw it."]` dialog option (quest went to `RewardClaimed` and Countdown Caster appeared in the rod list), then ran Auto Catch New Year Nessie: it confirmed Truffle Worm equipped, moved to Moosewood Docks, started Auto Fish Blatant + Auto shake and caught 43 fish in 44 casts while the live line tracked the Celebration buff (stack 1, x1 multipliers), bait count and Bestiary state. Nessie did not appear in that short run - with first-catch odds around 1/150 that is normal, so leave the toggle on until she bites. Stopping the auto stopped Auto Fish and restored the cast delay. **Auto Catch New Year Nessie is temporary and will be removed after the event.**
 
 ## What else is in the New Years 2027 update
 
@@ -192,6 +232,20 @@ From `EventConfig.NewYears27`:
 - **Event active:** `StartsAt` December 31, 2026 17:00 UTC, `ExpiresAt` January 9, 2027 17:00 UTC.
 - **Reward window:** `RewardStartsAt` December 31, 2026 23:00 UTC, `RewardExpiresAt` January 2, 2027 05:00 UTC.
 
+## Temporary event features: removal checklist
+
+Everything added for the New Years 2027 event is temporary. Once the event ends at **January 9, 2027 17:00 UTC** (`EventConfig.NewYears27.ExpiresAt`), remove these from the hub, docs and blog:
+
+- [ ] Remove the **New Years** tab from `lunarium.space.luau` / `games/fisch.lua` (section, toggles, help paragraphs).
+- [ ] Remove **Auto Tube Hunt**: `newYearsAutoTubes`, `newYearsAutoHandIn`, Launch Tube fallback coordinates, Boomer hand-in loop, HUD `TUBES` badge, API `StartTubeHunt` / `StopTubeHunt` / `RefreshTubeHunt`, `NewYears` state.
+- [ ] Remove **Auto Catch New Year Nessie**: `newYearsNessieAuto`, `newYearsNessieTruffle`, Boomer final turn-in + dialog option clicking, Truffle Worm bait equip/restore, Moosewood Docks fishing loop, HUD `NESSIE` badge, API `StartNessieHunt` / `StopNessieHunt`, `Nessie` state.
+- [ ] Remove all `newYears*` entries from `DEFAULTS` and the forced-off active toggle checks in `applyRuntimeFromConfig`, HUD STOP and Unload.
+- [ ] Bump the Fisch hub version, republish `games/fisch.lua`, and verify it compiles, stays comment-free and has no AI mentions.
+- [ ] Archive or remove this blog post and its links from the home page, Fisch docs, changelog, README and `BLOG-*.md` copies; mark the Fisch technical notes New Years 2027 section as ended.
+- [ ] Rebuild the docs site, commit/push and verify the GitHub Pages build.
+
+The event window is December 31, 2026 17:00 UTC to January 9, 2027 17:00 UTC. The hub's event-active check already refuses to start Auto Catch New Year Nessie when the event is inactive, and the temporary features are listed here so they are easy to remove without leaving dead code behind.
+
 ## Summary
 
 1. Talk to **Boomer** in Moosewood to start **The Workshop Accident**.
@@ -200,5 +254,6 @@ From `EventConfig.NewYears27`:
 4. Fish the west beach at **Terrapin Island** until the **Shell Casings** drop.
 5. Return to **Boomer** to hand in all three and unlock **Tube Hunt**.
 6. Pick up the 6 Launch Tubes around Moosewood at the locations above (or use the hub's **New Years -> Auto Tube Hunt**), then talk to **Boomer** again to finish Tube Hunt and start **A Splash of Color**.
+7. Finish Boomer's remaining quests through **Light It Up**, then use **New Years -> Auto Catch New Year Nessie** (v1.8.0) to claim Countdown Caster and fish for New Year Nessie anywhere.
 
-That is the first two quests of the New Years 2027 event done. Keep an eye on the blog for the next posts in this series, where we will cover the rest of Boomer's questline, the Countdown Caster and the New Year Nessie hunt in detail. Raw numbers, tube coordinates and remote names from the same dump are in the [Fisch technical notes](/dev/decompiled/fisch/).
+That covers Boomer's whole New Years 2027 questline, the temporary hub helpers and the full event dump. Raw numbers, tube coordinates and remote names from the same dump are in the [Fisch technical notes](/dev/decompiled/fisch/). Remember: the New Years 2027 hub features are temporary and scheduled for removal after **January 9, 2027 at 17:00 UTC** - the checklist above is saved in this post for that cleanup.

@@ -10,7 +10,7 @@ const ROOT = resolve(__dirname, "../..");
 const DOCS = join(ROOT, "docs");
 const CONTENT = join(__dirname, "content");
 const SITE_URL = "https://mixutin.github.io/lunarium-roblox-luas/";
-const TODAY = "2026-12-31";
+const TODAY = "2027-01-01";
 
 const SECTIONS = [
   {
@@ -23,7 +23,7 @@ const SECTIONS = [
     name: "Scripts",
     pages: [
       { slug: "knifeforanimals", file: "knifeforanimals.md", title: "Knife For Animals", nav: "Knife For Animals", desc: "Free Knife For Animals script: auto farm with rarity + $/s notifications, skips animations, auto train, auto equip best, auto buy knives, auto upgrades and a full AFK loop.", script: "games/knifeforanimals.lua" },
-      { slug: "fisch", file: "fisch.md", title: "Fisch", nav: "Fisch", desc: "Free Fisch script: Auto Fish, Money Farm, Grandpa Crab ESP + harpoon, Rods tab with Forgotten Fang auto-get, Heaven's Rod, Apollo, Nuke auto-balance on by default, New Years Auto Tube Hunt with Boomer hand-in (v1.7.0).", script: "games/fisch.lua" },
+      { slug: "fisch", file: "fisch.md", title: "Fisch", nav: "Fisch", desc: "Free Fisch script: Auto Fish, Money Farm, Grandpa Crab ESP + harpoon, Rods tab with Forgotten Fang auto-get, Heaven's Rod, Apollo, Nuke auto-balance on by default, and temporary New Years 2027 helpers Auto Tube Hunt + Auto Catch New Year Nessie (v1.8.0, removed after January 9, 2027).", script: "games/fisch.lua" },
       { slug: "gakuran", file: "gakuran.md", title: "Gakuran", nav: "Gakuran", desc: "Free Gakuran script: ESP, Auto Parry, Rage Parry, Auto Evade, anti-stun, Auto Attack, Target Rage orbit, lock-on, retreat & return, revive, fly.", script: "games/gakuran.lua" },
       { slug: "rivals", file: "rivals.md", title: "Rivals", nav: "Rivals", desc: "Free Rivals script: ESP, silent aim, auto shoot, wallbang, Anti-Katana, gun mods, auto respawn, presets.", script: "games/rivals.lua" },
       { slug: "killstreak", file: "killstreak.md", title: "Killstreak", nav: "Killstreak", desc: "Free Killstreak script: ESP, aim assist, silent aim, rage tools and presets.", script: "games/killstreak.lua" },
@@ -50,7 +50,7 @@ const SECTIONS = [
   {
     name: "Blog",
     pages: [
-      { slug: "blog/fisch-new-years-2027", file: "blog-fisch-new-years-2027.md", title: "Fisch New Years 2027 update - Boomer's supplies and all 6 Launch Tube locations", nav: "Fisch New Years 2027 guide", desc: "Fisch New Years 2027 guide: get the Gunpowder Pouch at Roslit Bay, Fuse Spool at Sunstone Island and Shell Casings at Terrapin Island for The Workshop Accident, then find all 6 Launch Tube locations for Tube Hunt using the hub's Auto Tube Hunt (v1.7.0). Full questline, Countdown Caster, New Year Nessie and event details." },
+      { slug: "blog/fisch-new-years-2027", file: "blog-fisch-new-years-2027.md", title: "Fisch New Years 2027 update - Boomer's supplies, Launch Tubes and Auto New Year Nessie", nav: "Fisch New Years 2027 guide", desc: "Fisch New Years 2027 guide: get the Gunpowder Pouch at Roslit Bay, Fuse Spool at Sunstone Island and Shell Casings at Terrapin Island for The Workshop Accident, find all 6 Launch Tube locations for Tube Hunt with Auto Tube Hunt (v1.7.0), and auto catch New Year Nessie with v1.8.0 (Boomer turn-in, Truffle Worm, Celebration buff). Includes the temporary event feature removal checklist for after January 9, 2027 17:00 UTC." },
       { slug: "blog", file: "blog.md", title: "Blog — how we made everything", nav: "How we made the hub", desc: "How we built the Lunarium Roblox script hub: WindUI top tabs, Fisch nuke math, Knife For Animals research, decompilation pipeline, open-source tools and skills." },
     ],
   },

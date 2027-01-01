@@ -125,6 +125,10 @@ local DEFAULTS = {
 	
 	newYearsAutoTubes = false,
 	newYearsAutoHandIn = true,
+
+	
+	newYearsNessieAuto = false,
+	newYearsNessieTruffle = true,
 }
 
 local cfg = {}
@@ -285,6 +289,26 @@ local newYears = {
 	handedIn = false,
 	runToken = 0,
 	startedAt = 0,
+}
+newYears.nessie = {
+	running = false,
+	status = "Idle - Auto Catch New Year Nessie is off.",
+	detail = "",
+	tone = "normal",
+	phase = "IDLE",
+	runToken = 0,
+	startedAt = 0,
+	sessionStart = 0,
+	castsStart = 0,
+	caughtStart = 0,
+	caught = false,
+	prevPreset = nil,
+	prevCastDelay = nil,
+	prevAutoEquip = nil,
+	prevAutoShake = nil,
+	prevBait = nil,
+	baitChanged = false,
+	fishLine = "",
 }
 local leverState = {
 	running = false,
@@ -1990,6 +2014,42 @@ newYearsHelp:Paragraph({
 	Desc = "The game tags each Launch Tube with its quest objective (1-1 to 1-6). Auto Tube Hunt reads the Tube Hunt quest through QuestShared, skips tubes you already collected, teleports next to each remaining tube, fires its Pick up prompt, waits for the objective to tick, then returns to Boomer.",
 })
 
+local nessieSection = newYearsTab:Section({
+	Title = "New Year Nessie (Auto Catch)",
+	Desc = "Fishes for the limited New Year Nessie until one is caught. Needs Boomer's Big Show finished; if Light It Up is ready to turn in, the automation talks to Boomer first.",
+	Icon = "fish",
+	Box = true,
+	BoxBorder = true,
+	Opened = true,
+})
+addToggle(nessieSection, "newYearsNessieAuto", "Auto Catch New Year Nessie", "Checks Boomer's Big Show, turns in Light It Up with Boomer if it is ready, equips Truffle Worm when owned, fishes at Moosewood Docks with Auto Fish Blatant + Auto shake, and stops as soon as New Year Nessie is caught.", function(value)
+	if value then
+		if newYears.startNessie then
+			newYears.startNessie()
+		end
+	else
+		if newYears.stopNessie then
+			newYears.stopNessie("Stopped")
+		end
+	end
+end, true)
+addToggle(nessieSection, "newYearsNessieTruffle", "Equip Truffle Worm bait if owned", "Truffle Worm is New Year Nessie's favourite bait. Night and Clear weather are preferred too, but not required. Restores your previous bait when the hunt stops.")
+newYears.nessieStatusPara = nessieSection:Paragraph({ Title = "Status", Desc = "Idle - Auto Catch New Year Nessie is off." })
+newYears.nessieInfoPara = nessieSection:Paragraph({ Title = "Nessie hunt", Desc = "Checking event, quest and bait..." })
+local nessieHelp = newYearsTab:Section({ Title = "New Year Nessie - how it works", Icon = "info", Opened = false })
+nessieHelp:Paragraph({
+	Title = "Requirements and odds",
+	Desc = "Finish Boomer's Big Show (through Light It Up) first. After that New Year Nessie can be hooked at any fishing location. The event config lists first-catch odds of 0.6667% (about 1/150), base odds of 0.1%, and group odds that rise up to 1% with more players fishing together.",
+})
+nessieHelp:Paragraph({
+	Title = "Preferences and Celebration",
+	Desc = "Favourite bait: Truffle Worm. Favourite time: Night. Favourite weather: Clear. Season: Winter. The Celebration buff (automatic during the event) boosts Luck, Progress Speed and New Year Nessie chance when fishing near other players; Moosewood Docks is used because the event crowd gathers there.",
+})
+nessieHelp:Paragraph({
+	Title = "The fight and what the auto does",
+	Desc = "Nessie counts down from 10 and fires 7 fireworks across the bar; fireworks that hit your bar take 5 progress. The auto uses Auto Fish Blatant, which finishes the minigame instantly, and Auto shake. On a catch it notifies you, stops Auto Fish, restores your old rod/bait settings and stops itself. Works only while the New Years 2027 event is active (until Jan 9, 2027 17:00 UTC).",
+})
+
 
 local settingsTab = addTab({ Title = "Settings", Icon = "settings" })
 local settingsMenu = settingsTab:Section({ Title = "Menu" })
@@ -3004,6 +3064,10 @@ do
 				stopNewYearsTubes("Stopped from the on-screen STOP button")
 				stopped = true
 			end
+			if newYears.nessie.running and newYears.stopNessie then
+				newYears.stopNessie("Stopped from the on-screen STOP button")
+				stopped = true
+			end
 			if moneyFarm.running and stopMoneyFarm then
 				stopMoneyFarm("Stopped from the on-screen STOP button")
 				stopped = true
@@ -3069,6 +3133,8 @@ do
 			mainText, detailText, tone = apollo.status, apollo.detail, apollo.tone
 		elseif newYears.running then
 			mainText, detailText, tone = newYears.status, newYears.detail, newYears.tone
+		elseif newYears.nessie.running then
+			mainText, detailText, tone = newYears.nessie.status, newYears.nessie.detail, newYears.nessie.tone
 		elseif fish.running then
 			mainText, detailText, tone = fish.status, fish.detail, fish.tone
 			if detailText == nil or detailText == "" then
@@ -3111,6 +3177,10 @@ do
 		elseif newYears.running then
 			hud.badge.Text = "TUBES"
 			hud.badgeBg.BackgroundColor3 = Color3.fromHex("#0e7490")
+			hud.badgeBg.Visible = true
+		elseif newYears.nessie.running then
+			hud.badge.Text = "NESSIE"
+			hud.badgeBg.BackgroundColor3 = Color3.fromHex("#be185d")
 			hud.badgeBg.Visible = true
 		elseif fish.running then
 			local blatant = cfg.fishPreset ~= "Legit"
@@ -3930,6 +4000,800 @@ do
 				end
 			end
 			task.wait(0.25)
+		end
+	end)
+end
+
+
+
+
+do
+	local NESSIE_NAME = "New Year Nessie"
+	local FINAL_QUEST = "NewYears27_07_MainFuse"
+	local BOOMER_FALLBACK = Vector3.new(370.036, 134.55, 217.91)
+	local NESSIE_SPOT = {
+		pos = Vector3.new(305, 136, 216.5),
+		look = Vector3.new(250, 126, 216.5),
+	}
+
+	local function nlog(...)
+		local parts = {}
+		for i = 1, select("#", ...) do
+			parts[#parts + 1] = tostring(select(i, ...))
+		end
+		log("[nessie]", table.concat(parts, " "))
+	end
+
+	local function setNessieStatus(status, detail, tone)
+		local changed = newYears.nessie.status ~= status or newYears.nessie.detail ~= (detail or "")
+		newYears.nessie.status = status
+		newYears.nessie.detail = detail or ""
+		newYears.nessie.tone = tone or "normal"
+		if changed then
+			nlog(status, detail and detail ~= "" and ("- " .. detail) or "")
+		end
+	end
+
+	local qsModule = nil
+	local function getQS()
+		if qsModule then
+			return qsModule
+		end
+		local ok, mod = pcall(function()
+			return require(ReplicatedStorage.shared.modules.QuestShared)
+		end)
+		if ok and type(mod) == "table" then
+			qsModule = mod
+			return mod
+		end
+		return nil
+	end
+
+	local function getNessieBestiary()
+		local ok, dc = pcall(function()
+			return require(ReplicatedStorage.client.legacyControllers.DataController)
+		end)
+		if not ok or type(dc) ~= "table" then
+			return nil
+		end
+		local br = dc.BestiaryReplicator
+		local data = br and br.Data and br.Data.Bestiary
+		if type(data) ~= "table" then
+			return nil
+		end
+		return data[NESSIE_NAME]
+	end
+
+	local function getBaitFolder()
+		local ok, mod = pcall(function()
+			return require(ReplicatedStorage.client.modules.legacyLocalPlayerData)
+		end)
+		if not ok or type(mod) ~= "table" or type(mod.fetch) ~= "function" then
+			return nil
+		end
+		local okF, folder = pcall(function()
+			return mod.fetch()
+		end)
+		if not okF or not folder then
+			return nil
+		end
+		local stats = folder:FindFirstChild("Stats")
+		return stats and stats:FindFirstChild("bait") or nil
+	end
+
+	local function getEquippedBait()
+		local bf = getBaitFolder()
+		if not bf then
+			return nil
+		end
+		return tostring(bf.Value)
+	end
+
+	local function getBaitCount(name)
+		local bf = getBaitFolder()
+		if not bf then
+			return 0
+		end
+		local c = bf:FindFirstChild("bait_" .. name)
+		return c and tonumber(c.Value) or 0
+	end
+
+	local function equipBait(name)
+		local pk = ReplicatedStorage:FindFirstChild("packages")
+		local net = pk and pk:FindFirstChild("Net")
+		local re = net and net:FindFirstChild("RE/Bait/Equip")
+		if not re then
+			return false, "RE/Bait/Equip not found"
+		end
+		local ok, err = pcall(function()
+			re:FireServer(name)
+		end)
+		if not ok then
+			return false, tostring(err)
+		end
+		local untilAt = os.clock() + 1.2
+		while os.clock() < untilAt do
+			if getEquippedBait() == name then
+				return true, nil
+			end
+			task.wait(0.1)
+		end
+		return getEquippedBait() == name, "bait did not change"
+	end
+
+	local function getCelebration()
+		local ok, sc = pcall(function()
+			return require(ReplicatedStorage.client.legacyControllers.StatusEffectsController)
+		end)
+		if not ok or type(sc) ~= "table" then
+			return nil
+		end
+		local okS, list = pcall(function()
+			return sc:GetStatusesOfType("Celebration")
+		end)
+		if not okS or type(list) ~= "table" or #list == 0 then
+			return nil
+		end
+		local entry = list[1]
+		local data = type(entry) == "table" and (entry.Data or entry.data) or nil
+		if type(data) ~= "table" then
+			return { stack = 1, luck = 1, nessie = 1, progress = 0 }
+		end
+		return {
+			stack = tonumber(data.Stack) or 1,
+			luck = tonumber(data.LuckMultiply) or 1,
+			nessie = tonumber(data.NewYearsNessieMult) or 1,
+			progress = tonumber(data.ProgressSpeed) or 0,
+		}
+	end
+
+	local function getTimeInfo()
+		local ok, lighting = pcall(function()
+			return game:GetService("Lighting")
+		end)
+		if not ok or not lighting then
+			return nil, nil
+		end
+		local clock = tonumber(lighting.ClockTime) or 12
+		return clock >= 18 or clock < 6, clock
+	end
+
+	local function eventActive()
+		local ok, ev = pcall(function()
+			return require(ReplicatedStorage.shared.modules.EventConfig.NewYears27)
+		end)
+		if not ok or type(ev) ~= "table" or type(ev.IsActive) ~= "function" then
+			return true, nil
+		end
+		local okA, active = pcall(function()
+			return ev:IsActive()
+		end)
+		if okA then
+			return active == true, nil
+		end
+		return true, nil
+	end
+
+	local function nyChar()
+		local char = LocalPlayer.Character
+		if not char then
+			return nil
+		end
+		local hum = char:FindFirstChildOfClass("Humanoid")
+		local hrp = char:FindFirstChild("HumanoidRootPart")
+		if not hum or hum.Health <= 0 or not hrp then
+			return nil
+		end
+		return char, hum, hrp
+	end
+
+	local function alive(token)
+		return running and newYears.nessie.running and cfg.newYearsNessieAuto and token == newYears.nessie.runToken
+	end
+
+	local function waitAlive(token, seconds)
+		local untilAt = os.clock() + (seconds or 0.1)
+		while os.clock() < untilAt do
+			if not alive(token) then
+				return false
+			end
+			task.wait(0.05)
+		end
+		return alive(token)
+	end
+
+	local function hasRod()
+		if LocalPlayer:GetAttribute("CurrentRod") ~= nil then
+			return true
+		end
+		local char = LocalPlayer.Character
+		if char then
+			for _, c in ipairs(char:GetChildren()) do
+				if c:IsA("Tool") and c:FindFirstChild("values") then
+					return true
+				end
+			end
+		end
+		local bp = LocalPlayer:FindFirstChild("Backpack")
+		if bp then
+			for _, c in ipairs(bp:GetChildren()) do
+				if c:IsA("Tool") and c:FindFirstChild("values") then
+					return true
+				end
+			end
+		end
+		return false
+	end
+
+	local function resetRodRemote()
+		local pk = ReplicatedStorage:FindFirstChild("packages")
+		local net = pk and pk:FindFirstChild("Net")
+		local resetRE = net and net:FindFirstChild("RE/FishingRod/Reset")
+		if resetRE then
+			pcall(function()
+				resetRE:FireServer()
+			end)
+		end
+	end
+
+	local function goToSpot(stand, look)
+		local char, hum = nyChar()
+		if not char then
+			return false
+		end
+		pcall(function()
+			if hum.Sit then
+				hum.Sit = false
+			end
+		end)
+		local ok = pcall(function()
+			char:PivotTo(CFrame.lookAt(stand, Vector3.new(look.X, stand.Y, look.Z)))
+		end)
+		if not ok then
+			return false
+		end
+		task.wait(0.25)
+		local cam = Workspace.CurrentCamera
+		if cam then
+			pcall(function()
+				cam.CFrame = CFrame.lookAt(stand + Vector3.new(0, 3, 0), Vector3.new(look.X, look.Y + 1, look.Z))
+			end)
+		end
+		return true
+	end
+
+	local function firePrompt(prompt)
+		if not prompt then
+			return false, "no prompt"
+		end
+		if type(fireproximityprompt) ~= "function" then
+			return false, "fireproximityprompt is not available"
+		end
+		local okE, enabled = pcall(function()
+			return prompt.Enabled
+		end)
+		if okE and enabled == false then
+			return false, "prompt disabled"
+		end
+		local ok, err = pcall(fireproximityprompt, prompt)
+		if ok then
+			return true, nil
+		end
+		return false, tostring(err)
+	end
+
+	local function clickDialogOption()
+		local pg = LocalPlayer:FindFirstChild("PlayerGui")
+		if not pg then
+			return false, nil
+		end
+		local optionsGui = pg:FindFirstChild("options")
+		if not optionsGui or not optionsGui.Enabled then
+			return false, nil
+		end
+		local list = {}
+		for _, d in ipairs(optionsGui:GetDescendants()) do
+			if d:IsA("Frame") and d.Name:match("^%d+option$") then
+				local lbl = d:FindFirstChild("text", true) or d:FindFirstChildWhichIsA("TextLabel", true)
+				local btn = d:FindFirstChild("button", true) or d:FindFirstChildWhichIsA("ImageButton", true) or d:FindFirstChildWhichIsA("TextButton", true)
+				if btn then
+					list[#list + 1] = { text = lbl and tostring(lbl.Text) or "", btn = btn }
+				end
+			end
+		end
+		if #list == 0 then
+			return false, nil
+		end
+		local pick = nil
+		for _, o in ipairs(list) do
+			local low = o.text:lower()
+			local negative = low:find("not yet") or low:find("cancel") or low:find("decline") or low:find("maybe later") or low:find('"no"')
+			local positive = low:find("saw it") or low:find("yes") or low:find("ready") or low:find("claim") or low:find("give") or low:find("continue") or low:find("sure") or low:find("here") or low:find("accept") or low:find("done")
+			if positive and not negative then
+				pick = o
+				break
+			end
+		end
+		if not pick then
+			for _, o in ipairs(list) do
+				local low = o.text:lower()
+				if not (low:find("not yet") or low:find("cancel") or low:find("decline") or low:find("maybe later")) then
+					pick = o
+					break
+				end
+			end
+		end
+		if not pick then
+			pick = list[1]
+		end
+		local clean = pick.text:gsub("<.->", ""):gsub("%[", ""):gsub("%]", ""):gsub('"', ""):gsub("\n", " ")
+		if type(firesignal) == "function" then
+			local ok = pcall(firesignal, pick.btn.MouseButton1Click)
+			if ok then
+				return true, clean
+			end
+		end
+		if type(getconnections) == "function" then
+			local okC, conns = pcall(getconnections, pick.btn.MouseButton1Click)
+			if okC and type(conns) == "table" then
+				for _, c in ipairs(conns) do
+					local fn = c.Function or c.func
+					if type(fn) == "function" then
+						local okF = pcall(fn)
+						if okF then
+							return true, clean
+						end
+					end
+				end
+			end
+		end
+		return false, clean
+	end
+
+	local function claimFinalQuest(token)
+		local qs = getQS()
+		if not qs then
+			return false, "QuestShared missing"
+		end
+		local function state()
+			local ok, st = pcall(function()
+				return qs:GetState(LocalPlayer, FINAL_QUEST)
+			end)
+			return ok and tonumber(st) or nil
+		end
+		local function collected()
+			local ok, v = pcall(function()
+				return qs:IsRewardCollected(LocalPlayer, FINAL_QUEST)
+			end)
+			return ok and v == true
+		end
+		local st = state()
+		if st == 4 or collected() then
+			return true, nil
+		end
+		if st ~= 3 then
+			return false, "Light It Up is not ready to turn in (state " .. tostring(st) .. ")"
+		end
+		local boomerPos = BOOMER_FALLBACK
+		local prompt = nil
+		local offsets = {
+			Vector3.new(1.5, 1.0, 5.2),
+			Vector3.new(-1.5, 1.0, 5.0),
+			Vector3.new(0.5, 1.2, 5.4),
+		}
+		for attempt = 1, 4 do
+			if not alive(token) then
+				return false, "stopped"
+			end
+			setNessieStatus("Finishing Boomer's Big Show", string.format("Talking to Boomer to claim Countdown Caster and unlock Nessie (attempt %d/4)", attempt), "normal")
+			local offset = offsets[((attempt - 1) % #offsets) + 1]
+			local stand = Vector3.new(boomerPos.X + offset.X, boomerPos.Y + offset.Y, boomerPos.Z + offset.Z)
+			goToSpot(stand, Vector3.new(boomerPos.X, boomerPos.Y + 1.5, boomerPos.Z))
+			waitAlive(token, 0.85)
+			if not alive(token) then
+				return false, "stopped"
+			end
+			local untilAt = os.clock() + 2.5
+			while alive(token) and os.clock() < untilAt do
+				local bm = Workspace:FindFirstChild("Boomer", true)
+				if bm then
+					local okp, p = pcall(function()
+						return bm:GetPivot().Position
+					end)
+					if okp and p then
+						boomerPos = p
+					end
+					prompt = bm:FindFirstChildOfClass("ProximityPrompt") or bm:FindFirstChildWhichIsA("ProximityPrompt", true)
+					if prompt then
+						break
+					end
+				end
+				task.wait(0.1)
+			end
+			if not alive(token) then
+				return false, "stopped"
+			end
+			if prompt then
+				local fired, ferr = firePrompt(prompt)
+				nlog("boomer prompt", fired and "fired" or "failed", ferr or "", "attempt", attempt)
+				if fired then
+					local endAt = os.clock() + 4.0
+					while alive(token) and os.clock() < endAt do
+						if state() == 4 or collected() then
+							return true, nil
+						end
+						local clicked, text = clickDialogOption()
+						if clicked then
+							nlog("clicked dialog option:", tostring(text or ""))
+							task.wait(0.45)
+						else
+							task.wait(0.12)
+						end
+					end
+				end
+			else
+				nlog("Boomer prompt not found on attempt", attempt)
+			end
+			waitAlive(token, 0.25)
+		end
+		return false, "Boomer turn-in did not complete (state " .. tostring(state()) .. ")"
+	end
+
+	local function cleanupNessieFishing(restoreBait)
+		if fish.running then
+			stopAutoFish("Nessie hunt stopped")
+		end
+		if newYears.nessie.prevPreset ~= nil then
+			setDropdownProgrammatic("fishPreset", newYears.nessie.prevPreset)
+			newYears.nessie.prevPreset = nil
+		end
+		if newYears.nessie.prevCastDelay ~= nil then
+			setSliderProgrammatic("fishCastDelay", newYears.nessie.prevCastDelay)
+			newYears.nessie.prevCastDelay = nil
+		end
+		if newYears.nessie.prevAutoEquip ~= nil then
+			setToggleProgrammatic("fishAutoEquip", newYears.nessie.prevAutoEquip == true)
+			newYears.nessie.prevAutoEquip = nil
+		end
+		if newYears.nessie.prevAutoShake ~= nil then
+			setToggleProgrammatic("fishAutoShake", newYears.nessie.prevAutoShake == true)
+			newYears.nessie.prevAutoShake = nil
+		end
+		if restoreBait and newYears.nessie.baitChanged then
+			local prev = newYears.nessie.prevBait
+			if prev and prev ~= "" then
+				local okB, errB = equipBait(prev)
+				nlog("restored bait", prev, okB and "ok" or tostring(errB or "failed"))
+			end
+		end
+		newYears.nessie.baitChanged = false
+		newYears.nessie.prevBait = nil
+		resetRodRemote()
+	end
+
+	local function runNessieHunt(token)
+		local active, evErr = eventActive()
+		if not active then
+			setNessieStatus("Event ended", "The New Years 2027 event is not active right now.", "warn")
+			return "event_ended"
+		end
+		if evErr then
+			nlog("event check error:", evErr)
+		end
+		local qs = getQS()
+		if not qs then
+			setNessieStatus("Unavailable", "QuestShared not found in this game.", "warn")
+			return "error"
+		end
+		local function fstate()
+			local ok, st = pcall(function()
+				return qs:GetState(LocalPlayer, FINAL_QUEST)
+			end)
+			return ok and tonumber(st) or nil
+		end
+		local function fcollected()
+			local ok, v = pcall(function()
+				return qs:IsRewardCollected(LocalPlayer, FINAL_QUEST)
+			end)
+			return ok and v == true
+		end
+		local st = fstate()
+		if st == nil then
+			setNessieStatus("Unavailable", "Could not read Boomer's final quest state.", "warn")
+			return "error"
+		end
+		if st == 1 or st == 2 then
+			setNessieStatus("Boomer's Big Show not finished", "Finish Light It Up first, then Auto Catch Nessie will turn it in and start fishing.", "warn")
+			notify("New Year Nessie locked", "Finish Boomer's Big Show (Light It Up) first. Auto Catch Nessie handles the final turn-in when it is ready.", "triangle-alert", 6, false)
+			return "locked"
+		end
+		if st == 3 and not fcollected() then
+			local okC, why = claimFinalQuest(token)
+			if not alive(token) then
+				return "stopped"
+			end
+			if not okC then
+				setNessieStatus("Boomer turn-in failed", tostring(why), "warn")
+				notify("Boomer turn-in needed", "Talk to Boomer in Moosewood to finish Light It Up, then start Auto Catch Nessie again.", "triangle-alert", 6, false)
+				return "handin_failed"
+			end
+			nlog("Boomer's Big Show turned in; Countdown Caster reward claimed")
+		end
+		if not alive(token) then
+			return "stopped"
+		end
+		if cfg.newYearsNessieTruffle then
+			local count = getBaitCount("Truffle Worm")
+			if count > 0 then
+				local prevBait = getEquippedBait()
+				if prevBait ~= "Truffle Worm" then
+					setNessieStatus("Equipping bait", "Equipping Truffle Worm (x" .. count .. " owned)", "normal")
+					local okB, errB = equipBait("Truffle Worm")
+					if okB then
+						newYears.nessie.prevBait = prevBait
+						newYears.nessie.baitChanged = true
+						nlog("equipped Truffle Worm", "previous=" .. tostring(prevBait))
+					else
+						nlog("Truffle Worm equip failed:", errB or "unknown")
+					end
+				else
+					newYears.nessie.prevBait = nil
+					newYears.nessie.baitChanged = false
+					nlog("Truffle Worm already equipped")
+				end
+			else
+				nlog("no Truffle Worm bait; fishing with", tostring(getEquippedBait() or "?"))
+			end
+		else
+			nlog("Truffle Worm auto-equip is off")
+		end
+		if not alive(token) then
+			return "stopped"
+		end
+		if not hasRod() then
+			setNessieStatus("No rod found", "Equip a fishing rod or keep one in your backpack.", "warn")
+			return "no_rod"
+		end
+		setNessieStatus("Going to Moosewood Docks", "Preparing the fishing spot and Auto Fish...", "normal")
+		goToSpot(NESSIE_SPOT.pos, NESSIE_SPOT.look)
+		waitAlive(token, 0.9)
+		if not alive(token) then
+			return "stopped"
+		end
+		newYears.nessie.prevPreset = cfg.fishPreset
+		newYears.nessie.prevCastDelay = cfg.fishCastDelay
+		newYears.nessie.prevAutoEquip = cfg.fishAutoEquip
+		newYears.nessie.prevAutoShake = cfg.fishAutoShake
+		setDropdownProgrammatic("fishPreset", "Blatant (risky)")
+		setSliderProgrammatic("fishCastDelay", 0.3)
+		if not cfg.fishAutoEquip then
+			setToggleProgrammatic("fishAutoEquip", true)
+		end
+		if not cfg.fishAutoShake then
+			setToggleProgrammatic("fishAutoShake", true)
+		end
+		resetRodRemote()
+		waitAlive(token, 0.6)
+		goToSpot(NESSIE_SPOT.pos, NESSIE_SPOT.look)
+		waitAlive(token, 0.4)
+		if not alive(token) then
+			return "stopped"
+		end
+		local caughtBase = fishStats.caught
+		local bestiaryWasNil = getNessieBestiary() == nil
+		newYears.nessie.caught = false
+		newYears.nessie.castsStart = fishStats.casts
+		newYears.nessie.caughtStart = fishStats.caught
+		newYears.nessie.sessionStart = os.clock()
+		newYears.nessie.phase = "FISHING"
+		setNessieStatus("Fishing Moosewood Docks", "Auto Fish Blatant + Auto shake - waiting for New Year Nessie", "normal")
+		startAutoFish()
+		if not fish.running then
+			setNessieStatus("Auto Fish failed to start", fish.detail or "Check rod and settings", "warn")
+			return "fish_failed"
+		end
+		nlog("fishing started at Moosewood Docks", "bait=" .. tostring(getEquippedBait() or "?"))
+		local lastBestiaryCheck = 0
+		local lastLine = ""
+		while alive(token) and fish.running do
+			local caughtNow = fishStats.caught
+			local lastFish = fishStats.lastFish
+			if caughtNow > caughtBase and lastFish and tostring(lastFish):lower() == string.lower(NESSIE_NAME) then
+				newYears.nessie.caught = true
+				nlog("CAUGHT New Year Nessie!", "session catches=" .. tostring(caughtNow - caughtBase), "session casts=" .. tostring(fishStats.casts - (newYears.nessie.castsStart or fishStats.casts)))
+				setNessieStatus("New Year Nessie caught!", "Stopping Auto Fish and restoring your settings.", "good")
+				return "caught"
+			end
+			local now = os.clock()
+			if bestiaryWasNil and now - lastBestiaryCheck > 0.8 then
+				lastBestiaryCheck = now
+				if getNessieBestiary() ~= nil then
+					newYears.nessie.caught = true
+					nlog("CAUGHT New Year Nessie (Bestiary confirmed)!")
+					setNessieStatus("New Year Nessie caught!", "Stopping Auto Fish and restoring your settings.", "good")
+					return "caught"
+				end
+			end
+			local fishLine = tostring(fish.status or "Fishing")
+			if fish.detail and fish.detail ~= "" then
+				fishLine ..= " - " .. tostring(fish.detail)
+			end
+			if fishLine ~= lastLine then
+				lastLine = fishLine
+				newYears.nessie.fishLine = fishLine
+				if not newYears.nessie.caught then
+					newYears.nessie.status = "Fishing for New Year Nessie"
+					newYears.nessie.detail = fishLine
+					newYears.nessie.tone = "normal"
+				end
+			end
+			task.wait(0.1)
+		end
+		if not alive(token) then
+			return "stopped"
+		end
+		if not fish.running then
+			setNessieStatus("Auto Fish stopped", "Auto Fish was switched off before New Year Nessie was caught.", "warn")
+			return "fish_stopped"
+		end
+		return "stopped"
+	end
+
+	newYears.startNessie = function()
+		if not running then
+			return
+		end
+		if newYears.nessie.running then
+			return
+		end
+		local function clearToggle()
+			cfg.newYearsNessieAuto = false
+			setToggleProgrammatic("newYearsNessieAuto", false)
+		end
+		local active, evErr = eventActive()
+		if not active then
+			notify("New Years event ended", "The New Years 2027 event is no longer active.", "triangle-alert", 5, false)
+			clearToggle()
+			return
+		end
+		if evErr then
+			nlog("event check error:", evErr)
+		end
+		local qs = getQS()
+		if not qs then
+			notify("New Years unavailable", "Could not load QuestShared in this game.", "triangle-alert", 5, false)
+			clearToggle()
+			return
+		end
+		local okS, st = pcall(function()
+			return qs:GetState(LocalPlayer, FINAL_QUEST)
+		end)
+		st = okS and tonumber(st) or nil
+		if st == nil then
+			notify("Quest state unavailable", "Could not read Boomer's final quest right now. Try again in a moment.", "triangle-alert", 5, false)
+			clearToggle()
+			return
+		end
+		if st == 1 or st == 2 then
+			notify("Boomer's Big Show not finished", "Finish Boomer's questline through Light It Up first. When Light It Up is ready to turn in, Auto Catch Nessie claims it for you.", "triangle-alert", 6, false)
+			clearToggle()
+			return
+		end
+		if not hasRod() then
+			notify("No fishing rod", "Equip a rod or keep one in your backpack first.", "triangle-alert", 5, false)
+			clearToggle()
+			return
+		end
+		if newYears.running and stopNewYearsTubes then
+			stopNewYearsTubes("Stopped for Nessie hunt")
+		end
+		if fang.running and stopFangAuto then
+			stopFangAuto("Stopped for Nessie hunt", true)
+		end
+		if apollo.running and stopApolloAuto then
+			stopApolloAuto("Stopped for Nessie hunt", true)
+		end
+		if moneyFarm.running and stopMoneyFarm then
+			stopMoneyFarm("Stopped for Nessie hunt", true)
+		end
+		if fish.running then
+			stopAutoFish("Restarting for Nessie hunt")
+		end
+		newYears.nessie.running = true
+		newYears.nessie.phase = "STARTING"
+		newYears.nessie.runToken += 1
+		local token = newYears.nessie.runToken
+		newYears.nessie.startedAt = os.clock()
+		newYears.nessie.sessionStart = os.clock()
+		newYears.nessie.castsStart = fishStats.casts
+		newYears.nessie.caughtStart = fishStats.caught
+		newYears.nessie.caught = false
+		newYears.nessie.status = "Starting New Year Nessie hunt"
+		newYears.nessie.detail = "Checking Boomer's Big Show..."
+		newYears.nessie.tone = "normal"
+		cfg.newYearsNessieAuto = true
+		setToggleProgrammatic("newYearsNessieAuto", true)
+		notify("New Year Nessie hunt started", "Checks Boomer's Big Show, equips Truffle Worm if owned and fishes at Moosewood Docks.", "trophy", 4, false)
+		task.spawn(function()
+			local ok, result = pcall(function()
+				return runNessieHunt(token)
+			end)
+			if not ok then
+				nlog("error:", result)
+				if token == newYears.nessie.runToken then
+					setNessieStatus("Error", tostring(result), "warn")
+					notify("New Year Nessie hunt error", tostring(result):sub(1, 160), "triangle-alert", 5, false)
+				end
+			end
+			if token == newYears.nessie.runToken then
+				local wasCaught = newYears.nessie.caught
+				local finalStatus, finalDetail, finalTone = newYears.nessie.status, newYears.nessie.detail, newYears.nessie.tone
+				cleanupNessieFishing(true)
+				newYears.nessie.running = false
+				newYears.nessie.phase = "IDLE"
+				cfg.newYearsNessieAuto = false
+				setToggleProgrammatic("newYearsNessieAuto", false)
+				if wasCaught then
+					newYears.nessie.status = "New Year Nessie caught!"
+					newYears.nessie.detail = "Added to your Bestiary. Auto Fish stopped and settings restored."
+					newYears.nessie.tone = "good"
+					notify("New Year Nessie caught!", "Added to your Bestiary! Auto Fish stopped and settings restored.", "trophy", 8, false)
+				else
+					newYears.nessie.status = finalStatus or "Stopped"
+					newYears.nessie.detail = finalDetail or ""
+					newYears.nessie.tone = finalTone or "normal"
+				end
+				nlog("hunt ended:", "result=" .. tostring(result), "caught=" .. tostring(wasCaught), "elapsed=" .. string.format("%.0fs", os.clock() - (newYears.nessie.startedAt or os.clock())))
+			end
+		end)
+	end
+
+	newYears.stopNessie = function(reason)
+		if not newYears.nessie.running and not cfg.newYearsNessieAuto then
+			setNessieStatus("Idle", "Auto Catch New Year Nessie is off.", "normal")
+			return
+		end
+		newYears.nessie.running = false
+		newYears.nessie.phase = "IDLE"
+		newYears.nessie.runToken += 1
+		cfg.newYearsNessieAuto = false
+		setToggleProgrammatic("newYearsNessieAuto", false)
+		cleanupNessieFishing(true)
+		setNessieStatus("Stopped", reason or "Auto Catch New Year Nessie is off.", "normal")
+		nlog("stopped:", tostring(reason or "off"))
+	end
+
+	task.spawn(function()
+		while running do
+			local ok = pcall(function()
+				if newYears.nessieStatusPara then
+					local line = tostring(newYears.nessie.status or "Idle - Auto Catch New Year Nessie is off.")
+					if newYears.nessie.detail and newYears.nessie.detail ~= "" then
+						line ..= " - " .. newYears.nessie.detail
+					end
+					newYears.nessieStatusPara:SetDesc(line)
+				end
+				if newYears.nessieInfoPara then
+					local night, clock = getTimeInfo()
+					local timeText = "Time ?"
+					if night ~= nil then
+						timeText = (night and "Night" or "Day") .. string.format(" (%.1f)", clock or 0)
+					end
+					local cel = getCelebration()
+					local celText = "Celebration off"
+					if cel then
+						celText = string.format("Celebration x%.2f Nessie / x%.2f Luck (stack %d)", cel.nessie, cel.luck, cel.stack)
+					end
+					local sessionCatches = math.max(0, fishStats.caught - (newYears.nessie.caughtStart or fishStats.caught))
+					local sessionCasts = math.max(0, fishStats.casts - (newYears.nessie.castsStart or fishStats.casts))
+					local elapsed = newYears.nessie.running and formatDuration(os.clock() - (newYears.nessie.startedAt or os.clock())) or "0s"
+					local best = getNessieBestiary() ~= nil and "Caught" or "Not caught"
+					local baitName = getEquippedBait() or "?"
+					local truffle = getBaitCount("Truffle Worm")
+					newYears.nessieInfoPara:SetDesc(string.format("%s | Bait %s (Truffle x%d) | Session %s, %d catches / %d casts | %s | Bestiary: %s", timeText, baitName, truffle, elapsed, sessionCatches, sessionCasts, celText, best))
+				end
+			end)
+			task.wait(0.4)
 		end
 	end)
 end
@@ -10522,6 +11386,10 @@ do
 			cfg.newYearsAutoTubes = false
 			setToggleProgrammatic("newYearsAutoTubes", false)
 		end
+		if not newYears.nessie.running and cfg.newYearsNessieAuto then
+			cfg.newYearsNessieAuto = false
+			setToggleProgrammatic("newYearsNessieAuto", false)
+		end
 		if refreshESP then
 			refreshESP()
 		end
@@ -10687,6 +11555,9 @@ do
 		end
 		if newYears.running and stopNewYearsTubes then
 			pcall(stopNewYearsTubes, "Unloaded")
+		end
+		if newYears.nessie.running and newYears.stopNessie then
+			pcall(newYears.stopNessie, "Unloaded")
 		end
 		if moneyFarm.running and stopMoneyFarm then
 			pcall(stopMoneyFarm, "Unloaded", true)
@@ -10863,6 +11734,12 @@ do
 	api.RefreshTubeHunt = function()
 		return refreshNewYearsStatus(true)
 	end
+	api.StartNessieHunt = function()
+		newYears.startNessie()
+	end
+	api.StopNessieHunt = function()
+		newYears.stopNessie("Stopped")
+	end
 	api.LeverTargets = function()
 		return leverEspState.list
 	end
@@ -10882,9 +11759,10 @@ do
 	api.Fang = fang
 	api.Nuke = nuke
 	api.NewYears = newYears
+	api.Nessie = newYears.nessie
 	api.Elements = elements
 	api.Window = Window
-	api.Version = "1.7.0"
+	api.Version = "1.8.0"
 	genv[SCRIPT_KEY] = api
 
 	

@@ -2,6 +2,15 @@
 
 All notable changes to the Lunarium Roblox script hub are listed here.
 
+## 2027-01-01
+
+### Fisch 1.8.0 - Auto Catch New Year Nessie (temporary New Years 2027 feature)
+- Added **New Years -> New Year Nessie (Auto Catch)** to `lunarium.space.luau` / `games/fisch.lua` (v1.8.0). Checks `EventConfig.NewYears27:IsActive()`, turns in Boomer's final **Light It Up** quest when it is `Finished` (teleports to Boomer, fires Talk, clicks the **"I saw it."** dialog option) to claim Countdown Caster and unlock Nessie, equips Truffle Worm bait when owned via `RE/Bait/Equip`, and fishes at Moosewood Docks with Auto Fish Blatant + Auto shake.
+- Stops and restores your previous Auto Fish preset, cast delay, auto-equip, auto-shake and bait when New Year Nessie is caught; tracks `fishStats.lastFish` and the Bestiary entry. Live **Nessie hunt** line shows time of day, equipped bait, Truffle Worm count, session catches/casts, Celebration buff multipliers/stacks and Bestiary state; HUD badge **NESSIE**; STOP/Unload integration.
+- New saved toggle `newYearsNessieTruffle` (default on); active toggle `newYearsNessieAuto` is `noFlag` and never saved or auto-started. API: `StartNessieHunt()`, `StopNessieHunt()`, `Nessie`.
+- **Temporary event feature:** the whole **New Years** tab (Auto Tube Hunt + Auto Catch New Year Nessie) is scheduled for removal after the New Years 2027 event ends on **January 9, 2027 at 17:00 UTC**. The removal checklist is saved in the blog post under **Temporary event features: removal checklist**; an automation reminder is scheduled for the cleanup.
+- Blog guide updated with Auto Catch New Year Nessie instructions, odds/preferences/Celebration details and the removal checklist; Fisch script page, technical notes, README, BLOG copies and site metadata updated.
+
 ## 2026-12-31
 
 ### Fisch 1.7.0 - New Years Auto Tube Hunt + blog Launch Tube locations

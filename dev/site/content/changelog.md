@@ -2,6 +2,13 @@
 
 All notable changes to Lunarium. The canonical file is [`CHANGELOG.md`](https://github.com/mixutin/lunarium-roblox-luas/blob/main/CHANGELOG.md) in the repository.
 
+## 2027-01-01
+
+### Fisch 1.8.0 - Auto Catch New Year Nessie (temporary New Years 2027 feature)
+- Added **New Years -> New Year Nessie (Auto Catch)**: claims Boomer's final **Light It Up** turn-in (including the **"I saw it."** dialog option) to get Countdown Caster and unlock Nessie, equips Truffle Worm when owned, fishes at Moosewood Docks with Auto Fish Blatant + Auto shake, tracks the Celebration buff and stops/restores settings when New Year Nessie is caught.
+- HUD badge **NESSIE**, STOP/Unload support, API `StartNessieHunt()`, `StopNessieHunt()`, `Nessie`. Active toggle never saved or auto-started; saved **Equip Truffle Worm bait if owned** toggle defaults on.
+- **Temporary event feature:** the whole **New Years** tab (Auto Tube Hunt + Auto Catch New Year Nessie) must be removed after the event ends on **January 9, 2027 at 17:00 UTC**. The [blog guide](/blog/fisch-new-years-2027/#temporary-event-features-removal-checklist) saves the full removal checklist; technical notes updated with the [Nessie and turn-in internals](/dev/decompiled/fisch/#new-years-2027-update-dec-31-2026-dump).
+
 ## 2026-12-31
 
 ### Fisch 1.7.0 - New Years Auto Tube Hunt + blog Launch Tube locations
