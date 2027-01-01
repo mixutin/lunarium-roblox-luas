@@ -4214,10 +4214,24 @@ do
 		if #rods == 0 then
 			return nil
 		end
-		local current = LocalPlayer:GetAttribute("CurrentRod")
-		if type(current) == "string" then
+		local selected = nil
+		pcall(function()
+			local mod = require(ReplicatedStorage.client.modules.legacyLocalPlayerData)
+			if mod and type(mod.fetch) == "function" then
+				local data = mod.fetch()
+				local stats = data and data:FindFirstChild("Stats")
+				local rv = stats and stats:FindFirstChild("rod")
+				if rv then
+					selected = tostring(rv.Value)
+				end
+			end
+		end)
+		if not selected or selected == "" then
+			selected = LocalPlayer:GetAttribute("CurrentRod")
+		end
+		if type(selected) == "string" and selected ~= "" then
 			for _, rod in ipairs(rods) do
-				if rod.Name == current then
+				if rod.Name == selected then
 					return rod
 				end
 			end
@@ -4677,7 +4691,7 @@ do
 			if not okCast or castRes == false then
 				fishStats.castsFailed += 1
 				setStatus("Cast rejected", "Retrying...", "warn", true)
-				task.wait(1.0)
+				task.wait(0.4)
 				continue
 			end
 			fishStats.casts += 1
@@ -4710,6 +4724,7 @@ do
 			local resetTries = 0
 			local sawActiveState = false
 			local hadReel = false
+			local noReelSince = nil
 			while running and fish.running do
 				local s = rodStateOf(rod)
 				if s == nil then
@@ -4722,11 +4737,34 @@ do
 				local activeReel = controller and controller.ActiveReel
 				if activeReel then
 					hadReel = true
+					noReelSince = nil
 				end
 				if s == 3 and (sawActiveState or (hadReel and not activeReel)) then
 					break
 				end
 				local now = os.clock()
+				if hadReel and not activeReel and s ~= 3 and s >= 4 then
+					noReelSince = noReelSince or now
+					if now >= fish.resultUntil and (now - noReelSince) >= 0.8 then
+						if resetRE then
+							pcall(function()
+								resetRE:FireServer()
+							end)
+						end
+						local vals = rod:FindFirstChild("values")
+						local stv = vals and vals:FindFirstChild("state")
+						if stv and tonumber(stv.Value) and tonumber(stv.Value) > 3 then
+							local old = stv.Value
+							pcall(function()
+								stv.Value = 3
+							end)
+							fishLog("unstuck rod state", tostring(old), "-> 3")
+						end
+						noReelSince = now + 0.8
+						task.wait(0.12)
+						break
+					end
+				end
 				if now >= fish.resultUntil then
 					if s == 4 then
 						setStatus("Casting", rod.Name, "normal", true)
