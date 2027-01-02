@@ -2,7 +2,9 @@
 
 *A behind-the-scenes blog about building a multi-game Roblox script hub, researching games with decompilation and live probes, and open-sourcing every tool we use.*
 
-> **Newest post:** [Drag a Zombie Home: pretty sure I got manually banned - will test private servers later](/blog/drag-a-zombie-home-ban/) - the testing account got banned while live-testing, it looks like a manual ban, and live testing is paused until I check whether the game supports private servers.
+> **Newest post:** [Testing the Project Frost beta - it's going to be a lot of fun if it keeps adding dev features](/blog/frost-beta/) - trying the Frost beta for Lunarium development and the dev features that would make it a real scripting dev environment.
+>
+> **More posts:** [Drag a Zombie Home: pretty sure I got manually banned - will test private servers later](/blog/drag-a-zombie-home-ban/) - the testing account got banned while live-testing, it looks like a manual ban, and live testing is paused until I check whether the game supports private servers.
 >
 > **More posts:** [I switched from Volt to Frost - so the scripts work better on free executors](/blog/switching-to-frost/) - why Counter Duels (and the rest of the hub) is now developed and tested on Project Frost, and what that means for compatibility with free executors.
 >

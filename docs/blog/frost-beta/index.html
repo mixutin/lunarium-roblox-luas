@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Testing the Project Frost beta - it's going to be a lot of fun if it keeps adding dev features | Lunarium Docs</title>
+<meta name="description" content="Testing the Project Frost beta for Lunarium development: what Frost already makes fun, and the development features that would make it a real Roblox scripting dev environment.">
+<meta name="robots" content="index, follow">
+<meta name="author" content="lunarium">
+<link rel="canonical" href="https://mixutin.github.io/lunarium-roblox-luas/blog/frost-beta/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Lunarium Docs">
+<meta property="og:title" content="Testing the Project Frost beta - it's going to be a lot of fun if it keeps adding dev features | Lunarium Docs">
+<meta property="og:description" content="Testing the Project Frost beta for Lunarium development: what Frost already makes fun, and the development features that would make it a real Roblox scripting dev environment.">
+<meta property="og:url" content="https://mixutin.github.io/lunarium-roblox-luas/blog/frost-beta/">
+<meta property="og:image" content="https://mixutin.github.io/lunarium-roblox-luas/assets/social-preview.png">
+<meta property="og:image:width" content="1280">
+<meta property="og:image:height" content="640">
+<meta property="og:image:alt" content="lunarium.space — Roblox Script Hub banner">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://mixutin.github.io/lunarium-roblox-luas/assets/social-preview.png">
+<link rel="icon" type="image/png" href="../../assets/logo.png">
+<link rel="apple-touch-icon" href="../../assets/logo-512.png">
+<link rel="stylesheet" href="../../assets/style.css?v=aeb2bfdc00">
+<script>(function(){try{var t=localStorage.getItem('lunarium-theme');if(t)document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Testing the Project Frost beta - it's going to be a lot of fun if it keeps adding dev features","description":"Testing the Project Frost beta for Lunarium development: what Frost already makes fun, and the development features that would make it a real Roblox scripting dev environment.","url":"https://mixutin.github.io/lunarium-roblox-luas/blog/frost-beta/","isPartOf":{"@type":"WebSite","name":"Lunarium Docs","url":"https://mixutin.github.io/lunarium-roblox-luas/"},"license":"https://opensource.org/license/0bsd"}</script>
+</head>
+<body>
+<header class="topbar">
+  <button class="icon-btn menu-btn" id="menuBtn" aria-label="Open navigation"><span></span><span></span><span></span></button>
+  <a class="brand" href="../../"><img class="brand-logo" src="../../assets/logo.png" alt="lunarium logo" width="30" height="30" style="width:30px;height:30px;object-fit:contain;display:block"><span class="brand-name">lunarium</span><span class="brand-badge">docs</span></a>
+  <div class="search-wrap"><input id="navSearch" type="search" placeholder="Search documentation..." autocomplete="off" aria-label="Search documentation"><kbd>/</kbd></div>
+  <div class="topbar-actions">
+    <a class="top-link" href="https://github.com/mixutin/lunarium-roblox-luas" target="_blank" rel="noopener">GitHub</a>
+    <button class="icon-btn" id="themeBtn" aria-label="Toggle dark mode" title="Toggle light / dark">◐</button>
+  </div>
+</header>
+<div class="layout">
+  <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+  <aside class="sidebar" id="sidebar">
+    <nav class="nav" aria-label="Documentation">
+      <div class="nav-section"><div class="nav-title">Getting started</div><a class="nav-link" href="../../" data-nav>Introduction</a></div>
+<div class="nav-section"><div class="nav-title">Scripts</div><a class="nav-link" href="../../knifeforanimals/" data-nav>Knife For Animals</a>
+<a class="nav-link" href="../../fisch/roadmap/" data-nav>Fisch roadmap</a>
+<a class="nav-link" href="../../fisch/" data-nav>Fisch</a>
+<a class="nav-link" href="../../gakuran/" data-nav>Gakuran</a>
+<a class="nav-link" href="../../rivals/" data-nav>Rivals</a>
+<a class="nav-link" href="../../killstreak/" data-nav>Killstreak</a>
+<a class="nav-link" href="../../sabersim/" data-nav>Saber Simulator</a>
+<a class="nav-link" href="../../stealanegg/" data-nav>Steal An Egg</a>
+<a class="nav-link" href="../../snipeforanime/" data-nav>Snipe For Anime</a>
+<a class="nav-link" href="../../dragazombie/" data-nav>Drag a Zombie Home</a>
+<a class="nav-link" href="../../counterduels/" data-nav>Counter Duels</a></div>
+<div class="nav-section"><div class="nav-title">Development</div><a class="nav-link" href="../../dev/" data-nav>How we make the scripts</a>
+<a class="nav-link" href="../../dev/decompiling/" data-nav>Decompiling games</a>
+<a class="nav-link" href="../../dev/decompiled/" data-nav>Decompiled game docs</a>
+<a class="nav-link" href="../../dev/decompiled/knifeforanimals/" data-nav>Knife For Animals internals</a>
+<a class="nav-link" href="../../dev/decompiled/fisch/" data-nav>Fisch internals</a>
+<a class="nav-link" href="../../dev/decompiled/gakuran/" data-nav>Gakuran internals</a>
+<a class="nav-link" href="../../dev/decompiled/stealanegg/" data-nav>Steal An Egg internals</a>
+<a class="nav-link" href="../../dev/decompiled/snipeforanime/" data-nav>Snipe For Anime internals</a>
+<a class="nav-link" href="../../dev/tools/" data-nav>Tools &amp; probes</a>
+<a class="nav-link" href="../../dev/skills/" data-nav>OpenCode skills</a></div>
+<div class="nav-section"><div class="nav-title">Blog</div><a class="nav-link active" href="../../blog/frost-beta/" data-nav>Testing the Frost beta</a>
+<a class="nav-link" href="../../blog/drag-a-zombie-home-ban/" data-nav>Drag a Zombie Home ban update</a>
+<a class="nav-link" href="../../blog/switching-to-frost/" data-nav>Switching to Frost</a>
+<a class="nav-link" href="../../blog/counter-duels-fun/" data-nav>Counter Duels is really fun</a>
+<a class="nav-link" href="../../blog/counter-duels/" data-nav>Counter Duels build log</a>
+<a class="nav-link" href="../../blog/drag-a-zombie-home/" data-nav>Drag a Zombie Home build log</a>
+<a class="nav-link" href="../../blog/automating-all-of-fisch/" data-nav>Automating all of Fisch</a>
+<a class="nav-link" href="../../blog/fisch-new-years-2027/" data-nav>Fisch New Years 2027 guide</a>
+<a class="nav-link" href="../../blog/" data-nav>How we made the hub</a></div>
+<div class="nav-section"><div class="nav-title">Community</div><a class="nav-link" href="../../board/" data-nav>Requests &amp; suggestions</a></div>
+<div class="nav-section"><div class="nav-title">Project</div><a class="nav-link" href="../../changelog/" data-nav>Changelog</a>
+<a class="nav-link" href="../../contributing/" data-nav>Contributing</a>
+<a class="nav-link" href="../../disclaimer/" data-nav>Disclaimer &amp; License</a></div>
+      <div class="no-results" id="noResults" hidden>No matching pages</div>
+    </nav>
+    <div class="sidebar-foot">Free software under <strong>0BSD</strong> · copy anything</div>
+  </aside>
+  <main class="main">
+    <div class="content-wrap">
+      
+      <article class="markdown">
+<h1 id="testing-the-project-frost-beta---its-going-to-be-a-lot-of-fun-if-it-keeps-adding-dev-features">Testing the Project Frost beta - it's going to be a lot of fun if it keeps adding dev features<a class="anchor" href="#testing-the-project-frost-beta---its-going-to-be-a-lot-of-fun-if-it-keeps-adding-dev-features" aria-hidden="true">#</a></h1>
+<p><em>Posted 2027-01-02 - trying the Project Frost beta for Lunarium development, and what development features I'd love to see</em></p>
+<p>Quick dev-log post: I'm <strong>testing the Project Frost beta</strong> right now as the executor I use to build and live-test Lunarium scripts. I already switched the hub's dev workflow from Volt to Frost for free-executor compatibility - and the Frost beta is honestly pretty exciting, because the direction it's going is <em>developer tooling</em>, not just another injector.</p>
+<blockquote><p><strong>Disclaimer:</strong> Lunarium is for <strong>educational purposes and learning only</strong>. Use it at your own risk - we are not responsible for bans.</p></blockquote>
+<h2 id="what-frost-already-makes-fun">What Frost already makes fun<a class="anchor" href="#what-frost-already-makes-fun" aria-hidden="true">#</a></h2>
+<ul><li><strong>Attach to a running client</strong> instead of relaunching the game every time. Test in the same match you were already in.</li><li><strong>An MCP server</strong> (<code>Frost.exe --mcp</code>) so my OpenCode agent can drive it directly: run Luau snippets, long-running <code>script_job</code> loops, read prints/errors back, and take screenshots of the Roblox window without me alt-tabbing.</li><li><strong>Development introspection</strong> built in: <code>getscriptbytecode</code>, <code>decompile</code>, <code>getsenv</code>, <code>debug.getupvalue</code> / <code>setupvalue</code>, <code>dumpstring</code>, <code>getconnections</code> - everything the decompilation workflow needs to poke at a game's client controllers safely and read-only first.</li><li><strong>It runs the hub scripts as a real free executor would</strong> - <code>Drawing</code>, <code>getgenv</code>, <code>loadstring</code>, <code>writefile</code> / <code>readfile</code> - so if a script works on Frost it'll almost certainly work for everyone on free executors.</li></ul>
+<p>For Ascendia Online and Counter Duels that meant I could dump the client scripts, batch-decompile them, check the remote payloads live, and then verify the auto-quest / silent aim logic in real minutes. That workflow is already fun.</p>
+<h2 id="if-the-frost-beta-keeps-adding-development-features-its-going-to-be-great">If the Frost beta keeps adding development features, it's going to be great<a class="anchor" href="#if-the-frost-beta-keeps-adding-development-features-its-going-to-be-great" aria-hidden="true">#</a></h2>
+<p>The beta is interesting because it has room to grow into a proper <strong>development environment</strong> for Roblox scripting. Things I'd be hyped to see (some of these may already be in the works - the beta is a beta):</p>
+<ul><li><strong>A proper remote spy</strong> - live list of every RemoteEvent / RemoteFunction call with decoded arguments, with replay buttons.</li><li><strong>Better script dumping</strong> - bulk bytecode export for all client scripts with names as paths, and a built-in decompiler / source viewer.</li><li><strong>Live instance explorer</strong> with attribute and ValueBase watching (so you can see a game's internal state change in real time instead of writing probe scripts).</li><li><strong>Instance / function hook helpers</strong> - safe wrapper APIs for logging calls and return values, upvalue inspectors and function dumpers in the same panel.</li><li><strong>Multi-client support</strong> for testing two players at once (great for duels, trading, party systems).</li><li><strong>File sync / hot reload</strong> - edit a local source file and have the in-game script reload automatically while you play.</li><li><strong>Structured console</strong> - filterable prints/warnings/errors per script, with timestamps and tag search.</li><li><strong>Configurable profiles</strong> - different executors/feature sets to test compatibility on.</li></ul>
+<p>If even half of that lands, Frost won't just be an executor to run scripts - it'll be a tool you can actually develop with, and that makes scripts like the Lunarium hub better (and faster to ship) for everyone on free executors.</p>
+<h2 id="meanwhile">Meanwhile<a class="anchor" href="#meanwhile" aria-hidden="true">#</a></h2>
+<p>The hub is still loading and working fine on Frost, and development keeps going: Counter Duels is live in the hub and Ascendia Online auto-quests is in the works.</p>
+<ul><li>Hub: <code>loadstring(game:HttpGet(&quot;https://raw.githubusercontent.com/mixutin/lunarium-roblox-luas/main/hub.lua&quot;))()</code></li><li>Counter Duels: <a href="../../counterduels/">/counterduels/</a></li><li>Changelog: <a href="../../changelog/">/changelog/</a></li></ul>
+      </article>
+      <nav class="pager">
+    <a class="pager-prev" href="../../dev/skills/"><span>Previous</span><strong>OpenCode skills</strong></a>
+    <a class="pager-next" href="../../blog/drag-a-zombie-home-ban/"><span>Next</span><strong>Drag a Zombie Home: pretty sure I got manually banned - will test private servers later</strong></a>
+  </nav>
+      <footer class="site-footer">
+        <span>lunarium · free &amp; open source under 0BSD · tested on <a href="https://projectfrost.live/" target="_blank" rel="noopener">Project Frost</a> (free) and <a href="https://volt.rs/" target="_blank" rel="noopener">Volt</a> (paid)</span>
+        <span>Use at your own risk — not responsible for bans. Educational purposes and learning only.</span>
+      </footer>
+    </div>
+    <aside class="toc"><div class="toc-title">On this page</div><a href="#what-frost-already-makes-fun">What Frost already makes fun</a><a href="#if-the-frost-beta-keeps-adding-development-features-its-going-to-be-great">If the Frost beta keeps adding development features, it's going to be great</a><a href="#meanwhile">Meanwhile</a></aside>
+  </main>
+</div>
+<script src="../../assets/app.js?v=aeb2bfdc00"></script>
+
+</body>
+</html>
