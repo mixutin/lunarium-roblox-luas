@@ -4,6 +4,20 @@ All notable changes to the Lunarium Roblox script hub are listed here.
 
 ## 2027-01-02
 
+### Counter Duels 1.1.0 - new game hub script (HvH style)
+- **New game:** Counter Duels (`PlaceId 132370404543881`) added to `hub.lua` (hub version 1.10.0) with [`games/counterduels.lua`](https://raw.githubusercontent.com/mixutin/lunarium-roblox-luas/main/games/counterduels.lua).
+- **Player ESP:** 2D boxes, box fill, names, distance, vertical health bar, head marker, tracers and 3D highlight chams for enemies from the game's own match enemy list. Uses the game's `Bodies` module so boxes sit on the real drawn enemy bodies (remote characters are parked underground by the game).
+- **Silent aim:** wraps the game's own `Weapon.stepFire(focus, lookVector)` so shots redirect to the best enemy inside an FOV circle around the screen centre while the camera stays where you look. Hit part: Head / Torso / Closest, adjustable FOV radius and max distance, optional visibility check (walls and smoke), FOV circle drawing.
+- **Recoil control:** No recoil (steady view) wraps `Weapon.getRecoil` to stop camera kick while spraying; Recoil compensation pre-compensates redirected shots for the game's recoil pattern.
+- **Third person camera:** places the camera behind your character during live rounds with adjustable distance and wall clip protection.
+- **Anti-aim (HvH):** Spinbot wraps `Movement.step` to spin your character yaw on the server (with adjustable spin speed) while your camera stays normal; Pitch down forces the movement pitch to -89.
+- **No flash** toggle and WindUI config save/load/reset/unload.
+- **Auto shoot (visible only):** fires automatically only when a visible enemy is inside the red auto shoot circle - forced line-of-sight raycast from your camera to the enemy hit point, so it never fires through walls or cover. Held for automatic rifles, pulsed at the fire interval for semi-auto pistols.
+- **HvH Preset button (Overview):** one click enables ESP, silent aim (FOV 260 / 500 studs / Head / visible check), auto shoot (FOV 140 / 450 studs), recoil control, third person, spinbot (720 deg/s), pitch down anti-aim and no flash.
+- **Spinbot movement fix:** movement input (W/A/S/D) is counter-rotated by the spin offset in `Counterstrafe.MotionInput.consume` so you keep moving in the direction you hold while your character spins; pitch down no longer stops movement either.
+- **Docs:** new [Counter Duels page](https://mixutin.github.io/lunarium-roblox-luas/counterduels/) and README entry.
+## 2027-01-02
+
 ### Drag a Zombie Home 1.0.0 - new game hub script
 - **New game:** Drag a Zombie Home (`PlaceId 110301899020581`) added to `hub.lua` (hub version 1.9.0) with [`games/dragazombie.lua`](https://raw.githubusercontent.com/mixutin/lunarium-roblox-luas/main/games/dragazombie.lua).
 - **Zombie ESP:** Highlights + Billboard labels showing kind, level, money per second and distance, coloured by the game's danger rating (green = safe, yellow = medium, red = deadly). Optional "Safe zombies only" filter and penned zombie toggle.

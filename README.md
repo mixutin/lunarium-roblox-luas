@@ -43,6 +43,7 @@ Run it in any supported game. The hub reads your game's `PlaceId` and downloads 
 | **Saber Simulator** | `3823781113` | [`games/sabersim.lua`](https://raw.githubusercontent.com/mixutin/lunarium-roblox-luas/main/games/sabersim.lua) | Auto swing, auto sell, instant sell |
 | **Snipe For Anime** | `119411665146303` | [`games/snipeforanime.lua`](https://raw.githubusercontent.com/mixutin/lunarium-roblox-luas/main/games/snipeforanime.lua) | Auto Snipe with catch notifications, Auto Train with automatic x2 tap boost, Auto Equip Best, dummy/stand/gun upgrades, Auto Place, Auto Sell, Lucky Wheel, gifts, Auto Tutorial and Full AFK Loop with training + sniping times |
 | **Drag a Zombie Home** | `110301899020581` | [`games/dragazombie.lua`](https://raw.githubusercontent.com/mixutin/lunarium-roblox-luas/main/games/dragazombie.lua) | Zombie ESP coloured by danger, safe Auto Fight (guard parry, weapon abilities, crit finishers, fly to safe zombies), drag KO'd zombies home, smart pen replacement (sell worst when pen is full), auto collect money on the base coin pad, auto buy pen slots / weapon skills / weapons, auto sell, heart auto-click revive, Full AFK Loop |
+| **Counter Duels** | `132370404543881` | [`games/counterduels.lua`](https://raw.githubusercontent.com/mixutin/lunarium-roblox-luas/main/games/counterduels.lua) | Player ESP (boxes, health, names, tracers, chams), silent aim with FOV circle (Head / Torso / Closest), visibility check, recoil control (no recoil + recoil compensation), third person camera, spinbot + pitch down anti-aim, no flash |
 
 ## Script documentation
 
@@ -56,6 +57,7 @@ Full docs with feature lists, how-it-works notes and technical notes are on the 
 - [Killstreak script](https://mixutin.github.io/lunarium-roblox-luas/killstreak/) — ESP, aim assist, silent aim
 - [Saber Simulator script](https://mixutin.github.io/lunarium-roblox-luas/sabersim/)
 - [Snipe For Anime script](https://mixutin.github.io/lunarium-roblox-luas/snipeforanime/) - auto snipe, auto train with x2 tap boost, auto equip best, upgrades, lucky wheel, full AFK loop
+- [Counter Duels script](https://mixutin.github.io/lunarium-roblox-luas/counterduels/) - player ESP, silent aim with FOV circle, recoil control, third person, spinbot + pitch down anti-aim
 - [Drag a Zombie Home script](https://mixutin.github.io/lunarium-roblox-luas/dragazombie/) - zombie ESP, safe auto fight with guard parry and abilities, drag home, smart pen replacement, auto collect money, automatic upgrades, heart auto-click, full AFK loop
 
 ## Documentation for developers

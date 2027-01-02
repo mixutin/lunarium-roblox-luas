@@ -5,7 +5,7 @@ local genv = (type(getgenv) == "function" and getgenv()) or _G
 
 
 local HUB_NAME = "lunarium"
-local HUB_VERSION = "1.9.0"
+local HUB_VERSION = "1.10.0"
 local HUB_KEY = "LunariumHub"
 local BASE_URL = "https://raw.githubusercontent.com/mixutin/lunarium-roblox-luas/main"
 local HOST = string.match(BASE_URL, "^https?://(.+)$") or BASE_URL
@@ -24,6 +24,7 @@ local GAMES = {
 	[122446657157717] = { Name = "Sniper Arena", Path = "/games/sniperarena.lua" },
 	[119259569670784] = { Name = "Sniper Arena", Path = "/games/sniperarena.lua" },
 	[110301899020581] = { Name = "Drag a Zombie Home", Path = "/games/dragazombie.lua" },
+	[132370404543881] = { Name = "Counter Duels", Path = "/games/counterduels.lua" },
 }
 
 local function log(...)
