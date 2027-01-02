@@ -1,8 +1,10 @@
 # Counter Duels Script
 
-**Free Lunarium hub script for Counter Duels** - Player ESP with custom colours, name tags, chams and floating particles, silent aim with FOV circle, visibility-gated auto shoot, recoil control, third person camera, spinbot, pitch down anti-aim, no flash, night mode, kill effects and one-click **HvH** / **Legit** presets.
+**Free Lunarium hub script for Counter Duels** - Player ESP with custom colours, name tags, chams and floating particles, silent aim with FOV circle, visibility-gated auto shoot, recoil control, third person camera, spinbot, pitch down anti-aim, no flash, night mode, kill effects and one-click **HvH** / **Semi Legit** / **Legit** presets.
 
-**PlaceId:** `132370404543881` | **Version:** 1.2.0 | **Menu key:** `RightShift`
+> **Work in progress:** this script is actively being built and tuned. Features work in live matches but behaviour, defaults and payloads can change between versions - see the [build log blog post](/blog/counter-duels/).
+
+**PlaceId:** `132370404543881` | **Version:** 1.3.0 | **Menu key:** `RightShift`
 
 ## Load
 
@@ -22,6 +24,7 @@ The hub detects Counter Duels and loads the script automatically. You can also r
 - **FOV circle:** draws the aimbot area around the centre of the screen.
 - **Auto shoot (visible only):** fires automatically when a **visible** enemy is inside the red auto shoot circle. It always runs a line of sight check from your camera to the enemy hit point, so it never fires through walls, crates or other cover - it only shoots when the enemy is actually in view. Adjustable FOV radius and max distance, with its own circle on screen.
 - **HvH Preset:** turns on the full HvH setup: ESP (box, name, distance, health, head dot, chams), silent aim (FOV 260, max distance 500, Head, visibility check, FOV circle), auto shoot when visible (FOV 140, max distance 450), recoil control (no recoil + recoil compensation), third person, spinbot (720 deg/s), pitch down anti-aim and no flash.
+- **Semi Legit Preset:** the middle ground with silent aim + ESP: ESP (box, name tag + background, distance, health, head dot, no chams/particles), silent aim (FOV 120, max distance 400, Head, visibility check, no FOV circle), recoil control, no flash and kill effects. No auto shoot, spinbot, pitch down or third person.
 - **Legit Preset:** a subtle setup for normal play: ESP (box, name tag with background, distance, health, head dot, no chams/particles), small 50px silent aim with Head and visibility check and no FOV circle, recoil control, no flash and kill effects. No auto shoot, spinbot, pitch down or third person.
 - **Recoil control:** *No recoil (steady view)* stops the camera from kicking up while spraying, and *Recoil compensation* pre-compensates redirected shots for the game's recoil pattern so they still land while spraying.
 - **Third person:** moves the camera behind your character while the game is in first person, with an adjustable camera distance and a wall check so the camera does not clip through walls.
@@ -29,17 +32,17 @@ The hub detects Counter Duels and loads the script automatically. You can also r
 - **No flash:** hides the flashbang whiteout on your screen.
 - **Night mode:** darkens the whole map - dim blue ambient light, night clock (0), lower brightness/exposure and a cool blue colour correction. Restores the original lighting when turned off or when the script unloads.
 - **Kill effects:** whenever you eliminate an enemy, a screen effect plays at the kill location (or at the crosshair if the enemy is off screen): a **KILL** / **HEADSHOT** popup with the victim's name, a particle burst, expanding shockwave rings and lightning bolts. Pick the colour and the style (All, Burst, Shockwave or Lightning).
-- **Notifications, config save/load/reset and unload**, plus one-click **HvH Preset**, **Legit Preset**, **Start Aimbot** and **Panic stop** buttons on the Overview tab.
+- **Notifications, config save/load/reset and unload**, plus one-click **HvH Preset**, **Legit Preset**, **Semi Legit Preset**, **Start Aimbot** and **Panic stop** buttons on the Overview tab.
 
 ## Menu tabs
 
 | Tab | What is inside |
 | --- | --- |
-| **Overview** | HvH Preset, Legit Preset, Start Aimbot and Panic stop buttons, live status and session stats (phase, weapon, shots, redirected shots, auto shoot bursts, kills, ESP targets) |
+| **Overview** | HvH Preset, Legit Preset, Semi Legit Preset, Start Aimbot and Panic stop buttons, live status and session stats (phase, weapon, shots, redirected shots, auto shoot bursts, kills, ESP targets) |
 | **Player ESP** | Player ESP toggle, box, box fill, name tag, name tag background, distance, health bar, head marker, tracer, max distance, text size; Colours (ESP colour, name tag colour); Chams (toggle, cham colour, fill opacity, outline transparency); Floating particles (toggle, colour, count) |
 | **Aimbot** | Silent aim toggle, FOV radius, max distance, hit part (Head / Torso / Closest), visibility check, FOV circle, status; Auto Shoot section (Auto shoot when visible, FOV radius, max distance, circle, status); Recoil Control section (No recoil, Recoil compensation) |
 | **Extras** | Third person + camera distance, Anti-Aim (HvH) section: Spinbot + spin speed, Pitch down; Visuals: No flash, Night mode; Kill effects: toggle, colour, style |
-| **Configs** | HvH Preset, Legit Preset, config file info, Save config now, Reload saved config, Reset to defaults |
+| **Configs** | HvH Preset, Semi Legit Preset, Legit Preset, config file info, Save config now, Reload saved config, Reset to defaults |
 | **Settings** | Notifications, Panic stop, Unload |
 
 ## How it works

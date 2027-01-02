@@ -4,6 +4,11 @@ All notable changes to Lunarium. The canonical file is [`CHANGELOG.md`](https://
 
 ## 2027-01-02
 
+### Counter Duels 1.3.0 - Semi Legit preset (silent aim + ESP) and work-in-progress blog post
+- **Semi Legit Preset:** middle ground between Legit and HvH: ESP (box, name tag + background, distance, health, head dot, no chams/particles) and silent aim (FOV 120, 400 studs, Head, visibility check, no FOV circle) with recoil control, no flash and kill effects. No auto shoot, spinbot, pitch down or third person.
+- Button added to the Configs tab and Overview quick actions; API `api.SemiLegitPreset()`.
+- New blog post: [Counter Duels: building an HvH-style hub script (work in progress)](/blog/counter-duels/). The Counter Duels page now notes the script is a work in progress.
+
 ### Counter Duels 1.2.0 - Legit preset, Configs tab, visual options, night mode and kill effects
 - **Legit Preset:** subtle setup - ESP (box, name tag + background, distance, health, head dot), small 50px silent aim with Head + visibility check and no FOV circle, recoil control, no flash and kill effects (no auto shoot, spinbot, pitch down or third person).
 - **Configs tab:** new top tab with HvH Preset, Legit Preset, config file info, Save config now, Reload saved config and Reset to defaults.

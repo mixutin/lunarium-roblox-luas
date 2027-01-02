@@ -4,6 +4,11 @@ All notable changes to the Lunarium Roblox script hub are listed here.
 
 ## 2027-01-02
 
+### Counter Duels 1.3.0 - Semi Legit preset (silent aim + ESP) and work-in-progress blog post
+- **Semi Legit Preset:** middle-ground preset with ESP and silent aim: ESP (box, name tag + background, distance, health, head dot, no chams/particles), silent aim (FOV 120, max distance 400, Head, visibility check, no FOV circle), recoil control, no flash and kill effects. No auto shoot, spinbot, pitch down or third person.
+- **Where:** new **Semi Legit Preset** button in the Configs tab and on the Overview quick actions, plus `api.SemiLegitPreset()`.
+- **Docs:** Counter Duels page marks the script as work in progress and lists the Semi Legit preset; new build log blog post [Counter Duels: building an HvH-style hub script (work in progress)](https://mixutin.github.io/lunarium-roblox-luas/blog/counter-duels/).
+
 ### Counter Duels 1.2.0 - Legit preset, Configs tab, visual options, night mode and kill effects
 - **Legit Preset:** subtle setup for normal play - ESP (box, name tag + background, distance, health, head dot, no chams/particles), small 50px silent aim with Head hitbox, visibility check and no FOV circle, recoil control, no flash and kill effects. No auto shoot, spinbot, pitch down or third person.
 - **Configs tab:** new top tab with the **HvH Preset** and **Legit Preset** buttons, config file info, Save config now, Reload saved config and Reset to defaults (moved out of Settings). Presets are also on the Overview quick actions.

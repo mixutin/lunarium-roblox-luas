@@ -29,7 +29,7 @@ Run it in any supported game. The hub reads your game's `PlaceId` and downloads 
 | **Saber Simulator** | `3823781113` | `games/sabersim.lua` | Auto swing, auto sell, instant sell |
 | **Snipe For Anime** | `119411665146303` | `games/snipeforanime.lua` | Auto Snipe wanderers with catch popups, Auto Train with automatic x2 tap boost, Auto Equip Best, dummy/stand/gun upgrades, Auto Place, Auto Sell, Lucky Wheel, gifts, Auto Tutorial and a Full AFK Loop with configurable training and sniping times |
 | **Drag a Zombie Home** | `110301899020581` | `games/dragazombie.lua` | Zombie ESP coloured by danger, safe Auto Fight (guard parry, weapon abilities, crit finishers), drag KO'd zombies home, smart pen replacement, auto collect money, automatic upgrades, heart auto-click, full AFK Loop |
-| **Counter Duels** | `132370404543881` | `games/counterduels.lua` | Player ESP with custom colours, name tags, chams and floating particles, silent aim with FOV circle (Head / Torso / Closest), visible-only auto shoot, recoil control, third person camera, spinbot and pitch down anti-aim, no flash, night mode, kill effects, HvH + Legit presets |
+| **Counter Duels** | `132370404543881` | `games/counterduels.lua` | Player ESP with custom colours, name tags, chams and floating particles, silent aim with FOV circle (Head / Torso / Closest), visible-only auto shoot, recoil control, third person camera, spinbot and pitch down anti-aim, no flash, night mode, kill effects, HvH / Semi Legit / Legit presets (work in progress) |
 
 ## Explore the docs
 

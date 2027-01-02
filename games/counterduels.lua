@@ -231,7 +231,7 @@ local configInfo = nil
 local overviewStatusPara, overviewStatsPara
 local espInfo
 local aimStatusPara, aimStatsPara, autoShootStatusPara
-local applyHvHPreset, applyLegitPreset
+local applyHvHPreset, applyLegitPreset, applySemiLegitPreset
 
 local scheduleSave, saveConfigNow, reloadConfigFromDisk, resetConfigDefaults
 local startAimbot, stopAimbot, panicStop
@@ -1776,6 +1776,49 @@ applyLegitPreset = function()
 	notify("Legit Preset", "Subtle setup: ESP box/name/health, small 50px silent aim with visibility check, recoil control, no flash and kill effects", "crosshair", 6)
 end
 
+applySemiLegitPreset = function()
+	
+	setToggleProgrammatic("espEnabled", true)
+	setToggleProgrammatic("espBox", true)
+	setToggleProgrammatic("espFill", false)
+	setToggleProgrammatic("espName", true)
+	setToggleProgrammatic("espNameBg", true)
+	setToggleProgrammatic("espDistance", true)
+	setToggleProgrammatic("espHealth", true)
+	setToggleProgrammatic("espHeadDot", true)
+	setToggleProgrammatic("espTracer", false)
+	setToggleProgrammatic("espHighlight", false)
+	setToggleProgrammatic("espParticles", false)
+	setSliderProgrammatic("espMaxDist", 450)
+	setSliderProgrammatic("espTextSize", 15)
+	
+	setSliderProgrammatic("aimFov", 120)
+	setSliderProgrammatic("aimMaxDist", 400)
+	setDropdownProgrammatic("aimBone", "Head")
+	setToggleProgrammatic("aimVisibleCheck", true)
+	setToggleProgrammatic("aimShowFov", false)
+	
+	setToggleProgrammatic("noRecoil", true)
+	setToggleProgrammatic("recoilComp", true)
+	
+	releaseAutoShoot()
+	setToggleProgrammatic("autoShoot", false)
+	
+	setToggleProgrammatic("thirdPerson", false)
+	setToggleProgrammatic("spinbot", false)
+	setToggleProgrammatic("pitchDown", false)
+	setToggleProgrammatic("noFlash", true)
+	setToggleProgrammatic("killEffects", true)
+	
+	cfg.aimEnabled = true
+	startAimbot(true)
+	setToggleProgrammatic("aimEnabled", true)
+	if scheduleSave then
+		scheduleSave()
+	end
+	notify("Semi Legit Preset", "ESP (box, name tag, health, distance, head dot) + silent aim (FOV 120, 400 studs, Head, visibility check) with recoil control, no flash and kill effects", "crosshair", 6)
+end
+
 for _, key in ipairs({ SCRIPT_KEY }) do
 	local old = genv[key]
 	if type(old) == "table" and type(old.Unload) == "function" then
@@ -2138,7 +2181,7 @@ local overviewTab = addTab({ Title = "Overview", Icon = "house" })
 local heroSection = overviewTab:Section({ Title = "lunarium.space" })
 heroSection:Paragraph({
 	Title = "Counter Duels",
-	Desc = "Player ESP with custom colours, name tags, chams and floating particles, silent aim that redirects your shots to the best enemy inside your FOV circle, auto shoot that only fires when the enemy is visible, recoil control, third person, spinbot, pitch down anti-aim, no flash, night mode and kill effects.\nUse the HvH Preset or Legit Preset buttons (or the Configs tab) to set everything up in one click.\nPress RightShift to open or close the menu.",
+	Desc = "Player ESP with custom colours, name tags, chams and floating particles, silent aim that redirects your shots to the best enemy inside your FOV circle, auto shoot that only fires when the enemy is visible, recoil control, third person, spinbot, pitch down anti-aim, no flash, night mode and kill effects.\nUse the HvH, Semi Legit or Legit Preset buttons (or the Configs tab) to set everything up in one click.\nPress RightShift to open or close the menu.",
 })
 heroSection:Paragraph({
 	Title = "Disclaimer",
@@ -2161,6 +2204,14 @@ quickSection:Button({
 	Icon = "shield",
 	Callback = function()
 		applyLegitPreset()
+	end,
+})
+quickSection:Button({
+	Title = "Semi Legit Preset",
+	Desc = "Middle ground: ESP with name tags and health, 120px silent aim with visibility check, recoil control, no flash and kill effects (no auto shoot, spinbot, pitch down or third person)",
+	Icon = "eye",
+	Callback = function()
+		applySemiLegitPreset()
 	end,
 })
 quickSection:Button({
@@ -2313,6 +2364,14 @@ presetSection:Button({
 	Icon = "shield",
 	Callback = function()
 		applyLegitPreset()
+	end,
+})
+presetSection:Button({
+	Title = "Semi Legit Preset",
+	Desc = "Middle ground: ESP (box, name tag + background, distance, health, head dot, no chams), silent aim (FOV 120, 400 studs, Head, visibility check, no FOV circle), recoil control, no flash and kill effects (no auto shoot, spinbot, pitch down or third person)",
+	Icon = "crosshair",
+	Callback = function()
+		applySemiLegitPreset()
 	end,
 })
 local configSection = configsTab:Section({
@@ -2849,6 +2908,9 @@ end
 api.LegitPreset = function()
 	applyLegitPreset()
 end
+api.SemiLegitPreset = function()
+	applySemiLegitPreset()
+end
 api.TestKillEffect = function(headshot)
 	spawnKillEffect(runtime.aimPoint, headshot == true, "TestEnemy")
 end
@@ -2867,7 +2929,7 @@ api.Refresh = function()
 	renderFov()
 end
 api.Button = true
-api.Version = "1.2.0"
+api.Version = "1.3.0"
 genv[SCRIPT_KEY] = api
 
 log("Loaded. Press RightShift to toggle the menu; Unload is in Settings.")
