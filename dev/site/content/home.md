@@ -35,7 +35,7 @@ Run it in any supported game. The hub reads your game's `PlaceId` and downloads 
 - **Script docs:** [Knife For Animals](/knifeforanimals/) · [Fisch](/fisch/) · [Steal An Egg](/stealanegg/) · [Gakuran](/gakuran/) · [Rivals](/rivals/) · [Killstreak](/killstreak/) · [Saber Simulator](/sabersim/), [Snipe For Anime](/snipeforanime/), [Drag a Zombie Home](/dragazombie/)
 - **Development:** [How we make the scripts](/dev/) · [Decompilation guide](/dev/decompiling/) · [Decompiled game docs](/dev/decompiled/) · [Tools](/dev/tools/) · [OpenCode skills](/dev/skills/)
 - **Community:** [Requests & suggestions board](/board/) — send game requests and feature ideas, vote with 👍 on GitHub
-- **Blog:** [Fisch New Years 2027 update guide](/blog/fisch-new-years-2027/) · [How we made everything](/blog/)
+- **Blog:** [Drag a Zombie Home build log - interrupted by a ban](/blog/drag-a-zombie-home/) · **Blog:** [Fisch New Years 2027 update guide](/blog/fisch-new-years-2027/) · [How we made everything](/blog/)
 - **Project:** [Changelog](/changelog/) · [Contributing](/contributing/) · [Disclaimer](/disclaimer/)
 
 ## Why Lunarium?

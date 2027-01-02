@@ -2,7 +2,7 @@
 
 *A behind-the-scenes blog about building a multi-game Roblox script hub, researching games with decompilation and live probes, and open-sourcing every tool we use.*
 
-> **Newest post:** [Automating all of Fisch so I never have to play to get good](/blog/automating-all-of-fisch/) - why the hub is being built to automate the whole Fisch grind, what already works (Auto Fish, Money Farm, Tryhard Rod, Keepers Altar, Relic Farm, Aurora Totem Hunter, NPC/location teleports) and the roadmap.
+> **Newest post:** [Drag a Zombie Home: building the hub script until a ban interrupted testing](/blog/drag-a-zombie-home/) - how the Drag a Zombie Home script was built and tested live, and why the work stopped when the testing account got banned.
 
 ## Where it started
 
