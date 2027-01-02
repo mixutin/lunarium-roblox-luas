@@ -61,7 +61,8 @@
 <a class="nav-link" href="../dev/decompiled/snipeforanime/" data-nav>Snipe For Anime internals</a>
 <a class="nav-link" href="../dev/tools/" data-nav>Tools &amp; probes</a>
 <a class="nav-link" href="../dev/skills/" data-nav>OpenCode skills</a></div>
-<div class="nav-section"><div class="nav-title">Blog</div><a class="nav-link" href="../blog/counter-duels/" data-nav>Counter Duels build log</a>
+<div class="nav-section"><div class="nav-title">Blog</div><a class="nav-link" href="../blog/counter-duels-fun/" data-nav>Counter Duels is really fun</a>
+<a class="nav-link" href="../blog/counter-duels/" data-nav>Counter Duels build log</a>
 <a class="nav-link" href="../blog/drag-a-zombie-home/" data-nav>Drag a Zombie Home build log</a>
 <a class="nav-link" href="../blog/automating-all-of-fisch/" data-nav>Automating all of Fisch</a>
 <a class="nav-link" href="../blog/fisch-new-years-2027/" data-nav>Fisch New Years 2027 guide</a>
@@ -80,7 +81,7 @@
       <article class="markdown">
 <h1 id="how-we-made-the-lunarium-scripts-and-everything-else">How we made the Lunarium scripts (and everything else)<a class="anchor" href="#how-we-made-the-lunarium-scripts-and-everything-else" aria-hidden="true">#</a></h1>
 <p><em>A behind-the-scenes blog about building a multi-game Roblox script hub, researching games with decompilation and live probes, and open-sourcing every tool we use.</em></p>
-<blockquote><p><strong>Newest post:</strong> <a href="../blog/counter-duels/">Counter Duels: building an HvH-style hub script (work in progress)</a> - how the Counter Duels ESP, silent aim, recoil control, spinbot anti-aim, night mode, kill effects and HvH / Semi Legit / Legit presets were built, and why it is still a work in progress.<br><br><strong>Previous post:</strong> <a href="../blog/drag-a-zombie-home/">Drag a Zombie Home: building the hub script until a ban interrupted testing</a> - how the Drag a Zombie Home script was built and tested live, and why the work stopped when the testing account got banned.</p></blockquote>
+<blockquote><p><strong>Newest post:</strong> <a href="../blog/counter-duels-fun/">Counter Duels with the hub script is honestly really fun</a> - a quick, casual post about why the Counter Duels script is a blast: silent aim, kill effects, night mode, chams, floating particles, ranked bot duels and the presets.<br><br><strong>Build log:</strong> <a href="../blog/counter-duels/">Counter Duels: building an HvH-style hub script (work in progress)</a> - how the Counter Duels ESP, silent aim, recoil control, spinbot anti-aim, night mode, kill effects and HvH / Semi Legit / Legit presets were built, and why it is still a work in progress.<br><br><strong>Previous post:</strong> <a href="../blog/drag-a-zombie-home/">Drag a Zombie Home: building the hub script until a ban interrupted testing</a> - how the Drag a Zombie Home script was built and tested live, and why the work stopped when the testing account got banned.</p></blockquote>
 <h2 id="where-it-started">Where it started<a class="anchor" href="#where-it-started" aria-hidden="true">#</a></h2>
 <p>Lunarium began as a small collection of Roblox scripts shared with friends: a Fisch automation hub, a Gakuran combat suite, Rivals and Killstreak aim tools, and a tiny Saber Simulator helper. They all shared the same idea — a clean <a href="https://github.com/Footagesus/WindUI" target="_blank" rel="noopener">WindUI</a> menu with a blue dark theme, instant startup (no loading animation), per-game saved config, and public API functions under <code>getgenv().LunariumSpace</code>.</p>
 <p>At first the hub and games were served from a Cloudflare worker. Later we moved everything to <strong>GitHub</strong>:</p>

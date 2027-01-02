@@ -2,7 +2,9 @@
 
 *A behind-the-scenes blog about building a multi-game Roblox script hub, researching games with decompilation and live probes, and open-sourcing every tool we use.*
 
-> **Newest post:** [Counter Duels: building an HvH-style hub script (work in progress)](/blog/counter-duels/) - how the Counter Duels ESP, silent aim, recoil control, spinbot anti-aim, night mode, kill effects and HvH / Semi Legit / Legit presets were built, and why it is still a work in progress.
+> **Newest post:** [Counter Duels with the hub script is honestly really fun](/blog/counter-duels-fun/) - a quick, casual post about why the Counter Duels script is a blast: silent aim, kill effects, night mode, chams, floating particles, ranked bot duels and the presets.
+>
+> **Build log:** [Counter Duels: building an HvH-style hub script (work in progress)](/blog/counter-duels/) - how the Counter Duels ESP, silent aim, recoil control, spinbot anti-aim, night mode, kill effects and HvH / Semi Legit / Legit presets were built, and why it is still a work in progress.
 >
 > **Previous post:** [Drag a Zombie Home: building the hub script until a ban interrupted testing](/blog/drag-a-zombie-home/) - how the Drag a Zombie Home script was built and tested live, and why the work stopped when the testing account got banned.
 
