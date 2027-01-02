@@ -2,6 +2,23 @@
 
 All notable changes to the Lunarium Roblox script hub are listed here.
 
+## 2027-01-02
+
+### Drag a Zombie Home 1.0.0 - new game hub script
+- **New game:** Drag a Zombie Home (`PlaceId 110301899020581`) added to `hub.lua` (hub version 1.9.0) with [`games/dragazombie.lua`](https://raw.githubusercontent.com/mixutin/lunarium-roblox-luas/main/games/dragazombie.lua).
+- **Zombie ESP:** Highlights + Billboard labels showing kind, level, money per second and distance, coloured by the game's danger rating (green = safe, yellow = medium, red = deadly). Optional "Safe zombies only" filter and penned zombie toggle.
+- **Auto Fight (safe by default):** flies to zombies that are safe to beat (`Progress.danger == 1`), prefers the highest $/s, only fights Walker and Runner zombies by default, avoids targets with deadly zombies nearby, and moves on if a fight takes too long.
+- **Guard parry + crit finisher:** reads the zombie's `LockAt` timer and raises the game's guard just before the hit lands for a zero-damage parry, then triggers the real critical finisher through the game's own weapon module (`GameClient.<Weapon>`: `moves.m1()`, `moves[skillId]()`, `guard(true/false)`).
+- **Weapon abilities:** casts unlocked weapon skills (Spinning Kick, Leaping Kicks, Suplex, Rising Kick for Knuckles) while the target is staggered.
+- **Never dies safety:** watches HP every tick, retreats to the pen to heal below the Retreat HP % slider and resumes above the Resume HP % slider.
+- **Heart auto-click (death minigame):** taps every heart target in the knocked revive minigame via the game's `HeartLook.touched` handler and revives automatically.
+- **Drag home + auto pen:** grabs KO'd zombies when the grab window opens (`Remotes.LetGo "grab"`), carries them to the pen and lets the pen accept them.
+- **Smart pen replacement:** when the pen is full, compares the new zombie's income with your lowest income penned zombie, teleports to the worst one, sells it to free a slot and pens the new zombie - only if the new one is better. Otherwise the script only hunts for zombies better than your worst penned zombie.
+- **Auto collect money:** teleports to your base coin pad (`CoinFace`, tag `CampCoins`) to collect accumulated income after each delivery and every few seconds while idle.
+- **Automatic upgrades:** auto buys pen slots (`Remotes.Pen "buySlot"`), weapon skill tiers (`Remotes.Shop:InvokeServer("skill", weaponId)`) and optionally the next money weapon (`Remotes.Shop:InvokeServer("weapon", weaponId)`), with a live "Next upgrade" cost line in the Pen & Sell tab.
+- **Pen & Sell + AFK Loop:** auto sells penned zombies under the sell income limit, auto equips the best owned weapon, and a Full AFK Loop cycles fight -> drag home -> collect -> sell.
+- **Docs:** new [Drag a Zombie Home page](https://mixutin.github.io/lunarium-roblox-luas/dragazombie/) and README entry.
+
 ## 2027-01-01
 
 ### Fisch 1.9.0 - Auto Tryhard Rod (RoRed's The True Tryhard), saved fishing spot + Onirifalx planned

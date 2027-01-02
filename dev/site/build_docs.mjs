@@ -31,6 +31,7 @@ const SECTIONS = [
       { slug: "sabersim", file: "sabersim.md", title: "Saber Simulator", nav: "Saber Simulator", desc: "Free Saber Simulator script: auto swing, auto sell, instant sell.", script: "games/sabersim.lua" },
       { slug: "stealanegg", file: "stealanegg.md", title: "Steal An Egg", nav: "Steal An Egg", desc: "Free Steal An Egg script: Auto Steal best egg, Ground Glide + Speed Boost, Auto Treadmill Speed Power, Auto Place & Hatch, Auto Equip Best, trails, upgrades and full AFK loop.", script: "games/stealanegg.lua" },
       { slug: "snipeforanime", file: "snipeforanime.md", title: "Snipe For Anime", nav: "Snipe For Anime", desc: "Free Snipe For Anime script: Auto Snipe, Auto Train with x2 tap boost, Auto Equip Best, dummy/stand/gun upgrades, Lucky Wheel, Auto Tutorial and full AFK loop with training and sniping times.", script: "games/snipeforanime.lua" },
+      { slug: "dragazombie", file: "dragazombie.md", title: "Drag a Zombie Home", nav: "Drag a Zombie Home", desc: "Free Drag a Zombie Home script: Zombie ESP, Auto Fight with guard parry, weapon abilities and crit finishers, drag KO'd zombies home, smart pen replacement, auto collect money, automatic pen slot and skill upgrades, heart auto-click and full AFK loop.", script: "games/dragazombie.lua" },
     ],
   },
   {

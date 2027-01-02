@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Drag a Zombie Home | Lunarium Docs</title>
+<meta name="description" content="Free Drag a Zombie Home script: Zombie ESP, Auto Fight with guard parry, weapon abilities and crit finishers, drag KO'd zombies home, smart pen replacement, auto collect money, automatic pen slot and skill upgrades, heart auto-click and full AFK loop.">
+<meta name="robots" content="index, follow">
+<meta name="author" content="lunarium">
+<link rel="canonical" href="https://mixutin.github.io/lunarium-roblox-luas/dragazombie/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Lunarium Docs">
+<meta property="og:title" content="Drag a Zombie Home | Lunarium Docs">
+<meta property="og:description" content="Free Drag a Zombie Home script: Zombie ESP, Auto Fight with guard parry, weapon abilities and crit finishers, drag KO'd zombies home, smart pen replacement, auto collect money, automatic pen slot and skill upgrades, heart auto-click and full AFK loop.">
+<meta property="og:url" content="https://mixutin.github.io/lunarium-roblox-luas/dragazombie/">
+<meta property="og:image" content="https://mixutin.github.io/lunarium-roblox-luas/assets/social-preview.png">
+<meta property="og:image:width" content="1280">
+<meta property="og:image:height" content="640">
+<meta property="og:image:alt" content="lunarium.space — Roblox Script Hub banner">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://mixutin.github.io/lunarium-roblox-luas/assets/social-preview.png">
+<link rel="icon" type="image/png" href="../assets/logo.png">
+<link rel="apple-touch-icon" href="../assets/logo-512.png">
+<link rel="stylesheet" href="../assets/style.css?v=aeb2bfdc00">
+<script>(function(){try{var t=localStorage.getItem('lunarium-theme');if(t)document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Lunarium Drag a Zombie Home Script","operatingSystem":"Roblox","applicationCategory":"GameApplication","url":"https://mixutin.github.io/lunarium-roblox-luas/dragazombie/","downloadUrl":"https://raw.githubusercontent.com/mixutin/lunarium-roblox-luas/main/games/dragazombie.lua","description":"Free Drag a Zombie Home script: Zombie ESP, Auto Fight with guard parry, weapon abilities and crit finishers, drag KO'd zombies home, smart pen replacement, auto collect money, automatic pen slot and skill upgrades, heart auto-click and full AFK loop.","isAccessibleForFree":true,"license":"https://opensource.org/license/0bsd","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}</script>
+</head>
+<body>
+<header class="topbar">
+  <button class="icon-btn menu-btn" id="menuBtn" aria-label="Open navigation"><span></span><span></span><span></span></button>
+  <a class="brand" href="../"><img class="brand-logo" src="../assets/logo.png" alt="lunarium logo" width="30" height="30" style="width:30px;height:30px;object-fit:contain;display:block"><span class="brand-name">lunarium</span><span class="brand-badge">docs</span></a>
+  <div class="search-wrap"><input id="navSearch" type="search" placeholder="Search documentation..." autocomplete="off" aria-label="Search documentation"><kbd>/</kbd></div>
+  <div class="topbar-actions">
+    <a class="top-link" href="https://github.com/mixutin/lunarium-roblox-luas" target="_blank" rel="noopener">GitHub</a>
+    <button class="icon-btn" id="themeBtn" aria-label="Toggle dark mode" title="Toggle light / dark">◐</button>
+  </div>
+</header>
+<div class="layout">
+  <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+  <aside class="sidebar" id="sidebar">
+    <nav class="nav" aria-label="Documentation">
+      <div class="nav-section"><div class="nav-title">Getting started</div><a class="nav-link" href="../" data-nav>Introduction</a></div>
+<div class="nav-section"><div class="nav-title">Scripts</div><a class="nav-link" href="../knifeforanimals/" data-nav>Knife For Animals</a>
+<a class="nav-link" href="../fisch/roadmap/" data-nav>Fisch roadmap</a>
+<a class="nav-link" href="../fisch/" data-nav>Fisch</a>
+<a class="nav-link" href="../gakuran/" data-nav>Gakuran</a>
+<a class="nav-link" href="../rivals/" data-nav>Rivals</a>
+<a class="nav-link" href="../killstreak/" data-nav>Killstreak</a>
+<a class="nav-link" href="../sabersim/" data-nav>Saber Simulator</a>
+<a class="nav-link" href="../stealanegg/" data-nav>Steal An Egg</a>
+<a class="nav-link" href="../snipeforanime/" data-nav>Snipe For Anime</a>
+<a class="nav-link active" href="../dragazombie/" data-nav>Drag a Zombie Home</a></div>
+<div class="nav-section"><div class="nav-title">Development</div><a class="nav-link" href="../dev/" data-nav>How we make the scripts</a>
+<a class="nav-link" href="../dev/decompiling/" data-nav>Decompiling games</a>
+<a class="nav-link" href="../dev/decompiled/" data-nav>Decompiled game docs</a>
+<a class="nav-link" href="../dev/decompiled/knifeforanimals/" data-nav>Knife For Animals internals</a>
+<a class="nav-link" href="../dev/decompiled/fisch/" data-nav>Fisch internals</a>
+<a class="nav-link" href="../dev/decompiled/gakuran/" data-nav>Gakuran internals</a>
+<a class="nav-link" href="../dev/decompiled/stealanegg/" data-nav>Steal An Egg internals</a>
+<a class="nav-link" href="../dev/decompiled/snipeforanime/" data-nav>Snipe For Anime internals</a>
+<a class="nav-link" href="../dev/tools/" data-nav>Tools &amp; probes</a>
+<a class="nav-link" href="../dev/skills/" data-nav>OpenCode skills</a></div>
+<div class="nav-section"><div class="nav-title">Blog</div><a class="nav-link" href="../blog/automating-all-of-fisch/" data-nav>Automating all of Fisch</a>
+<a class="nav-link" href="../blog/fisch-new-years-2027/" data-nav>Fisch New Years 2027 guide</a>
+<a class="nav-link" href="../blog/" data-nav>How we made the hub</a></div>
+<div class="nav-section"><div class="nav-title">Community</div><a class="nav-link" href="../board/" data-nav>Requests &amp; suggestions</a></div>
+<div class="nav-section"><div class="nav-title">Project</div><a class="nav-link" href="../changelog/" data-nav>Changelog</a>
+<a class="nav-link" href="../contributing/" data-nav>Contributing</a>
+<a class="nav-link" href="../disclaimer/" data-nav>Disclaimer &amp; License</a></div>
+      <div class="no-results" id="noResults" hidden>No matching pages</div>
+    </nav>
+    <div class="sidebar-foot">Free software under <strong>0BSD</strong> · copy anything</div>
+  </aside>
+  <main class="main">
+    <div class="content-wrap">
+      
+      <article class="markdown">
+<h1 id="drag-a-zombie-home-script">Drag a Zombie Home Script<a class="anchor" href="#drag-a-zombie-home-script" aria-hidden="true">#</a></h1>
+<p><strong>Free Lunarium hub script for Drag a Zombie Home</strong> - Zombie ESP, Auto Fight (guard-parry, weapon abilities, crit finishers, fly to safe zombies, drag KO'd zombies home), Pen &amp; Sell with smart replacement, auto collect money, automatic upgrades, heart auto-click for the death minigame and a full AFK loop.</p>
+<p><strong>PlaceId:</strong> <code>110301899020581</code> | <strong>Version:</strong> 1.0.0 | <strong>Menu key:</strong> <code>RightShift</code></p>
+<h2 id="load">Load<a class="anchor" href="#load" aria-hidden="true">#</a></h2>
+<pre><code class="language-lua">loadstring(game:HttpGet(&quot;https://raw.githubusercontent.com/mixutin/lunarium-roblox-luas/main/hub.lua&quot;))()</code></pre>
+<p>The hub detects Drag a Zombie Home and loads the script automatically. You can also run <code>games/dragazombie.lua</code> directly.</p>
+<h2 id="what-it-does">What it does<a class="anchor" href="#what-it-does" aria-hidden="true">#</a></h2>
+<ul><li><strong>Zombie ESP:</strong> highlights every zombie with a label showing kind, level, money per second and distance. Colours follow the game's danger rating: <strong>green = safe</strong> (danger 1), <strong>yellow = medium</strong>, <strong>red = deadly</strong>. Pens can be hidden and the ESP can show safe zombies only.</li><li><strong>Auto Fight (safe by default):</strong> only picks zombies that are safe to fight (<code>Progress.danger == 1</code>), prefers the highest money per second, and by default only fights <strong>Walker and Runner</strong> zombies (Tank, Bruiser, Spewer, Jumper, Splitter, Trapper and SuperSense are skipped so special attacks never catch you off guard). Targets are also skipped if a deadly zombie is close by.</li><li><strong>Guard &amp; Parry:</strong> watches the zombie's <code>LockAt</code> hit timer and raises the game's own guard just before the hit lands. A perfect parry makes the zombie <code>open</code> (parried) with zero damage taken, then the script uses the game's own critical finisher (<code>critStart</code> -&gt; grab -&gt; hits -&gt; release) to knock it out.</li><li><strong>Weapon abilities:</strong> drives your equipped weapon's real module (<code>GameClient.Knuckles</code>, <code>Axe</code>, etc.) and casts your unlocked skills (Spinning Kick, Leaping Kicks, Suplex, Rising Kick for Knuckles) when the zombie is staggered, so you never get locked into an animation while an attack is incoming.</li><li><strong>Never dies (built-in safety):</strong> HP is watched every tick. Below the <strong>Retreat below HP %</strong> slider the script stops fighting, teleports to your pen to heal out of combat and only resumes above the <strong>Resume at HP %</strong> slider. If you do get knocked, the <strong>Heart auto-click</strong> revives you in the death minigame by tapping every heart the instant it appears.</li><li><strong>Drag zombies home:</strong> after a KO, waits for the grab window, grabs the zombie with the same action the game uses (<code>LetGo &quot;grab&quot;</code>), carries it to your pen and lets the pen take it automatically.</li><li><strong>Smart pen replacement:</strong> when the pen is full, the script compares the zombie it just caught with your <strong>lowest income penned zombie</strong>. If the new one is better it teleports to the worst zombie, sells it (freeing a slot) and pens the new one. If the new one is not better it is left alone and the script only hunts for zombies that beat your worst penned zombie. Your money per second keeps going up as you play.</li><li><strong>Auto collect money:</strong> income accumulates on your base coin pad (<code>CoinFace</code>). The script teleports to the pad to collect it after every pen delivery and every <strong>Collect every</strong> seconds while idle.</li><li><strong>Automatic upgrades:</strong> buys the next <strong>pen slot</strong> (<code>Remotes.Pen &quot;buySlot&quot;</code>) whenever you can afford it (more slots = more money per second), the next <strong>weapon skill</strong> for your best weapon (<code>Remotes.Shop &quot;skill&quot;</code>), and optionally the next money weapon (Dagger, Greatsword) with the <strong>Auto buy next weapon</strong> toggle.</li><li><strong>Pen &amp; Sell:</strong> sells penned zombies under your <strong>Sell income limit</strong> automatically and auto equips your strongest owned weapon.</li><li><strong>Full AFK Loop:</strong> one toggle that fights, drags home, collects, sells, replaces and repeats forever with adjustable fight and sell phases.</li></ul>
+<h2 id="menu-tabs">Menu tabs<a class="anchor" href="#menu-tabs" aria-hidden="true">#</a></h2>
+<div class="table-wrap"><table><thead><tr><th>Tab</th><th>What is inside</th></tr></thead><tbody><tr><td><strong>Overview</strong></td><td>Start/Stop Full AFK Loop buttons, live status and session stats (money, income, level, kills, penned, abilities cast)</td></tr><tr><td><strong>Zombie ESP</strong></td><td>Zombie ESP toggle, safe-only filter, show penned, level/income/distance label toggles, max distance slider, tracked counter</td></tr><tr><td><strong>Auto Fight</strong></td><td>Auto Fight toggle, Fly to zombies, Use weapon abilities, Drag KO zombies home, Only Walker and Runner, Avoid deadly neighbours, Max danger (1-3), Neighbour check radius, Retreat below HP %, Resume at HP %, Ability delay, Find target and fly once, status</td></tr><tr><td><strong>Pen &amp; Sell</strong></td><td>Auto Pen &amp; Sell toggle, Sell bad penned zombies, Replace worse zombies, Auto equip best weapon, Sell income limit, Sell bad zombies now, Set/Clear pen spot, pen status with full indicator and worst penned income</td></tr><tr><td><strong>Pen &amp; Sell - Money &amp; Upgrades</strong></td><td>Auto collect money, Collect every slider, Auto buy pen slots, Auto buy weapon skills, Auto buy next weapon, live &quot;Next upgrade&quot; costs</td></tr><tr><td><strong>AFK Loop</strong></td><td>Full AFK Loop toggle, fight phase length, sell phase length, status and cycle counter</td></tr><tr><td><strong>Settings</strong></td><td>Heart auto-click, notifications, config save/reload/reset, Unload</td></tr></tbody></table></div>
+<h2 id="safety-rules">Safety rules<a class="anchor" href="#safety-rules" aria-hidden="true">#</a></h2>
+<p>Use at your own risk. Not responsible for bans. Educational purposes only.</p>
+<ul><li>Default <strong>Max danger</strong> is <code>1</code> (green zombies only). Raising it lets Auto Fight attack harder zombies.</li><li><strong>Only Walker and Runner</strong> is on by default. Heavy and special zombies have slams, leaps and ranged attacks that are not safe to parry with the basic guard, so they are skipped unless you turn this off.</li><li><strong>Avoid deadly neighbours</strong> refuses targets that have a deadly zombie within the neighbour radius.</li><li><strong>Retreat below HP %</strong> (default 50%) teleports home to heal; <strong>Resume at HP %</strong> (default 80%) waits for HP regeneration out of combat.</li><li><strong>Heart auto-click</strong> taps every heart target in the knocked death minigame and revives you automatically.</li></ul>
+<h2 id="how-it-works">How it works<a class="anchor" href="#how-it-works" aria-hidden="true">#</a></h2>
+<ul><li><strong>Combat uses the game's own weapon modules.</strong> The script requires <code>PlayerScripts.GameClient.&lt;Weapon&gt;</code> (the same module the game uses for your equipped tool) and calls its <code>moves.m1()</code>, <code>moves[skillId]()</code> and <code>guard(true/false)</code> functions. All hit detection, combo timing, critical finishers, grab hits and releases are therefore executed by the game's real code instead of guessed remote timings.</li><li><strong>Parry timing:</strong> the script reads the zombie's <code>LockAt</code> server-time attribute and raises the guard when the hit is about to land, then releases it after the parry. The game's guard parry opens the zombie (<code>State=open</code>, <code>OpenHow=parried</code>) so the module's critical attack triggers.</li><li><strong>KO, grab, pen:</strong> a KO zombie is grabbed with <code>Remotes.LetGo:FireServer(&quot;grab&quot;)</code> after its <code>GrabBy</code> attribute appears; the pen auto-accepts the zombie when the dragged zombie is brought to the pen centre (average position of your penned zombies) with a free slot.</li><li><strong>Selling / replacing:</strong> <code>Remotes.Pen:FireServer(&quot;handIn&quot;, zombie)</code> is used both for selling penned zombies and freeing a slot when replacing a worse zombie. The server requires you to be close to that zombie, so the script teleports to the worst penned zombie first.</li><li><strong>Money collection:</strong> the base <code>CoinFace</code> part (tag <code>CampCoins</code>) is the collection pad - standing on it collects accumulated income. The script finds the pad that belongs to your plot base (<code>World.Camp.Bases.Base&lt;Plot&gt;</code>).</li><li><strong>Upgrades:</strong> pen slots use <code>Remotes.Pen &quot;buySlot&quot;</code> and prices from <code>Economy.penPrice(SlotsLevel)</code>; weapon skills use <code>Remotes.Shop:InvokeServer(&quot;skill&quot;, weaponId)</code> with prices from <code>Economy.skillPrice</code>; weapons use <code>Remotes.Shop:InvokeServer(&quot;weapon&quot;, weaponId)</code> with <code>Economy.weaponPrice</code>.</li><li><strong>Heart minigame:</strong> requires the game's <code>GameClient.HeartLook</code> module; the script calls <code>HeartLook.touched(target)</code> for every active heart target, which is the same handler the game uses for mouse clicks.</li><li><strong>Config:</strong> inactive settings are saved through WindUI's config manager (<code>lunarium/config/dragazombie.json</code>). Active toggles (Auto Fight, Auto Pen &amp; Sell, Full AFK Loop) are never saved and never auto-start from config.</li></ul>
+      </article>
+      <nav class="pager">
+    <a class="pager-prev" href="../snipeforanime/"><span>Previous</span><strong>Snipe For Anime</strong></a>
+    <a class="pager-next" href="../dev/"><span>Next</span><strong>How we make the scripts</strong></a>
+  </nav>
+      <footer class="site-footer">
+        <span>lunarium · free &amp; open source under 0BSD · tested on <a href="https://projectfrost.live/" target="_blank" rel="noopener">Project Frost</a> (free) and <a href="https://volt.rs/" target="_blank" rel="noopener">Volt</a> (paid)</span>
+        <span>Use at your own risk — not responsible for bans. Educational purposes and learning only.</span>
+      </footer>
+    </div>
+    <aside class="toc"><div class="toc-title">On this page</div><a href="#load">Load</a><a href="#what-it-does">What it does</a><a href="#menu-tabs">Menu tabs</a><a href="#safety-rules">Safety rules</a><a href="#how-it-works">How it works</a></aside>
+  </main>
+</div>
+<script src="../assets/app.js?v=aeb2bfdc00"></script>
+
+</body>
+</html>
