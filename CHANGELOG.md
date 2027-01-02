@@ -4,6 +4,17 @@ All notable changes to the Lunarium Roblox script hub are listed here.
 
 ## 2027-01-02
 
+### Ascendia Online 1.0.0 - new game hub script (Auto Quests, quest picker, chests, teleports) + decompilation notes
+- **New game:** Ascendia Online (`PlaceId 99739404483021`) added to `hub.lua` (hub version 1.11.0) with [`games/ascendia.lua`](https://raw.githubusercontent.com/mixutin/lunarium-roblox-luas/main/games/ascendia.lua).
+- **Auto Quests:** takes the quests you picked from the quest boards on your floor (`Quests` NetRay request, `Action = "Take"`), teleports next to the mobs for each active quest in `Workspace.Alive.Mobs`, lets the game's own combat defeat them, and repeats. It skips quests already taken in the current 15-minute board window and checks every board on your floor for your picked quests.
+- **Quest picker:** searchable list of every repeatable Defeat quest in the game (154 quests across floors 1-3, tiers F/C/B/A/S). Search by quest name, mob, tier or floor; toggle the quests to farm; picks are saved in the config. Quests offered on a board right now are marked "ON A BOARD NOW".
+- **Uses the game's own Auto M1 + Auto skills:** flips the official `AutoM1` / `AutoSkills` settings through the game's Settings controller while farming (AutoFarm controller then draws the weapon, faces mobs, swings and casts skills) and restores your previous values when stopped. Mob stuck timeout re-positions next to a mob that isn't dying.
+- **Auto open chests:** finds your own unopened chests in `Workspace.QuestChests` (quest rewards and drops), teleports next to them and opens them with the `QuestChest` request (`{ Id = ChestId }`).
+- **Teleport tab:** one-click teleports to NPCs (Lazy Dave, Town Merchant, Blacksmith, Sea Merchant), quest boards (Town Square, The Beach, The High Plateau) and beacons (Town, Beach, Plateau).
+- **Docs + decompilation:** new [Ascendia Online script page](https://mixutin.github.io/lunarium-roblox-luas/ascendia/) and full [Ascendia Online technical notes](https://mixutin.github.io/lunarium-roblox-luas/dev/decompiled/ascendia/) (1,880 client scripts mapped, NetRay request protocol, Quests/QuestChest/Settings/WeaponRequest payloads, offer RNG, chests, AutoFarm, mobs, NPC locations).
+
+## 2027-01-02
+
 ### Counter Duels 1.3.1 - ranked bot duel support
 - **Ranked fix:** ranked matches fill empty slots with `TrainingBot` models under `Workspace.Arenas.<MatchId>` instead of real players, so ESP, silent aim, auto shoot and kill effects found no targets. The enemy list now also scans the current arena for `TrainingBot` models whose `BotTeam` differs from your team (same `hostileBot` rule the game's client uses), using the bot's live body and its `BotNames` / `BotFaces` name.
 - Kill effects also track bots by their `LookUserId` and name.

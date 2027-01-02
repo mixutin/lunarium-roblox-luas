@@ -18,6 +18,7 @@ const files = {
   "games/snipeforanime.lua": "lunarium.snipeforanime.luau",
   "games/dragazombie.lua": "lunarium.dragazombie.luau",
   "games/counterduels.lua": "lunarium.counterduels.luau",
+  "games/ascendia.lua": "lunarium.ascendia.luau",
   "games/grandpa_horseshoe_esp.lua": "fisch-grandpa-crab-esp/grandpa_horseshoe_esp.luau",
 };
 

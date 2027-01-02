@@ -2,7 +2,7 @@
 
 **Free, open-source Roblox scripts — and free software you can copy.**
 
-Lunarium is a multi-game Roblox script hub with loadstring scripts for **Knife For Animals**, **Fisch**, **Steal An Egg**, **Gakuran**, **Rivals**, **Killstreak**, **Saber Simulator**, **Snipe For Anime**, **Drag a Zombie Home** and **Counter Duels**. Every script opens instantly with a WindUI menu, wider window and a horizontally scrollable tab bar at the top. No key system, no ads, no waiting.
+Lunarium is a multi-game Roblox script hub with loadstring scripts for **Knife For Animals**, **Fisch**, **Steal An Egg**, **Gakuran**, **Rivals**, **Killstreak**, **Saber Simulator**, **Snipe For Anime**, **Drag a Zombie Home**, **Counter Duels** and **Ascendia Online**. Every script opens instantly with a WindUI menu, wider window and a horizontally scrollable tab bar at the top. No key system, no ads, no waiting.
 
 > **You are free to copy our scripts and features into your own work.** Everything is released under the **0BSD license** — copy, modify, redistribute or build your own tools from it, with or without attribution.
 
@@ -30,10 +30,11 @@ Run it in any supported game. The hub reads your game's `PlaceId` and downloads 
 | **Snipe For Anime** | `119411665146303` | `games/snipeforanime.lua` | Auto Snipe wanderers with catch popups, Auto Train with automatic x2 tap boost, Auto Equip Best, dummy/stand/gun upgrades, Auto Place, Auto Sell, Lucky Wheel, gifts, Auto Tutorial and a Full AFK Loop with configurable training and sniping times |
 | **Drag a Zombie Home** | `110301899020581` | `games/dragazombie.lua` | Zombie ESP coloured by danger, safe Auto Fight (guard parry, weapon abilities, crit finishers), drag KO'd zombies home, smart pen replacement, auto collect money, automatic upgrades, heart auto-click, full AFK Loop |
 | **Counter Duels** | `132370404543881` | `games/counterduels.lua` | Player ESP with custom colours, name tags, chams and floating particles, silent aim with FOV circle (Head / Torso / Closest), visible-only auto shoot, recoil control, third person camera, spinbot and pitch down anti-aim, no flash, night mode, kill effects, HvH / Semi Legit / Legit presets, ranked bot duels supported (work in progress) |
+| **Ascendia Online** | `99739404483021` | `games/ascendia.lua` | Auto Quests with a searchable picker of every repeatable quest in the game, uses the game's own Auto M1 + Auto skills to defeat the quest mobs, auto open chests, teleports to NPCs (Lazy Dave, Merchant, Blacksmith, Sea Merchant), quest boards and beacons |
 
 ## Explore the docs
 
-- **Script docs:** [Knife For Animals](/knifeforanimals/) · [Fisch](/fisch/) · [Steal An Egg](/stealanegg/) · [Gakuran](/gakuran/) · [Rivals](/rivals/) · [Killstreak](/killstreak/) · [Saber Simulator](/sabersim/), [Snipe For Anime](/snipeforanime/), [Drag a Zombie Home](/dragazombie/), [Counter Duels](/counterduels/)
+- **Script docs:** [Knife For Animals](/knifeforanimals/) · [Fisch](/fisch/) · [Steal An Egg](/stealanegg/) · [Gakuran](/gakuran/) · [Rivals](/rivals/) · [Killstreak](/killstreak/) · [Saber Simulator](/sabersim/), [Snipe For Anime](/snipeforanime/), [Drag a Zombie Home](/dragazombie/), [Counter Duels](/counterduels/), [Ascendia Online](/ascendia/)
 - **Development:** [How we make the scripts](/dev/) · [Decompilation guide](/dev/decompiling/) · [Decompiled game docs](/dev/decompiled/) · [Tools](/dev/tools/) · [OpenCode skills](/dev/skills/)
 - **Community:** [Requests & suggestions board](/board/) — send game requests and feature ideas, vote with 👍 on GitHub
 - **Blog:** [Drag a Zombie Home build log - interrupted by a ban](/blog/drag-a-zombie-home/) · **Blog:** [Fisch New Years 2027 update guide](/blog/fisch-new-years-2027/) · [How we made everything](/blog/)
