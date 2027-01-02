@@ -21,6 +21,8 @@ local GAMES = {
 	[103535523451445] = { Name = "Knife For Animals", Path = "/games/knifeforanimals.lua" },
 	[107778070777162] = { Name = "Steal An Egg", Path = "/games/stealanegg.lua" },
 	[119411665146303] = { Name = "Snipe For Anime", Path = "/games/snipeforanime.lua" },
+	[122446657157717] = { Name = "Sniper Arena", Path = "/games/sniperarena.lua" },
+	[119259569670784] = { Name = "Sniper Arena", Path = "/games/sniperarena.lua" },
 }
 
 local function log(...)
