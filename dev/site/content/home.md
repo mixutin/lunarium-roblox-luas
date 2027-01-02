@@ -2,7 +2,7 @@
 
 **Free, open-source Roblox scripts — and free software you can copy.**
 
-Lunarium is a multi-game Roblox script hub with loadstring scripts for **Knife For Animals**, **Fisch**, **Steal An Egg**, **Gakuran**, **Rivals**, **Killstreak**, **Saber Simulator**, **Snipe For Anime**, **Drag a Zombie Home**, **Counter Duels**, **Ascendia Online** and **Flashpoint**. Every script opens instantly with a WindUI menu, wider window and a horizontally scrollable tab bar at the top. No key system, no ads, no waiting.
+Lunarium is a multi-game Roblox script hub with loadstring scripts for **Knife For Animals**, **Fisch**, **Steal An Egg**, **Gakuran**, **Rivals**, **Killstreak**, **Saber Simulator**, **Snipe For Anime**, **Drag a Zombie Home**, **Counter Duels**, **Ascendia Online**, **Flashpoint** and **Bee Swarm Simulator**. Every script opens instantly with a WindUI menu, wider window and a horizontally scrollable tab bar at the top. No key system, no ads, no waiting.
 
 > **You are free to copy our scripts and features into your own work.** Everything is released under the **0BSD license** — copy, modify, redistribute or build your own tools from it, with or without attribution.
 
@@ -32,10 +32,11 @@ Run it in any supported game. The hub reads your game's `PlaceId` and downloads 
 | **Counter Duels** | `132370404543881` | `games/counterduels.lua` | Player ESP with custom colours, name tags, chams and floating particles, silent aim with FOV circle (Head / Torso / Closest), visible-only auto shoot, recoil control, third person camera, spinbot and pitch down anti-aim, no flash, night mode, kill effects, HvH / Semi Legit / Legit presets, ranked bot duels supported (work in progress) |
 | **Ascendia Online** | `99739404483021` | `games/ascendia.lua` | Auto Quests with a searchable picker of every repeatable quest and miniboss quest (172 quests), auto minibosses (Lazy, Kodo, Butcher, Moonfang...), auto dodge that teleports you out of telegraphed attack rings and back in, uses the game's own Auto M1 + Auto skills to defeat quest mobs, auto open chests, teleports to NPCs (Lazy Dave, Merchant, Blacksmith, Sea Merchant), quest boards and beacons |
 | **Flashpoint** | `13796645198` | `games/flashpoint.lua` | Full autofarm: defeats mission NPCs (crime scenes, Thugs, Snipers, Runners, Speed Dampeners), auto claims daily & weekly quests, redeems the daily reward, and auto spends skill points + rebirth tokens balanced across upgrades |
+| **Bee Swarm Simulator** | `1537690962` | `games/beeswarm.lua` | Auto Claim Hive: finds an unclaimed hive in the Hive Hub, moves to its spawn point and claims it with the game's own ClaimHive event, with a live readout of all 6 hives and their owners (more features coming) |
 
 ## Explore the docs
 
-- **Script docs:** [Knife For Animals](/knifeforanimals/) · [Fisch](/fisch/) · [Steal An Egg](/stealanegg/) · [Gakuran](/gakuran/) · [Rivals](/rivals/) · [Killstreak](/killstreak/) · [Saber Simulator](/sabersim/), [Snipe For Anime](/snipeforanime/), [Drag a Zombie Home](/dragazombie/), [Counter Duels](/counterduels/), [Ascendia Online](/ascendia/), [Flashpoint](/flashpoint/)
+- **Script docs:** [Knife For Animals](/knifeforanimals/) · [Fisch](/fisch/) · [Steal An Egg](/stealanegg/) · [Gakuran](/gakuran/) · [Rivals](/rivals/) · [Killstreak](/killstreak/) · [Saber Simulator](/sabersim/), [Snipe For Anime](/snipeforanime/), [Drag a Zombie Home](/dragazombie/), [Counter Duels](/counterduels/), [Ascendia Online](/ascendia/), [Flashpoint](/flashpoint/), [Bee Swarm Simulator](/beeswarm/)
 - **Development:** [How we make the scripts](/dev/) · [Decompilation guide](/dev/decompiling/) · [Decompiled game docs](/dev/decompiled/) · [Tools](/dev/tools/) · [OpenCode skills](/dev/skills/)
 - **Community:** [Requests & suggestions board](/board/) — send game requests and feature ideas, vote with 👍 on GitHub
 - **Blog:** [Drag a Zombie Home build log - interrupted by a ban](/blog/drag-a-zombie-home/) · **Blog:** [Fisch New Years 2027 update guide](/blog/fisch-new-years-2027/) · [How we made everything](/blog/)

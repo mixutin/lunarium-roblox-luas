@@ -46,6 +46,7 @@ Run it in any supported game. The hub reads your game's `PlaceId` and downloads 
 | **Counter Duels** | `132370404543881` | [`games/counterduels.lua`](https://raw.githubusercontent.com/mixutin/lunarium-roblox-luas/main/games/counterduels.lua) | Player ESP (boxes, name tags, health, tracers, chams) with custom colours and floating particles, silent aim with FOV circle (Head / Torso / Closest), visibility check, visible-only auto shoot, recoil control, third person camera, spinbot + pitch down anti-aim, no flash, night mode, kill effects, HvH / Semi Legit / Legit presets, works in ranked bot duels too (work in progress) |
 | **Ascendia Online** | `99739404483021` | [`games/ascendia.lua`](https://raw.githubusercontent.com/mixutin/lunarium-roblox-luas/main/games/ascendia.lua) | Auto Quests with a searchable picker of every repeatable quest and miniboss quest in the game (172 quests), auto minibosses (Lazy, Kodo, Butcher, Moonfang...), auto dodge that teleports you out of telegraphed attacks and back in, uses the game's own Auto M1 + Auto skills to defeat quest mobs, auto open chests, one-click teleports to NPCs (Lazy Dave, Merchant, Blacksmith, Sea Merchant), quest boards and beacons |
 | **Flashpoint** | `13796645198` | [`games/flashpoint.lua`](https://raw.githubusercontent.com/mixutin/lunarium-roblox-luas/main/games/flashpoint.lua) | Full autofarm: defeats mission NPCs (crime scenes, Thugs, Snipers, Runners, Speed Dampeners) with teleport + punch, auto claims daily & weekly quests, redeems the daily reward, auto spends skill points + rebirth tokens balanced across upgrades |
+| **Bee Swarm Simulator** | `1537690962` | [`games/beeswarm.lua`](https://raw.githubusercontent.com/mixutin/lunarium-roblox-luas/main/games/beeswarm.lua) | Auto Claim Hive: finds an unclaimed hive in the Hive Hub, moves your character onto its spawn point and claims it with the game's own ClaimHive event, with a live readout of every hive and its owner (more features coming) |
 
 ## Script documentation
 
@@ -59,6 +60,7 @@ Full docs with feature lists, how-it-works notes and technical notes are on the 
 - [Killstreak script](https://mixutin.github.io/lunarium-roblox-luas/killstreak/) — ESP, aim assist, silent aim
 - [Saber Simulator script](https://mixutin.github.io/lunarium-roblox-luas/sabersim/)
 - [Snipe For Anime script](https://mixutin.github.io/lunarium-roblox-luas/snipeforanime/) - auto snipe, auto train with x2 tap boost, auto equip best, upgrades, lucky wheel, full AFK loop
+- [Bee Swarm Simulator script](https://mixutin.github.io/lunarium-roblox-luas/beeswarm/) - Auto Claim Hive: finds an unclaimed hive, moves to its platform and claims it with the game's own ClaimHive event
 - [Flashpoint script](https://mixutin.github.io/lunarium-roblox-luas/flashpoint/) - full autofarm (mission NPCs, daily/weekly quest claims, daily reward) and balanced auto skill point + rebirth token spending
 - [Ascendia Online script](https://mixutin.github.io/lunarium-roblox-luas/ascendia/) - Auto Quests with a searchable quest picker (every repeatable quest), auto open chests, teleports to NPCs like Lazy Dave, quest boards and beacons
 - [Counter Duels script](https://mixutin.github.io/lunarium-roblox-luas/counterduels/) - player ESP with custom colours, chams, name tags and floating particles, silent aim, visible-only auto shoot, recoil control, third person, spinbot + pitch down anti-aim, night mode, kill effects and HvH / Legit presets
@@ -102,6 +104,7 @@ games/sabersim.lua               Saber Simulator script
 games/snipeforanime.lua          Snipe For Anime script
 games/ascendia.lua               Ascendia Online script
 games/flashpoint.lua             Flashpoint script
+games/beeswarm.lua               Bee Swarm Simulator script
 windui/main.lua                  WindUI mirror (UI library)
 windui/icons.lua                 WindUI icons mirror
 docs/                            GitBook-style documentation site (GitHub Pages)

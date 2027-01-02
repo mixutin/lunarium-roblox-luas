@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bee Swarm Simulator | Lunarium Docs</title>
+<meta name="description" content="Free Bee Swarm Simulator script: Auto Claim Hive - finds an unclaimed hive in the Hive Hub, moves to its spawn point and claims it with the game's own ClaimHive event, with a live readout of every hive and its owner.">
+<meta name="robots" content="index, follow">
+<meta name="author" content="lunarium">
+<link rel="canonical" href="https://mixutin.github.io/lunarium-roblox-luas/beeswarm/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Lunarium Docs">
+<meta property="og:title" content="Bee Swarm Simulator | Lunarium Docs">
+<meta property="og:description" content="Free Bee Swarm Simulator script: Auto Claim Hive - finds an unclaimed hive in the Hive Hub, moves to its spawn point and claims it with the game's own ClaimHive event, with a live readout of every hive and its owner.">
+<meta property="og:url" content="https://mixutin.github.io/lunarium-roblox-luas/beeswarm/">
+<meta property="og:image" content="https://mixutin.github.io/lunarium-roblox-luas/assets/social-preview.png">
+<meta property="og:image:width" content="1280">
+<meta property="og:image:height" content="640">
+<meta property="og:image:alt" content="lunarium.space — Roblox Script Hub banner">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://mixutin.github.io/lunarium-roblox-luas/assets/social-preview.png">
+<link rel="icon" type="image/png" href="../assets/logo.png">
+<link rel="apple-touch-icon" href="../assets/logo-512.png">
+<link rel="stylesheet" href="../assets/style.css?v=aeb2bfdc00">
+<script>(function(){try{var t=localStorage.getItem('lunarium-theme');if(t)document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Lunarium Bee Swarm Simulator Script","operatingSystem":"Roblox","applicationCategory":"GameApplication","url":"https://mixutin.github.io/lunarium-roblox-luas/beeswarm/","downloadUrl":"https://raw.githubusercontent.com/mixutin/lunarium-roblox-luas/main/games/beeswarm.lua","description":"Free Bee Swarm Simulator script: Auto Claim Hive - finds an unclaimed hive in the Hive Hub, moves to its spawn point and claims it with the game's own ClaimHive event, with a live readout of every hive and its owner.","isAccessibleForFree":true,"license":"https://opensource.org/license/0bsd","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}</script>
+</head>
+<body>
+<header class="topbar">
+  <button class="icon-btn menu-btn" id="menuBtn" aria-label="Open navigation"><span></span><span></span><span></span></button>
+  <a class="brand" href="../"><img class="brand-logo" src="../assets/logo.png" alt="lunarium logo" width="30" height="30" style="width:30px;height:30px;object-fit:contain;display:block"><span class="brand-name">lunarium</span><span class="brand-badge">docs</span></a>
+  <div class="search-wrap"><input id="navSearch" type="search" placeholder="Search documentation..." autocomplete="off" aria-label="Search documentation"><kbd>/</kbd></div>
+  <div class="topbar-actions">
+    <a class="top-link" href="https://github.com/mixutin/lunarium-roblox-luas" target="_blank" rel="noopener">GitHub</a>
+    <button class="icon-btn" id="themeBtn" aria-label="Toggle dark mode" title="Toggle light / dark">◐</button>
+  </div>
+</header>
+<div class="layout">
+  <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+  <aside class="sidebar" id="sidebar">
+    <nav class="nav" aria-label="Documentation">
+      <div class="nav-section"><div class="nav-title">Getting started</div><a class="nav-link" href="../" data-nav>Introduction</a></div>
+<div class="nav-section"><div class="nav-title">Scripts</div><a class="nav-link" href="../knifeforanimals/" data-nav>Knife For Animals</a>
+<a class="nav-link" href="../fisch/roadmap/" data-nav>Fisch roadmap</a>
+<a class="nav-link" href="../fisch/" data-nav>Fisch</a>
+<a class="nav-link" href="../gakuran/" data-nav>Gakuran</a>
+<a class="nav-link" href="../rivals/" data-nav>Rivals</a>
+<a class="nav-link" href="../killstreak/" data-nav>Killstreak</a>
+<a class="nav-link" href="../sabersim/" data-nav>Saber Simulator</a>
+<a class="nav-link" href="../stealanegg/" data-nav>Steal An Egg</a>
+<a class="nav-link" href="../snipeforanime/" data-nav>Snipe For Anime</a>
+<a class="nav-link" href="../dragazombie/" data-nav>Drag a Zombie Home</a>
+<a class="nav-link" href="../counterduels/" data-nav>Counter Duels</a>
+<a class="nav-link" href="../ascendia/" data-nav>Ascendia Online</a>
+<a class="nav-link" href="../flashpoint/" data-nav>Flashpoint</a>
+<a class="nav-link active" href="../beeswarm/" data-nav>Bee Swarm Simulator</a></div>
+<div class="nav-section"><div class="nav-title">Development</div><a class="nav-link" href="../dev/" data-nav>How we make the scripts</a>
+<a class="nav-link" href="../dev/decompiling/" data-nav>Decompiling games</a>
+<a class="nav-link" href="../dev/decompiled/" data-nav>Decompiled game docs</a>
+<a class="nav-link" href="../dev/decompiled/knifeforanimals/" data-nav>Knife For Animals internals</a>
+<a class="nav-link" href="../dev/decompiled/fisch/" data-nav>Fisch internals</a>
+<a class="nav-link" href="../dev/decompiled/gakuran/" data-nav>Gakuran internals</a>
+<a class="nav-link" href="../dev/decompiled/stealanegg/" data-nav>Steal An Egg internals</a>
+<a class="nav-link" href="../dev/decompiled/snipeforanime/" data-nav>Snipe For Anime internals</a>
+<a class="nav-link" href="../dev/decompiled/ascendia/" data-nav>Ascendia Online internals</a>
+<a class="nav-link" href="../dev/tools/" data-nav>Tools &amp; probes</a>
+<a class="nav-link" href="../dev/skills/" data-nav>OpenCode skills</a></div>
+<div class="nav-section"><div class="nav-title">Blog</div><a class="nav-link" href="../blog/frost-beta/" data-nav>Testing the Frost beta</a>
+<a class="nav-link" href="../blog/drag-a-zombie-home-ban/" data-nav>Drag a Zombie Home ban update</a>
+<a class="nav-link" href="../blog/switching-to-frost/" data-nav>Switching to Frost</a>
+<a class="nav-link" href="../blog/counter-duels-fun/" data-nav>Counter Duels is really fun</a>
+<a class="nav-link" href="../blog/counter-duels/" data-nav>Counter Duels build log</a>
+<a class="nav-link" href="../blog/drag-a-zombie-home/" data-nav>Drag a Zombie Home build log</a>
+<a class="nav-link" href="../blog/automating-all-of-fisch/" data-nav>Automating all of Fisch</a>
+<a class="nav-link" href="../blog/fisch-new-years-2027/" data-nav>Fisch New Years 2027 guide</a>
+<a class="nav-link" href="../blog/" data-nav>How we made the hub</a></div>
+<div class="nav-section"><div class="nav-title">Community</div><a class="nav-link" href="../board/" data-nav>Requests &amp; suggestions</a></div>
+<div class="nav-section"><div class="nav-title">Project</div><a class="nav-link" href="../changelog/" data-nav>Changelog</a>
+<a class="nav-link" href="../contributing/" data-nav>Contributing</a>
+<a class="nav-link" href="../disclaimer/" data-nav>Disclaimer &amp; License</a></div>
+      <div class="no-results" id="noResults" hidden>No matching pages</div>
+    </nav>
+    <div class="sidebar-foot">Free software under <strong>0BSD</strong> · copy anything</div>
+  </aside>
+  <main class="main">
+    <div class="content-wrap">
+      
+      <article class="markdown">
+<h1 id="bee-swarm-simulator-script">Bee Swarm Simulator Script<a class="anchor" href="#bee-swarm-simulator-script" aria-hidden="true">#</a></h1>
+<p><strong>Free Lunarium hub script for Bee Swarm Simulator</strong> - starts with <strong>Auto Claim Hive</strong>: finds an unclaimed hive in the Hive Hub, moves your character onto it and claims it with the game's own Claim Hive request. More features will be added as they are built.</p>
+<p><strong>PlaceId:</strong> <code>1537690962</code> | <strong>Version:</strong> 1.0.0 | <strong>Menu key:</strong> <code>RightShift</code></p>
+<h2 id="load">Load<a class="anchor" href="#load" aria-hidden="true">#</a></h2>
+<pre><code class="language-lua">loadstring(game:HttpGet(&quot;https://raw.githubusercontent.com/mixutin/lunarium-roblox-luas/main/hub.lua&quot;))()</code></pre>
+<p>The hub detects Bee Swarm Simulator and loads the script automatically. You can also run <code>games/beeswarm.lua</code> directly.</p>
+<h2 id="what-it-does">What it does<a class="anchor" href="#what-it-does" aria-hidden="true">#</a></h2>
+<ul><li><strong>Auto Claim Hive:</strong> looks at the 6 hives in the Hive Hub (<code>workspace.Honeycombs</code> / <code>workspace.HivePlatforms</code>). A hive is free when its <code>Owner</code> value and its platform's <code>PlayerRef</code> value are both empty. The script picks the nearest free hive, moves your character to that hive's own <code>SpawnPos</code> (the game's spawn point on the platform), waits a moment and fires <code>Events.ClaimHive</code> with the hive's <code>HiveID</code> - the exact same request the game's Claim Hive button sends. Your character stays on the hive and the claim is confirmed by watching the hive's <code>Owner</code> value become you.</li><li><strong>Already have a hive?</strong> If you already own a hive (the game assigns your claimed hive when you join) the script tells you which hive is yours and switches the toggle off - it does not touch anything else.</li><li><strong>No free hive?</strong> If all 6 hives are taken the script keeps watching and claims the first one that frees up. If a hive gets taken by another player first, or a claim is not confirmed within 1.2 seconds, that hive is skipped for 6 seconds and the next free one is tried.</li><li><strong>Switches itself off:</strong> once you own a hive the Auto Claim Hive toggle turns itself off and the status shows <code>Claimed Hive N!</code>.</li><li><strong>Live hive readout:</strong> the Hive tab lists every hive in the server with its owner (or <code>free</code>), your own hive, how many are unclaimed, how many are claimed by players and your session claims.</li></ul>
+<h2 id="menu-tabs">Menu tabs<a class="anchor" href="#menu-tabs" aria-hidden="true">#</a></h2>
+<div class="table-wrap"><table><thead><tr><th>Tab</th><th>What is inside</th></tr></thead><tbody><tr><td><strong>Overview</strong></td><td>Status, hive summary and quick buttons: &quot;Claim a hive for me&quot; and &quot;Stop&quot;</td></tr><tr><td><strong>Hive</strong></td><td>Auto Claim Hive toggle, live status, readout of all 6 hives and who owns them, notes</td></tr><tr><td><strong>Settings</strong></td><td>Notifications, config save / reload / reset, Unload script</td></tr></tbody></table></div>
+<h2 id="how-it-works">How it works<a class="anchor" href="#how-it-works" aria-hidden="true">#</a></h2>
+<ul><li><strong>Hives:</strong> each server has 6 hive platforms. <code>workspace.Honeycombs.Hive1</code> ... <code>Hive6</code> each hold <code>HiveID</code> (IntValue), <code>Owner</code> (ObjectValue), <code>SpawnPos</code> (CFrameValue) and <code>Phase</code>. The matching models in <code>workspace.HivePlatforms</code> hold <code>Hive</code> (ObjectValue pointing at the hive) and <code>PlayerRef</code> (ObjectValue with the owning player).</li><li><strong>The game's own Claim Hive button:</strong> <code>ReplicatedStorage.Activatables.Hives</code> calls <code>Events.ClientCall(&quot;ClaimHive&quot;, hiveID)</code>, which is <code>ReplicatedStorage.Events.ClaimHive:FireServer(hiveID)</code>. The server checks that you are standing at the hive platform (the shared <code>Hives</code> module's <code>nearHive</code> check: within 10 studs of the platform and up to 40 studs above it), so the script moves your character onto the hive's own <code>SpawnPos</code> with <code>Character:PivotTo</code>, waits 0.35 seconds and then fires <code>ClaimHive</code> with the hive ID.</li><li><strong>Verification:</strong> after firing, the script watches the hive's <code>Owner</code> value. When it becomes you the claim is done: the session counter goes up, a notification appears, the toggle switches off and the status shows <code>Claimed Hive N!</code>.</li><li><strong>Config:</strong> settings are saved through WindUI's config manager (<code>WindUI/lunarium/config/beeswarm.json</code>). The Auto Claim Hive toggle is never saved as active and never auto-starts.</li></ul>
+<h2 id="public-api">Public API<a class="anchor" href="#public-api" aria-hidden="true">#</a></h2>
+<p><code>getgenv().LunariumSpace</code> exposes <code>StartAutoClaim()</code>, <code>StopAutoClaim()</code>, <code>GetHives()</code>, <code>GetOwnedHive()</code>, <code>GetUnclaimedHives()</code>, <code>SaveConfig()</code>, <code>LoadConfig()</code>, <code>ResetConfig()</code>, <code>Unload()</code>, plus <code>Config</code>, <code>Window</code>, <code>Elements</code>, <code>State</code> (<code>runtime</code>, <code>lib</code>) and <code>Version</code>.</p>
+      </article>
+      <nav class="pager">
+    <a class="pager-prev" href="../flashpoint/"><span>Previous</span><strong>Flashpoint</strong></a>
+    <a class="pager-next" href="../dev/"><span>Next</span><strong>How we make the scripts</strong></a>
+  </nav>
+      <footer class="site-footer">
+        <span>lunarium · free &amp; open source under 0BSD · tested on <a href="https://projectfrost.live/" target="_blank" rel="noopener">Project Frost</a> (free) and <a href="https://volt.rs/" target="_blank" rel="noopener">Volt</a> (paid)</span>
+        <span>Use at your own risk — not responsible for bans. Educational purposes and learning only.</span>
+      </footer>
+    </div>
+    <aside class="toc"><div class="toc-title">On this page</div><a href="#load">Load</a><a href="#what-it-does">What it does</a><a href="#menu-tabs">Menu tabs</a><a href="#how-it-works">How it works</a><a href="#public-api">Public API</a></aside>
+  </main>
+</div>
+<script src="../assets/app.js?v=aeb2bfdc00"></script>
+
+</body>
+</html>

@@ -4,6 +4,13 @@ All notable changes to Lunarium. The canonical file is [`CHANGELOG.md`](https://
 
 ## 2027-01-02
 
+### Bee Swarm Simulator 1.0.0 - Auto Claim Hive
+- **New game:** Bee Swarm Simulator (`PlaceId 1537690962`) added to `hub.lua` (hub version 1.13.0) with [`games/beeswarm.lua`](https://raw.githubusercontent.com/mixutin/lunarium-roblox-luas/main/games/beeswarm.lua).
+- **Auto Claim Hive (only feature for now):** scans `workspace.Honeycombs` Hive1 - Hive6 and `workspace.HivePlatforms`. A hive is free when its `Owner` value and its platform's `PlayerRef` value are empty. The script picks the nearest free hive, moves your character to the hive's own `SpawnPos` (the server checks you are standing at the platform), then fires the game's own `Events.ClaimHive:FireServer(hiveID)` - the same request the game's Claim Hive button sends.
+- **Smart handling:** if you already own a hive it tells you which one and switches the toggle off; if all 6 hives are taken it keeps watching and claims the first one that frees up; claims are verified by watching the hive's `Owner` value, failed or stolen hives are skipped for 6 seconds.
+- **Live readout:** Overview and Hive tabs show every hive in the server with its owner (or free), your hive, unclaimed count and session claims.
+- **Docs:** new [Bee Swarm Simulator script page](https://mixutin.github.io/lunarium-roblox-luas/beeswarm/), README row and changelog entry.
+
 ### Flashpoint 1.0.0 - full autofarm + balanced auto skill point spending
 - **New game:** Flashpoint (`PlaceId 13796645198`) added to `hub.lua` (hub version 1.12.0) with [`games/flashpoint.lua`](https://raw.githubusercontent.com/mixutin/lunarium-roblox-luas/main/games/flashpoint.lua).
 - **Auto Farm:** watches `workspace.NPCs` and defeats every mission NPC. Client-side crime NPCs (Crime Scenes) are taken down locally (their death triggers the game's own mission kill report -> Cash, EXP, level ups). Server-owned enemies (Thug, Sniper, Runner, Speed Dampen, ...) get the game's own punch request (`Events["Glimmer;Cedar"] { Action = "Punch", Target = npc }`) at a configurable pace while the script keeps you next to them.

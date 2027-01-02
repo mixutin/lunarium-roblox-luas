@@ -12,6 +12,13 @@ local WINDUI_URL = "https://raw.githubusercontent.com/mixutin/lunarium-roblox-lu
 local CONFIG_NAME = "flashpoint"
 local GAME_NAME = "Flashpoint"
 local MAX_STEPS = 50
+local REBIRTH_LEVEL = 100
+local ABILITY_TIERS = 3
+local ABILITY_ORDER = {
+	{ name = "LightningThrow", currency = "Skillpoints", costs = { 6, 8, 12 } },
+	{ name = "ArmTornado", currency = "Skillpoints", costs = { 6, 8, 12 } },
+	{ name = "FlashBurst", currency = "RebirthTokens", costs = { 5, 5, 10 } },
+}
 local UPGRADE_ORDER = { "Health", "Damage", "Speed", "Boost Duration", "Boost Speed", "Flashtime Speed" }
 local UPGRADE_FLAGS = {
 	Health = "upHealth",
@@ -51,6 +58,8 @@ local GameLib = {
 	claimQuests = nil,
 	redeemDaily = nil,
 	punchRemote = nil,
+	rebirthRemote = nil,
+	cooldowns = nil,
 	skillTokens = nil,
 	flashtime = nil,
 }
@@ -77,6 +86,12 @@ local function ensureGameLib()
 		if not GameLib.punchRemote then
 			GameLib.punchRemote = events:FindFirstChild("Glimmer;Cedar")
 		end
+		if not GameLib.rebirthRemote then
+			GameLib.rebirthRemote = events:FindFirstChild("QuillZe:phyr")
+		end
+	end
+	if not GameLib.cooldowns then
+		GameLib.cooldowns = ReplicatedStorage:FindFirstChild("CooldownsFolder")
 	end
 	if not GameLib.skillTokens then
 		local shared = ReplicatedStorage:FindFirstChild("Shared")
@@ -165,6 +180,8 @@ local DEFAULTS = {
 	
 	autoSpendPoints = true,
 	autoSpendRebirth = true,
+	autoAbilities = true,
+	autoRebirth = true,
 	upHealth = true,
 	upDamage = true,
 	upSpeed = true,
@@ -192,7 +209,7 @@ local configObj = nil
 local configInfo = nil
 local overviewStatusPara, overviewStatsPara
 local farmStatusPara, farmInfoPara
-local upgradeStatusPara, rebirthStatusPara
+local upgradeStatusPara, rebirthStatusPara, abilityStatusPara, rebirthActionPara
 local setToggleProgrammatic, setSliderProgrammatic
 local farmTick, upgradeTick
 local scheduleSave, saveConfigNow, reloadConfigFromDisk, resetConfigDefaults
@@ -203,6 +220,12 @@ local runtime = {
 	counted = setmetatable({}, { __mode = "k" }),
 	lastUpgradeAt = 0,
 	lastRebirthSpendAt = 0,
+	lastAbilityTryAt = 0,
+	abilityPending = nil,
+	abilityFailed = {},
+	abilityUpgrades = 0,
+	lastRebirthTryAt = 0,
+	rebirthsDone = 0,
 	rebirthPending = nil,
 	rebirthCapped = {},
 	lastRebirths = nil,
@@ -330,14 +353,82 @@ upgradeTick = function(now)
 	end
 
 	
-	if runtime.rebirthPending and now - runtime.rebirthPending.at > 0.9 then
-		local pending = runtime.rebirthPending
-		runtime.rebirthPending = nil
-		local rf = getUpgradeFolder("RebirthUpgrades")
-		local val = rf and rf:FindFirstChild(pending.name)
+	if runtime.abilityPending and now - runtime.abilityPending.at > 1.0 then
+		local pending = runtime.abilityPending
+		runtime.abilityPending = nil
+		local ab = pd:FindFirstChild("Abilities")
+		local val = ab and ab:FindFirstChild(pending.name)
 		local after = val and tonumber(val.Value) or 0
-		if after <= pending.before then
-			runtime.rebirthCapped[pending.name] = true
+		if after > pending.before then
+			runtime.abilityUpgrades += 1
+			runtime.abilityLast = pending.name
+			notify("Abilities", tostring(pending.name) .. " upgraded to Tier " .. tostring(after), "zap", 4)
+		else
+			runtime.abilityFailed[pending.name] = now + 10
+		end
+	end
+	if cfg.autoAbilities and GameLib.buyUpgrade and not runtime.abilityPending and now - (runtime.lastAbilityTryAt or 0) >= 0.6 then
+		local ab = pd:FindFirstChild("Abilities")
+		if ab then
+			for _, def in ipairs(ABILITY_ORDER) do
+				local val = ab:FindFirstChild(def.name)
+				if val then
+					local tier = tonumber(val.Value) or 0
+					if tier < ABILITY_TIERS and not (runtime.abilityFailed[def.name] and now < runtime.abilityFailed[def.name]) then
+						local cost = def.costs[tier + 1] or 999
+						local canPay
+						if def.currency == "RebirthTokens" then
+							canPay = (tonumber(currency:FindFirstChild("RebirthTokens") and currency.RebirthTokens.Value) or 0) >= cost
+						else
+							
+							local sp = tonumber(currency:FindFirstChild("Skillpoints") and currency.Skillpoints.Value) or 0
+							canPay = sp >= cost
+						end
+						if canPay then
+							runtime.lastAbilityTryAt = now
+							runtime.abilityPending = { name = def.name, before = tier, at = now }
+							pcall(function()
+								GameLib.buyUpgrade:FireServer("Ability", def.name)
+							end)
+							break
+						end
+					end
+				end
+			end
+		end
+	end
+
+	
+	if cfg.autoRebirth and GameLib.rebirthRemote and now - (runtime.lastRebirthTryAt or 0) >= 2 then
+		local level = tonumber(currency:FindFirstChild("Level") and currency.Level.Value) or 0
+		if level >= REBIRTH_LEVEL then
+			local onCooldown = false
+			local cd = GameLib.cooldowns or ReplicatedStorage:FindFirstChild("CooldownsFolder")
+			if cd then
+				local uid = tostring(LocalPlayer.UserId)
+				for _, entry in ipairs(cd:GetChildren()) do
+					if entry:IsA("StringValue") and entry.Name == uid and entry.Value == "Rebirth" then
+						onCooldown = true
+						break
+					end
+				end
+			end
+			if not onCooldown then
+				runtime.lastRebirthTryAt = now
+				local before = rebirths
+				pcall(function()
+					GameLib.rebirthRemote:FireServer()
+				end)
+				task.delay(1.5, function()
+					local pd2 = LocalPlayer:FindFirstChild("PlayerData")
+					local cu = pd2 and pd2:FindFirstChild("Currency")
+					local after = cu and tonumber(cu:FindFirstChild("Rebirths") and cu.Rebirths.Value) or before
+					if after > before then
+						runtime.rebirthsDone += 1
+						notify("Rebirth", "Rebirthed! You are now rebirth " .. tostring(after) .. " - spending your rebirth tokens", "sparkles", 5)
+					end
+				end)
+			end
 		end
 	end
 
@@ -372,7 +463,21 @@ upgradeTick = function(now)
 	end
 
 	
-	if cfg.autoSpendRebirth and GameLib.buyUpgrade and now - (runtime.lastRebirthSpendAt or 0) >= 0.28 then
+	
+	if runtime.rebirthPending and now - runtime.rebirthPending.at > 0.9 then
+		local pending = runtime.rebirthPending
+		runtime.rebirthPending = nil
+		local rf = getUpgradeFolder("RebirthUpgrades")
+		local val = rf and rf:FindFirstChild(pending.name)
+		local after = val and tonumber(val.Value) or 0
+		if after > pending.before then
+			runtime.rebirthTokensSpent += 1
+			runtime.lastRebirthName = pending.name
+		else
+			runtime.rebirthCapped[pending.name] = true
+		end
+	end
+	if cfg.autoSpendRebirth and GameLib.buyUpgrade and not runtime.rebirthPending and now - (runtime.lastRebirthSpendAt or 0) >= 0.28 then
 		local rt = tonumber(currency:FindFirstChild("RebirthTokens") and currency.RebirthTokens.Value) or 0
 		local folder = pd:FindFirstChild("RebirthUpgrades")
 		if rt > 0 and folder then
@@ -391,13 +496,9 @@ upgradeTick = function(now)
 			if bestName then
 				runtime.lastRebirthSpendAt = now
 				runtime.rebirthPending = { name = bestName, before = bestLevel or 0, at = now }
-				local ok = pcall(function()
+				pcall(function()
 					GameLib.buyUpgrade:FireServer("RebirthUpgrade", bestName, 1)
 				end)
-				if ok then
-					runtime.rebirthTokensSpent += 1
-					runtime.lastRebirthName = bestName
-				end
 			end
 		end
 	end
@@ -883,7 +984,7 @@ local overviewTab = addTab({ Title = "Overview", Icon = "house" })
 local heroSection = overviewTab:Section({ Title = "lunarium.space", Opened = true })
 heroSection:Paragraph({
 	Title = "Flashpoint",
-	Desc = "Full autofarm: defeats mission NPCs (crimes, snipers, ...) by teleporting to them and taking them down, auto claims completed daily and weekly quests, redeems the daily reward, and spends your skill points (and rebirth tokens) balanced across your upgrades so every stat levels together.\nPress RightShift to open or close the menu.",
+	Desc = "Full autofarm and progression loop: defeats mission NPCs (crimes, snipers, Thugs, ...) by teleporting to them and taking them down, auto claims completed daily and weekly quests, redeems the daily reward, spends your skill points balanced across your upgrades, unlocks and upgrades your abilities, rebirths automatically at level 100+, and spends rebirth tokens balanced on rebirth upgrades so every stat levels together and you keep getting more powerful.\nPress RightShift to open or close the menu.",
 })
 heroSection:Paragraph({
 	Title = "Disclaimer",
@@ -920,6 +1021,19 @@ quickSection:Button({
 		ensureGameLib()
 		upgradeTick(os.clock() + 10)
 		notify("Upgrades", "Spending skill points...", "trending-up", 3)
+	end,
+})
+quickSection:Button({
+	Title = "Rebirth now (level 100+)",
+	Desc = "Fires the rebirth request if you meet the level requirement",
+	Icon = "sparkles",
+	Callback = function()
+		local ok, res = api.RebirthNow()
+		if ok then
+			notify("Rebirth", "Rebirth request sent", "sparkles", 4)
+		else
+			notify("Rebirth", tostring(res), "triangle-alert", 4)
+		end
 	end,
 })
 
@@ -967,6 +1081,22 @@ local rebirthSection = upgradesTab:Section({
 })
 addToggle(rebirthSection, "autoSpendRebirth", "Auto spend rebirth tokens (balanced)", "Spends Rebirth Tokens on the lowest enabled rebirth upgrade")
 rebirthStatusPara = rebirthSection:Paragraph({ Title = "Rebirth upgrades", Desc = "Loading..." })
+
+local abilitySection = upgradesTab:Section({
+	Title = "Auto Upgrade Abilities",
+	Opened = true,
+	Desc = "Unlocks and upgrades your abilities with the same request the Upgrades menu uses (Events.BuyUpgrade(\"Ability\", name)). Lightning Throw and Tornado Hands cost Skill Points (6 / 8 / 12), Flash Burst costs Rebirth Tokens (5 / 5 / 10). Tiers: 1 -> 2 -> 3. Abilities reset on rebirth and are bought back automatically.",
+})
+addToggle(abilitySection, "autoAbilities", "Auto upgrade abilities", "Unlocks and upgrades Lightning Throw, Tornado Hands and Flash Burst whenever you can afford the next tier")
+abilityStatusPara = abilitySection:Paragraph({ Title = "Abilities", Desc = "Loading..." })
+
+local rebirthLoopSection = upgradesTab:Section({
+	Title = "Auto Rebirth (full power loop)",
+	Opened = true,
+	Desc = "At level 100+ (the game's rebirth requirement) the script fires the game's own rebirth request (Events[\"QuillZe:phyr\"]) automatically. Leftover levels are kept, you get 3 Rebirth Tokens per rebirth (6 with the 2X Skillpoints pass), normal upgrades and abilities reset and are re-bought automatically, and the tokens are spent balanced on Rebirth Upgrades. Leave Auto Farm + Auto Spend Skill Points + Auto Upgrade Abilities + Auto Rebirth on for the complete loop: farm -> level up -> upgrades -> abilities -> rebirth -> rebirth upgrades -> repeat.",
+})
+addToggle(rebirthLoopSection, "autoRebirth", "Auto rebirth at level 100+", "Rebirths automatically as soon as you meet the level requirement")
+rebirthActionPara = rebirthLoopSection:Paragraph({ Title = "Rebirth", Desc = "Loading..." })
 
 
 local settingsTab = addTab({ Title = "Settings", Icon = "settings" })
@@ -1228,7 +1358,7 @@ task.spawn(function()
 				overviewStatusPara:SetDesc(table.concat(parts, "  |  "))
 			end
 			if overviewStatsPara then
-				overviewStatsPara:SetDesc(string.format("Cash: $%d  |  Level: %d  |  Skill points: %d (%d token%s)  |  Rebirths: %d  |  Tokens spent: %d  |  NPCs defeated: %d  |  Punches: %d  |  Quests claimed: %d  |  Daily rewards: %d", cash, level, sp, tokens, tokens == 1 and "" or "s", rebirths, runtime.tokensSpent + runtime.rebirthTokensSpent, runtime.kills, runtime.punches, runtime.questsClaimed, runtime.dailyRedeemed))
+				overviewStatsPara:SetDesc(string.format("Cash: $%d  |  Level: %d  |  Skill points: %d (%d token%s)  |  Rebirths: %d  |  Tokens spent: %d  |  Abilities upgraded: %d  |  NPCs defeated: %d  |  Punches: %d  |  Quests claimed: %d  |  Daily rewards: %d", cash, level, sp, tokens, tokens == 1 and "" or "s", rebirths, runtime.tokensSpent + runtime.rebirthTokensSpent, runtime.abilityUpgrades, runtime.kills, runtime.punches, runtime.questsClaimed, runtime.dailyRedeemed))
 			end
 			if farmStatusPara then
 				farmStatusPara:SetDesc(string.format("%s  |  NPCs defeated this session: %d  |  Quests claimed: %d  |  Daily rewards: %d", tostring(runtime.farmStatus), runtime.kills, runtime.questsClaimed, runtime.dailyRedeemed))
@@ -1263,6 +1393,32 @@ task.spawn(function()
 					msg = msg .. "  |  Last: " .. tostring(runtime.lastRebirthName)
 				end
 				rebirthStatusPara:SetDesc(msg .. "\n" .. table.concat(bits, "  |  "))
+			end
+			if abilityStatusPara and pd and pd:FindFirstChild("Abilities") then
+				local ab = pd.Abilities
+				local bits = {}
+				for _, def in ipairs(ABILITY_ORDER) do
+					local val = ab:FindFirstChild(def.name)
+					if val then
+						bits[#bits + 1] = string.format("%s Tier %d/3", def.name, tonumber(val.Value) or 0)
+					end
+				end
+				local msg = string.format("Upgraded this session: %d", runtime.abilityUpgrades)
+				if runtime.abilityLast then
+					msg = msg .. "  |  Last: " .. tostring(runtime.abilityLast)
+				end
+				abilityStatusPara:SetDesc(msg .. "\n" .. table.concat(bits, "  |  "))
+			end
+			if rebirthActionPara then
+				local need = math.max(0, REBIRTH_LEVEL - level)
+				local parts = { string.format("Level %d  |  Rebirths: %d  |  Rebirth tokens: %d", level, rebirths, rebirthTokens) }
+				if need > 0 then
+					parts[#parts + 1] = string.format("%d more level%s to rebirth", need, need == 1 and "" or "s")
+				else
+					parts[#parts + 1] = cfg.autoRebirth and "rebirth ready - firing..." or "rebirth ready (Auto rebirth is off)"
+				end
+				parts[#parts + 1] = string.format("Rebirths done this session: %d", runtime.rebirthsDone)
+				rebirthActionPara:SetDesc(table.concat(parts, "  |  "))
 			end
 		end)
 		if not ok then
@@ -1340,6 +1496,38 @@ api.GetUpgradeLevels = function()
 	end
 	return out
 end
+api.GetAbilityTiers = function()
+	local pd = LocalPlayer:FindFirstChild("PlayerData")
+	local out = {}
+	local folder = pd and pd:FindFirstChild("Abilities")
+	if folder then
+		for _, def in ipairs(ABILITY_ORDER) do
+			local val = folder:FindFirstChild(def.name)
+			if val then
+				out[def.name] = tonumber(val.Value) or 0
+			end
+		end
+	end
+	return out
+end
+api.RebirthNow = function()
+	ensureGameLib()
+	if not GameLib.rebirthRemote then
+		return false, "Rebirth event not found"
+	end
+	local pd = LocalPlayer:FindFirstChild("PlayerData")
+	local level = pd and pd.Currency and tonumber(pd.Currency.Level.Value) or 0
+	if level < REBIRTH_LEVEL then
+		return false, string.format("Rebirth needs level %d (you are level %d)", REBIRTH_LEVEL, level)
+	end
+	local ok = pcall(function()
+		GameLib.rebirthRemote:FireServer()
+	end)
+	if ok then
+		runtime.lastRebirthTryAt = os.clock()
+	end
+	return ok, ok and "sent" or "failed"
+end
 api.SaveConfig = function()
 	return saveConfigNow and saveConfigNow()
 end
@@ -1360,7 +1548,7 @@ api.State = {
 	runtime = runtime,
 	lib = GameLib,
 }
-api.Version = "1.0.0"
+api.Version = "1.1.0"
 genv[SCRIPT_KEY] = api
 
 log("Loaded. Press RightShift to toggle the menu; Unload is in Settings.")

@@ -20,6 +20,7 @@ const files = {
   "games/counterduels.lua": "lunarium.counterduels.luau",
   "games/ascendia.lua": "lunarium.ascendia.luau",
   "games/flashpoint.lua": "lunarium.flashpoint.luau",
+  "games/beeswarm.lua": "lunarium.beeswarm.luau",
   "games/grandpa_horseshoe_esp.lua": "fisch-grandpa-crab-esp/grandpa_horseshoe_esp.luau",
 };
 
