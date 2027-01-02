@@ -4,6 +4,20 @@ All notable changes to the Lunarium Roblox script hub are listed here.
 
 ## 2027-01-02
 
+### Counter Duels 1.2.0 - Legit preset, Configs tab, visual options, night mode and kill effects
+- **Legit Preset:** subtle setup for normal play - ESP (box, name tag + background, distance, health, head dot, no chams/particles), small 50px silent aim with Head hitbox, visibility check and no FOV circle, recoil control, no flash and kill effects. No auto shoot, spinbot, pitch down or third person.
+- **Configs tab:** new top tab with the **HvH Preset** and **Legit Preset** buttons, config file info, Save config now, Reload saved config and Reset to defaults (moved out of Settings). Presets are also on the Overview quick actions.
+- **Custom ESP colours:** colour pickers for the ESP overlay (box, fill, tracer, head dot, distance), the name tag text, chams, floating particles and kill effects. All saved with the config.
+- **Name tags:** dark backdrop behind the name tag (toggle) and separate name tag colour.
+- **Chams:** 3D highlight now parented to the game's drawn body model (`Bodies.drawn`), with custom cham colour, fill opacity slider and outline transparency slider.
+- **Floating particles:** sparkles orbiting each enemy box, adjustable colour and count (4-24).
+- **Night mode:** darkens the map with dim blue ambient lighting, night clock, lower brightness/exposure and a blue colour correction; restores original lighting when turned off or on unload.
+- **Kill effects:** reads the game's `Remotes.Kill` event and plays a KILL / HEADSHOT popup with the victim's name, particle burst, shockwave rings and lightning at the kill location (or crosshair). Style dropdown: All, Burst, Shockwave, Lightning; custom colour.
+- **Spinbot movement fix:** movement input is now counter-rotated with the exact yaw that each consumed movement command used (paired spin/camera yaw queue), so you no longer walk the wrong way or freeze in place while spinning.
+- **Docs:** Counter Duels page updated with the new tabs, presets and effects.
+
+## 2027-01-02
+
 ### Counter Duels 1.1.0 - new game hub script (HvH style)
 - **New game:** Counter Duels (`PlaceId 132370404543881`) added to `hub.lua` (hub version 1.10.0) with [`games/counterduels.lua`](https://raw.githubusercontent.com/mixutin/lunarium-roblox-luas/main/games/counterduels.lua).
 - **Player ESP:** 2D boxes, box fill, names, distance, vertical health bar, head marker, tracers and 3D highlight chams for enemies from the game's own match enemy list. Uses the game's `Bodies` module so boxes sit on the real drawn enemy bodies (remote characters are parked underground by the game).

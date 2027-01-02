@@ -1,6 +1,7 @@
 local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Lighting = game:GetService("Lighting")
 local Workspace = workspace
 local LocalPlayer = Players.LocalPlayer
 local genv = (type(getgenv) == "function" and getgenv()) or _G
@@ -165,6 +166,25 @@ local DEFAULTS = {
 	espTextSize = 15,
 
 	
+	espColor = Color3.fromRGB(255, 82, 92),
+	espNameColor = Color3.fromRGB(255, 255, 255),
+	espNameBg = true,
+	espChamColor = Color3.fromRGB(255, 82, 92),
+	espChamFill = 0.6,
+	espChamOutline = 0,
+	espParticles = false,
+	espParticleColor = Color3.fromRGB(186, 120, 255),
+	espParticleCount = 14,
+
+	
+	nightMode = false,
+
+	
+	killEffects = true,
+	killEffectColor = Color3.fromRGB(255, 200, 80),
+	killEffectStyle = "All",
+
+	
 	aimFov = 140,
 	aimMaxDist = 350,
 	aimBone = "Head",
@@ -211,12 +231,13 @@ local configInfo = nil
 local overviewStatusPara, overviewStatsPara
 local espInfo
 local aimStatusPara, aimStatsPara, autoShootStatusPara
-local applyHvHPreset
+local applyHvHPreset, applyLegitPreset
 
 local scheduleSave, saveConfigNow, reloadConfigFromDisk, resetConfigDefaults
 local startAimbot, stopAimbot, panicStop
-local setToggleProgrammatic, setSliderProgrammatic, setDropdownProgrammatic
+local setToggleProgrammatic, setSliderProgrammatic, setDropdownProgrammatic, setColorProgrammatic
 local renderEsp, renderFov, clearEsp
+local spawnKillEffect, clearKillFx, restoreNightMode
 
 local runtime = {
 	hookInstalled = false,
@@ -245,6 +266,15 @@ local runtime = {
 	moveDelta = 0,
 	motionInputHooked = false,
 	origConsume = nil,
+	yawQueue = {},
+	nightActive = false,
+	nightSaved = {},
+	nightCC = nil,
+	killHooked = false,
+	killConn = nil,
+	killFx = nil,
+	killTotal = 0,
+	lastEnemyPos = {},
 }
 
 
@@ -612,13 +642,22 @@ local function installMovementHook()
 			local now = os.clock()
 			local delta = math.clamp(now - (runtime.spinLastAt or now), 0, 0.1)
 			runtime.spinLastAt = now
+			local clientYaw = tonumber(yaw) or 0
 			if cfg.spinbot then
 				runtime.spinAngle = ((runtime.spinAngle or 0) + (tonumber(cfg.spinSpeed) or 720) * delta) % 360
 				local spinYaw = math.rad(runtime.spinAngle)
-				runtime.moveDelta = spinYaw - (tonumber(yaw) or 0)
+				local q = runtime.yawQueue
+				q[#q + 1] = { spin = spinYaw, client = clientYaw }
+				if #q > 24 then
+					table.remove(q, 1)
+				end
+				runtime.moveDelta = spinYaw - clientYaw
 				yaw = spinYaw
 			else
 				runtime.moveDelta = 0
+				if #runtime.yawQueue > 0 then
+					runtime.yawQueue = {}
+				end
 			end
 			if cfg.pitchDown then
 				movement.pitch = -89
@@ -643,13 +682,33 @@ local function installMotionInputHook()
 	runtime.origConsume = mi.consume
 	mi.consume = function(self, t)
 		local data = runtime.origConsume(self, t)
-		local delta = runtime.moveDelta
-		if running and cfg.spinbot and data and type(delta) == "number" and math.abs(delta) > 1e-6 then
-			local x, z = tonumber(data.x) or 0, tonumber(data.z) or 0
-			if math.abs(x) > 1e-6 or math.abs(z) > 1e-6 then
-				local c, s = math.cos(delta), math.sin(delta)
-				data.x = x * c - z * s
-				data.z = x * s + z * c
+		if running and cfg.spinbot and data then
+			local delta = nil
+			local q = runtime.yawQueue
+			local usedYaw = tonumber(data.yaw) or 0
+			local matchIndex = nil
+			for i = #q, 1, -1 do
+				if q[i].spin == usedYaw then
+					delta = q[i].spin - q[i].client
+					matchIndex = i
+					break
+				end
+			end
+			if matchIndex then
+				for _ = 1, matchIndex do
+					table.remove(q, 1)
+				end
+			end
+			if delta == nil then
+				delta = runtime.moveDelta
+			end
+			if type(delta) == "number" and math.abs(delta) > 1e-6 then
+				local x, z = tonumber(data.x) or 0, tonumber(data.z) or 0
+				if math.abs(x) > 1e-6 or math.abs(z) > 1e-6 then
+					local c, s = math.cos(delta), math.sin(delta)
+					data.x = x * c - z * s
+					data.z = x * s + z * c
+				end
 			end
 		end
 		return data
@@ -668,6 +727,7 @@ local function uninstallMotionInputHook()
 	runtime.motionInputHooked = false
 	runtime.origConsume = nil
 	runtime.moveDelta = 0
+	runtime.yawQueue = {}
 end
 
 local function uninstallMovementHook()
@@ -791,6 +851,86 @@ end
 
 
 
+local NIGHT_PROPS = {
+	Ambient = Color3.fromRGB(22, 24, 40),
+	OutdoorAmbient = Color3.fromRGB(30, 34, 58),
+	Brightness = 0.45,
+	ClockTime = 0,
+	ExposureCompensation = -0.6,
+	EnvironmentDiffuseScale = 0.25,
+	EnvironmentSpecularScale = 0.15,
+	GlobalShadows = true,
+}
+local NIGHT_ORDER = { "Ambient", "OutdoorAmbient", "Brightness", "ClockTime", "ExposureCompensation", "EnvironmentDiffuseScale", "EnvironmentSpecularScale", "GlobalShadows" }
+
+local function applyNightMode()
+	if runtime.nightActive then
+		return
+	end
+	local saved = {}
+	for _, prop in ipairs(NIGHT_ORDER) do
+		local ok, value = pcall(function()
+			return Lighting[prop]
+		end)
+		if ok then
+			saved[prop] = value
+		end
+	end
+	runtime.nightSaved = saved
+	local ok, cc = pcall(function()
+		local c = Instance.new("ColorCorrectionEffect")
+		c.Name = "LunariumNight"
+		c.Brightness = -0.12
+		c.Contrast = 0.12
+		c.Saturation = -0.25
+		c.TintColor = Color3.fromRGB(150, 170, 255)
+		c.Parent = Lighting
+		return c
+	end)
+	runtime.nightCC = ok and cc or nil
+	runtime.nightActive = true
+end
+
+restoreNightMode = function()
+	if not runtime.nightActive then
+		return
+	end
+	runtime.nightActive = false
+	for prop, value in pairs(runtime.nightSaved or {}) do
+		pcall(function()
+			Lighting[prop] = value
+		end)
+	end
+	runtime.nightSaved = {}
+	if runtime.nightCC then
+		pcall(function()
+			runtime.nightCC:Destroy()
+		end)
+		runtime.nightCC = nil
+	end
+end
+
+local function nightModeTick()
+	if cfg.nightMode then
+		if not runtime.nightActive then
+			applyNightMode()
+		end
+		pcall(function()
+			for prop, value in pairs(NIGHT_PROPS) do
+				if Lighting[prop] ~= value then
+					Lighting[prop] = value
+				end
+			end
+		end)
+	elseif runtime.nightActive then
+		restoreNightMode()
+	end
+end
+
+
+
+
+
 local hasDrawing = Drawing ~= nil and type(Drawing.new) == "function"
 local FONT_UI = 0
 if hasDrawing and Drawing.Fonts then
@@ -848,16 +988,33 @@ local function newText(size)
 end
 
 local espEntries = {}
-local ESP_KEYS = { "fill", "box", "tracer", "healthBg", "healthBar", "headDot", "name", "dist" }
+local ESP_KEYS = { "fill", "box", "tracer", "healthBg", "healthBar", "headDot", "nameBg", "name", "dist" }
+local MAX_PARTICLES = 24
+
+local function toColor3(value, fallback)
+	if typeof(value) == "Color3" then
+		return value
+	end
+	return fallback
+end
+
+local function createParticle(e, index)
+	local pc = makeDrawing("Circle", { Filled = true, Thickness = 1, Transparency = 1, NumSides = 12, Visible = false, ZIndex = 3 })
+	if pc then
+		e.particles[index] = pc
+	end
+	return pc
+end
 
 local function createEntry()
-	local e = {}
+	local e = { particles = {} }
 	e.fill = makeDrawing("Square", { Filled = true, Thickness = 0, Transparency = 0.25, Visible = false, ZIndex = 4 })
 	e.box = makeDrawing("Square", { Filled = false, Thickness = 2, Transparency = 1, Visible = false, ZIndex = 5 })
 	e.tracer = makeDrawing("Line", { Thickness = 1.5, Transparency = 1, Visible = false, ZIndex = 3 })
 	e.healthBg = makeDrawing("Square", { Filled = true, Thickness = 0, Color = Color3.new(0, 0, 0), Transparency = 0.45, Visible = false, ZIndex = 5 })
 	e.healthBar = makeDrawing("Square", { Filled = true, Thickness = 0, Transparency = 1, Visible = false, ZIndex = 6 })
 	e.headDot = makeDrawing("Circle", { Filled = true, Thickness = 1, Transparency = 1, NumSides = 16, Visible = false, ZIndex = 6 })
+	e.nameBg = makeDrawing("Square", { Filled = true, Thickness = 0, Color = Color3.new(0, 0, 0), Transparency = 0.5, Visible = false, ZIndex = 7 })
 	e.name = newText(15)
 	e.dist = newText(12)
 	return e
@@ -872,6 +1029,13 @@ local function hideEntry(e)
 		if obj then
 			pcall(function()
 				obj.Visible = false
+			end)
+		end
+	end
+	if e.particles then
+		for _, pc in pairs(e.particles) do
+			pcall(function()
+				pc.Visible = false
 			end)
 		end
 	end
@@ -891,6 +1055,12 @@ local function destroyEntry(char)
 	for _, key in ipairs(ESP_KEYS) do
 		removeDrawing(e[key])
 	end
+	if e.particles then
+		for _, pc in pairs(e.particles) do
+			removeDrawing(pc)
+		end
+		e.particles = {}
+	end
 	if e.highlight then
 		pcall(function()
 			e.highlight:Destroy()
@@ -906,9 +1076,9 @@ clearEsp = function()
 	runtime.espCount = 0
 end
 
-local function ensureHighlight(e, char, color)
+local function ensureHighlight(e, adornee, color, fillTransparency, outlineTransparency)
 	local hl = e.highlight
-	if hl and hl.Parent ~= char then
+	if hl and (hl.Adornee ~= adornee or hl.Parent ~= adornee) then
 		pcall(function()
 			hl:Destroy()
 		end)
@@ -919,11 +1089,11 @@ local function ensureHighlight(e, char, color)
 		local ok, created = pcall(function()
 			local h = Instance.new("Highlight")
 			h.Name = "LunariumHighlight"
-			h.Adornee = char
+			h.Adornee = adornee
 			h.DepthMode = Enum.HighlightDepthMode.AlwaysOnTop
 			h.FillTransparency = 0.6
 			h.OutlineTransparency = 0
-			h.Parent = char
+			h.Parent = adornee
 			return h
 		end)
 		if ok then
@@ -934,6 +1104,8 @@ local function ensureHighlight(e, char, color)
 	if hl then
 		hl.FillColor = color
 		hl.OutlineColor = color
+		hl.FillTransparency = math.clamp(tonumber(fillTransparency) or 0.6, 0, 1)
+		hl.OutlineTransparency = math.clamp(tonumber(outlineTransparency) or 0, 0, 1)
 		hl.Enabled = true
 	end
 end
@@ -974,7 +1146,14 @@ renderEsp = function()
 		local list = getEnemyList()
 		local maxDist = tonumber(cfg.espMaxDist) or 400
 		local textSize = math.clamp(tonumber(cfg.espTextSize) or 15, 8, 32)
-		local color = Color3.fromRGB(255, 82, 92)
+		local color = toColor3(cfg.espColor, Color3.fromRGB(255, 82, 92))
+		local nameColor = toColor3(cfg.espNameColor, Color3.fromRGB(255, 255, 255))
+		local chamColor = toColor3(cfg.espChamColor, color)
+		local particleColor = toColor3(cfg.espParticleColor, Color3.fromRGB(186, 120, 255))
+		local chamFill = math.clamp(tonumber(cfg.espChamFill) or 0.6, 0, 1)
+		local chamOutline = math.clamp(tonumber(cfg.espChamOutline) or 0, 0, 1)
+		local particleCount = math.clamp(math.floor(tonumber(cfg.espParticleCount) or 14), 4, MAX_PARTICLES)
+		local nowClock = os.clock()
 		local tracerOrigin = Vector2.new(vpX * 0.5, vpY)
 		for _, info in ipairs(list) do
 			local char = info.char
@@ -1047,11 +1226,52 @@ renderEsp = function()
 								e.healthBar.Visible = cfg.espHealth == true and cfg.espBox == true
 							end
 							if e.name then
+								local nameCenterY = minY - 4 - textSize * 0.62
 								e.name.Text = info.name
 								e.name.Size = textSize
-								e.name.Position = Vector2.new(cx, minY - 4 - textSize * 0.62)
-								e.name.Color = color
+								e.name.Position = Vector2.new(cx, nameCenterY)
+								e.name.Color = nameColor
 								e.name.Visible = cfg.espName == true
+								if e.nameBg then
+									local nameW = math.max(18, #tostring(info.name) * textSize * 0.58 + 10)
+									local nameH = textSize + 4
+									e.nameBg.Position = Vector2.new(cx - nameW * 0.5, nameCenterY - nameH * 0.5)
+									e.nameBg.Size = Vector2.new(nameW, nameH)
+									e.nameBg.Visible = cfg.espName == true and cfg.espNameBg == true
+								end
+							elseif e.nameBg then
+								e.nameBg.Visible = false
+							end
+							if cfg.espParticles then
+								local cy = (minY + maxY) * 0.5
+								local rx = w * 0.5 + 10 + math.min(w, h) * 0.16
+								local ry = h * 0.5 + 10
+								for i = 1, MAX_PARTICLES do
+									local pc = e.particles[i]
+									if not pc and i <= particleCount then
+										pc = createParticle(e, i)
+									end
+									if pc then
+										if i <= particleCount then
+											local ang = nowClock * 1.9 + i * ((math.pi * 2) / particleCount)
+											local bob = math.sin(nowClock * 2.4 + i * 1.7) * 5
+											local tw = 0.5 + 0.5 * math.sin(nowClock * 3.1 + i * 2.1)
+											pc.Position = Vector2.new(cx + math.cos(ang) * rx, cy + math.sin(ang) * ry + bob)
+											pc.Radius = 1.4 + tw * 2.2
+											pc.Color = particleColor:Lerp(Color3.new(1, 1, 1), 0.35 * tw)
+											pc.Transparency = 0.1 + 0.35 * (1 - tw)
+											pc.Visible = true
+										else
+											pc.Visible = false
+										end
+									end
+								end
+							elseif next(e.particles) ~= nil then
+								for _, pc in pairs(e.particles) do
+									if pc.Visible then
+										pc.Visible = false
+									end
+								end
 							end
 							if e.dist then
 								local ds = math.max(11, textSize - 3)
@@ -1079,7 +1299,15 @@ renderEsp = function()
 								end
 							end
 							if cfg.espHighlight then
-								ensureHighlight(e, char, color)
+								local adornee = char
+								local bodies = GameLib.bodies
+								if bodies and type(bodies.drawn) == "function" then
+									local okDraw, drawn = pcall(bodies.drawn, char)
+									if okDraw and typeof(drawn) == "Instance" then
+										adornee = drawn
+									end
+								end
+								ensureHighlight(e, adornee, chamColor, chamFill, chamOutline)
 							elseif e.highlight and e.highlight.Enabled then
 								e.highlight.Enabled = false
 							end
@@ -1134,6 +1362,273 @@ renderFov = function()
 			autoShootCircle.Visible = true
 		else
 			autoShootCircle.Visible = false
+		end
+	end
+end
+
+
+
+
+
+local KILL_PARTICLES = 42
+local KILL_RINGS = 3
+local KILL_BOLTS = 12
+local killPool = nil
+
+local function ensureKillPool()
+	if killPool then
+		return killPool
+	end
+	if not hasDrawing then
+		return nil
+	end
+	local pool = { parts = {}, rings = {}, bolts = {}, title = newText(34), sub = newText(15) }
+	for i = 1, KILL_PARTICLES do
+		pool.parts[i] = makeDrawing("Circle", { Filled = true, Thickness = 1, Transparency = 1, NumSides = 12, Visible = false, ZIndex = 30 })
+	end
+	for i = 1, KILL_RINGS do
+		pool.rings[i] = makeDrawing("Circle", { Filled = false, Thickness = 2.5, Transparency = 1, NumSides = 48, Visible = false, ZIndex = 29 })
+	end
+	for i = 1, KILL_BOLTS do
+		pool.bolts[i] = makeDrawing("Line", { Thickness = 2, Transparency = 1, Visible = false, ZIndex = 31 })
+	end
+	if pool.title then
+		pool.title.Size = 34
+		pool.title.ZIndex = 32
+	end
+	if pool.sub then
+		pool.sub.Size = 15
+		pool.sub.ZIndex = 32
+	end
+	killPool = pool
+	return pool
+end
+
+clearKillFx = function()
+	runtime.killFx = nil
+	if not killPool then
+		return
+	end
+	for _, list in ipairs({ killPool.parts, killPool.rings, killPool.bolts }) do
+		for _, obj in ipairs(list) do
+			if obj then
+				pcall(function()
+					obj.Visible = false
+				end)
+			end
+		end
+	end
+	if killPool.title then
+		pcall(function()
+			killPool.title.Visible = false
+		end)
+	end
+	if killPool.sub then
+		pcall(function()
+			killPool.sub.Visible = false
+		end)
+	end
+end
+
+spawnKillEffect = function(worldPos, headshot, victimName)
+	runtime.killTotal += 1
+	if not cfg.killEffects or not running then
+		return
+	end
+	local pool = ensureKillPool()
+	if not pool then
+		return
+	end
+	local cam = Workspace.CurrentCamera
+	local ox, oy = 640, 360
+	if cam then
+		local vp = cam.ViewportSize
+		ox, oy = vp.X * 0.5, vp.Y * 0.5
+		if worldPos then
+			local okPos, sp, onScreen = pcall(function()
+				return cam:WorldToViewportPoint(worldPos)
+			end)
+			if okPos and onScreen and sp.Z > 0 then
+				ox, oy = sp.X, sp.Y
+			end
+		end
+	end
+	local color = toColor3(cfg.killEffectColor, Color3.fromRGB(255, 200, 80))
+	local parts = {}
+	for i = 1, KILL_PARTICLES do
+		local ang = (i / KILL_PARTICLES) * math.pi * 2 + math.random() * 0.4
+		local speed = 130 + math.random() * 400
+		parts[i] = {
+			vx = math.cos(ang) * speed,
+			vy = math.sin(ang) * speed - 140,
+			size = 2 + math.random() * 4.5,
+			life = 0.55 + math.random() * 0.45,
+			tint = math.random(),
+		}
+	end
+	local bolts = {}
+	for i = 1, KILL_BOLTS do
+		local ang = (i / KILL_BOLTS) * math.pi * 2 + (math.random() - 0.5) * 0.45
+		local len = 70 + math.random() * 95
+		local jitter = (math.random() - 0.5) * 52
+		local px, py = math.cos(ang + math.pi * 0.5), math.sin(ang + math.pi * 0.5)
+		bolts[i] = {
+			fromX = ox + math.cos(ang) * len * 0.12 + px * jitter,
+			fromY = oy + math.sin(ang) * len * 0.12 + py * jitter,
+			toX = ox + math.cos(ang) * len - px * jitter * 0.5,
+			toY = oy + math.sin(ang) * len - py * jitter * 0.5,
+		}
+	end
+	runtime.killFx = {
+		t0 = os.clock(),
+		x = ox,
+		y = oy,
+		color = color,
+		title = headshot and "HEADSHOT" or "KILL",
+		sub = tostring(victimName or ""),
+		parts = parts,
+		bolts = bolts,
+	}
+end
+
+local function renderKillFx()
+	local fx = runtime.killFx
+	if not fx then
+		return
+	end
+	local pool = killPool
+	if not pool then
+		runtime.killFx = nil
+		return
+	end
+	local elapsed = os.clock() - fx.t0
+	if elapsed > 1.35 then
+		clearKillFx()
+		return
+	end
+	local style = tostring(cfg.killEffectStyle or "All")
+	local showBurst = style == "Burst" or style == "All"
+	local showRings = style == "Shockwave" or style == "All"
+	local showBolts = style == "Lightning" or style == "All"
+	local color = fx.color
+	for i, obj in ipairs(pool.parts) do
+		if obj then
+			local p = fx.parts[i]
+			if showBurst and p and elapsed < p.life then
+				local fade = 1 - (elapsed / p.life)
+				obj.Position = Vector2.new(fx.x + p.vx * elapsed, fx.y + p.vy * elapsed + 260 * elapsed * elapsed)
+				obj.Radius = p.size * (0.45 + 0.55 * fade)
+				obj.Color = color:Lerp(Color3.new(1, 1, 1), p.tint * 0.6)
+				obj.Transparency = math.clamp(1 - fade, 0, 1)
+				obj.Visible = true
+			elseif obj.Visible then
+				obj.Visible = false
+			end
+		end
+	end
+	for i, obj in ipairs(pool.rings) do
+		if obj then
+			local rp = (elapsed - (i - 1) * 0.12) / 0.62
+			if showRings and rp >= 0 and rp <= 1 then
+				obj.Position = Vector2.new(fx.x, fx.y)
+				obj.Radius = 10 + rp * 150
+				obj.Thickness = 2.5 * (1 - rp * 0.6)
+				obj.Color = color
+				obj.Transparency = 0.1 + rp * 0.85
+				obj.Visible = true
+			elseif obj.Visible then
+				obj.Visible = false
+			end
+		end
+	end
+	for i, obj in ipairs(pool.bolts) do
+		if obj then
+			local b = fx.bolts[i]
+			local flash = math.floor(elapsed * 36 + i) % 3 ~= 0
+			if showBolts and b and elapsed < 0.34 and flash then
+				obj.From = Vector2.new(b.fromX, b.fromY)
+				obj.To = Vector2.new(b.toX, b.toY)
+				obj.Color = color:Lerp(Color3.new(1, 1, 1), 0.5)
+				obj.Transparency = 0.05 + elapsed * 0.9
+				obj.Visible = true
+			elseif obj.Visible then
+				obj.Visible = false
+			end
+		end
+	end
+	if pool.title then
+		local tp = math.clamp(elapsed / 1.0, 0, 1)
+		pool.title.Text = fx.title
+		pool.title.Position = Vector2.new(fx.x, fx.y - 36 - 46 * tp)
+		pool.title.Size = 30 + 10 * (1 - tp)
+		pool.title.Color = color:Lerp(Color3.new(1, 1, 1), 0.35)
+		pool.title.Transparency = math.clamp(tp * 1.35, 0, 1)
+		pool.title.Visible = elapsed < 1.0
+	end
+	if pool.sub then
+		local tp = math.clamp(elapsed / 1.15, 0, 1)
+		pool.sub.Text = fx.sub
+		pool.sub.Position = Vector2.new(fx.x, fx.y + 4 - 20 * tp)
+		pool.sub.Color = Color3.new(1, 1, 1)
+		pool.sub.Transparency = math.clamp(tp * 1.3, 0, 1)
+		pool.sub.Visible = elapsed < 1.15 and fx.sub ~= ""
+	end
+end
+
+local function installKillHook()
+	if runtime.killHooked then
+		return true
+	end
+	local rs = ReplicatedStorage:FindFirstChild("Counterstrafe")
+	local network = rs and rs:FindFirstChild("Network")
+	local wireInst = network and network:FindFirstChild("Wire")
+	local remotes = rs and rs:FindFirstChild("Remotes")
+	local killRemote = remotes and remotes:FindFirstChild("Kill")
+	if not (wireInst and killRemote) then
+		return false
+	end
+	local wire = safeRequire(wireInst)
+	if type(wire) ~= "table" or type(wire.observe) ~= "function" then
+		return false
+	end
+	local ok, conn = pcall(wire.observe, killRemote, function(killerName, victimName, headshot, killerId, victimId)
+		if not running then
+			return
+		end
+		if killerId == LocalPlayer.UserId and victimId ~= LocalPlayer.UserId then
+			local worldPos = nil
+			local tracked = runtime.lastEnemyPos[victimId]
+			if tracked and os.clock() - tracked.at < 3 then
+				worldPos = tracked.pos
+			elseif runtime.aimPoint and os.clock() - (runtime.aimAt or 0) < 1.5 then
+				worldPos = runtime.aimPoint
+			end
+			spawnKillEffect(worldPos, headshot == true, victimName)
+		end
+	end)
+	if ok and conn then
+		runtime.killConn = conn
+		runtime.killHooked = true
+		return true
+	end
+	return false
+end
+
+local function uninstallKillHook()
+	if runtime.killConn then
+		pcall(function()
+			runtime.killConn:Disconnect()
+		end)
+	end
+	runtime.killConn = nil
+	runtime.killHooked = false
+end
+
+local function trackEnemies()
+	local now = os.clock()
+	for _, info in ipairs(getEnemyList()) do
+		if info.player then
+			runtime.lastEnemyPos[info.player.UserId] = { pos = info.headPos, at = now }
 		end
 	end
 end
@@ -1236,6 +1731,49 @@ applyHvHPreset = function()
 		scheduleSave()
 	end
 	notify("HvH Preset", "ESP, silent aim, recoil control, third person, spinbot, pitch down and auto shoot (visible only) are on", "swords", 6)
+end
+
+applyLegitPreset = function()
+	
+	setToggleProgrammatic("espEnabled", true)
+	setToggleProgrammatic("espBox", true)
+	setToggleProgrammatic("espFill", false)
+	setToggleProgrammatic("espName", true)
+	setToggleProgrammatic("espDistance", true)
+	setToggleProgrammatic("espHealth", true)
+	setToggleProgrammatic("espHeadDot", true)
+	setToggleProgrammatic("espTracer", false)
+	setToggleProgrammatic("espHighlight", false)
+	setToggleProgrammatic("espNameBg", true)
+	setToggleProgrammatic("espParticles", false)
+	setSliderProgrammatic("espMaxDist", 350)
+	setSliderProgrammatic("espTextSize", 14)
+	
+	setSliderProgrammatic("aimFov", 50)
+	setSliderProgrammatic("aimMaxDist", 260)
+	setDropdownProgrammatic("aimBone", "Head")
+	setToggleProgrammatic("aimVisibleCheck", true)
+	setToggleProgrammatic("aimShowFov", false)
+	
+	setToggleProgrammatic("noRecoil", true)
+	setToggleProgrammatic("recoilComp", true)
+	
+	releaseAutoShoot()
+	setToggleProgrammatic("autoShoot", false)
+	
+	setToggleProgrammatic("thirdPerson", false)
+	setToggleProgrammatic("spinbot", false)
+	setToggleProgrammatic("pitchDown", false)
+	setToggleProgrammatic("noFlash", true)
+	setToggleProgrammatic("killEffects", true)
+	
+	cfg.aimEnabled = true
+	startAimbot(true)
+	setToggleProgrammatic("aimEnabled", true)
+	if scheduleSave then
+		scheduleSave()
+	end
+	notify("Legit Preset", "Subtle setup: ESP box/name/health, small 50px silent aim with visibility check, recoil control, no flash and kill effects", "crosshair", 6)
 end
 
 for _, key in ipairs({ SCRIPT_KEY }) do
@@ -1517,6 +2055,30 @@ local function addDropdown(parent, flag, title, desc, values, callback)
 	return el
 end
 
+local function addColor(parent, flag, title, desc, callback)
+	local default = DEFAULTS[flag]
+	local el = parent:Colorpicker({
+		Title = title,
+		Desc = desc,
+		Default = default,
+		Flag = flag,
+		Callback = function(color, transparency)
+			cfg[flag] = color
+			if suppress > 0 or configLoading then
+				return
+			end
+			if callback then
+				callback(color, transparency)
+			end
+			if scheduleSave then
+				scheduleSave()
+			end
+		end,
+	})
+	elements[flag] = { kind = "colorpicker", el = el, default = default }
+	return el
+end
+
 setToggleProgrammatic = function(flag, value)
 	local info = elements[flag]
 	cfg[flag] = value
@@ -1553,6 +2115,18 @@ setDropdownProgrammatic = function(flag, value)
 	end
 end
 
+setColorProgrammatic = function(flag, value)
+	local info = elements[flag]
+	cfg[flag] = value
+	if info and info.kind == "colorpicker" then
+		suppress += 1
+		pcall(function()
+			info.el:Set(value)
+		end)
+		suppress -= 1
+	end
+end
+
 
 
 
@@ -1564,7 +2138,7 @@ local overviewTab = addTab({ Title = "Overview", Icon = "house" })
 local heroSection = overviewTab:Section({ Title = "lunarium.space" })
 heroSection:Paragraph({
 	Title = "Counter Duels",
-	Desc = "Player ESP (boxes, names, health, tracers, 3D highlight), silent aim that redirects your shots to the best enemy inside your FOV circle, auto shoot that only fires when the enemy is visible, recoil control, third person, spinbot, pitch down anti-aim and no flash.\nThe HvH Preset button below turns on the full HvH setup in one click.\nPress RightShift to open or close the menu.",
+	Desc = "Player ESP with custom colours, name tags, chams and floating particles, silent aim that redirects your shots to the best enemy inside your FOV circle, auto shoot that only fires when the enemy is visible, recoil control, third person, spinbot, pitch down anti-aim, no flash, night mode and kill effects.\nUse the HvH Preset or Legit Preset buttons (or the Configs tab) to set everything up in one click.\nPress RightShift to open or close the menu.",
 })
 heroSection:Paragraph({
 	Title = "Disclaimer",
@@ -1579,6 +2153,14 @@ quickSection:Button({
 	Icon = "swords",
 	Callback = function()
 		applyHvHPreset()
+	end,
+})
+quickSection:Button({
+	Title = "Legit Preset",
+	Desc = "Subtle setup: ESP, small 50px silent aim with visibility check, recoil control, no flash and kill effects (no spinbot, pitch down or third person)",
+	Icon = "shield",
+	Callback = function()
+		applyLegitPreset()
 	end,
 })
 quickSection:Button({
@@ -1612,15 +2194,39 @@ addToggle(espSection, "espEnabled", "Player ESP", "Draw enemies on screen", func
 end)
 addToggle(espSection, "espBox", "Box", "2D box around each enemy")
 addToggle(espSection, "espFill", "Box fill", "Translucent fill inside the box")
-addToggle(espSection, "espName", "Name", "Player name above the box")
+addToggle(espSection, "espName", "Name tag", "Player name above the box")
+addToggle(espSection, "espNameBg", "Name tag background", "Dark backdrop behind the name tag")
 addToggle(espSection, "espDistance", "Distance", "Distance below the box")
 addToggle(espSection, "espHealth", "Health bar", "Vertical health bar beside the box")
 addToggle(espSection, "espHeadDot", "Head marker", "Dot on the enemy's head")
 addToggle(espSection, "espTracer", "Tracer", "Line from the bottom of the screen to the enemy")
-addToggle(espSection, "espHighlight", "3D highlight (chams)", "Colored highlight over the enemy's body")
 addSlider(espSection, "espMaxDist", "Max distance", "Hide enemies further than this", 50, 2000, 10)
 addSlider(espSection, "espTextSize", "Text size", "Name and distance text size", 10, 26, 1)
 espInfo = espSection:Paragraph({ Title = "Info", Desc = "Tracked enemies: 0" })
+
+local espColorSection = espTab:Section({
+	Title = "Colours",
+	Desc = "Pick your own colours for the ESP overlay and name tags.",
+})
+addColor(espColorSection, "espColor", "ESP colour", "Colour of the box, box fill, tracer, head dot and distance text")
+addColor(espColorSection, "espNameColor", "Name tag colour", "Colour of the player name tag")
+
+local chamSection = espTab:Section({
+	Title = "Chams (3D highlight)",
+	Desc = "Coloured highlight over the enemy's visible body with your own colour and transparency.",
+})
+addToggle(chamSection, "espHighlight", "3D highlight (chams)", "Coloured highlight over the enemy's body")
+addColor(chamSection, "espChamColor", "Cham colour", "Fill and outline colour of the chams")
+addSlider(chamSection, "espChamFill", "Cham fill opacity", "0 = fully transparent fill, 1 = solid fill", 0, 1, 0.05)
+addSlider(chamSection, "espChamOutline", "Cham outline transparency", "0 = solid outline, 1 = no outline", 0, 1, 0.05)
+
+local particleSection = espTab:Section({
+	Title = "Floating particles",
+	Desc = "Sparkles floating in orbit around each enemy box.",
+})
+addToggle(particleSection, "espParticles", "Floating particles", "Draw particles floating around enemies")
+addColor(particleSection, "espParticleColor", "Particle colour", "Colour of the floating particles")
+addSlider(particleSection, "espParticleCount", "Particle count", "How many particles orbit each enemy", 4, 24, 1)
 
 
 local aimTab = addTab({ Title = "Aimbot", Icon = "crosshair" })
@@ -1677,13 +2283,44 @@ addSlider(antiAimSection, "spinSpeed", "Spin speed (deg/s)", "How fast the chara
 addToggle(antiAimSection, "pitchDown", "Pitch down", "Force your character's aim pitch straight down", nil, true)
 local visualsSection = extrasTab:Section({ Title = "Visuals", Desc = "Screen effects and visual tweaks." })
 addToggle(visualsSection, "noFlash", "No flash", "Hide the flashbang whiteout on your screen")
+addToggle(visualsSection, "nightMode", "Night mode", "Darken the whole map: dim ambient lighting, night clock and a cool blue colour correction")
+
+local killSection = extrasTab:Section({
+	Title = "Kill effects",
+	Desc = "Plays a screen effect where you got the kill whenever you eliminate an enemy (KILL / HEADSHOT text, burst, shockwave and lightning).",
+})
+addToggle(killSection, "killEffects", "Kill effects", "Show a burst, shockwave, lightning and KILL / HEADSHOT text when you get a kill")
+addColor(killSection, "killEffectColor", "Kill effect colour", "Colour of the kill particles, rings, lightning and text")
+addDropdown(killSection, "killEffectStyle", "Kill effect style", "Burst, Shockwave, Lightning or All of them", { "All", "Burst", "Shockwave", "Lightning" })
 
 
-local settingsTab = addTab({ Title = "Settings", Icon = "settings" })
-local settingsSection = settingsTab:Section({ Title = "Settings", Desc = "Notifications and saved config." })
-addToggle(settingsSection, "farmNotify", "Notifications", "Show Lunarium notifications")
-configInfo = settingsSection:Paragraph({ Title = "Config", Desc = "Auto-save: loading..." })
-settingsSection:Button({
+local configsTab = addTab({ Title = "Configs", Icon = "folder-open" })
+local presetSection = configsTab:Section({
+	Title = "Presets",
+	Desc = "One-click setups. HvH is the full rage setup; Legit is a subtle setup for normal play.",
+})
+presetSection:Button({
+	Title = "HvH Preset",
+	Desc = "ESP (box, name, health, head dot, chams), silent aim (FOV 260, 500 studs, Head, visibility check), visible-only auto shoot, recoil control, third person, spinbot, pitch down and no flash",
+	Icon = "swords",
+	Callback = function()
+		applyHvHPreset()
+	end,
+})
+presetSection:Button({
+	Title = "Legit Preset",
+	Desc = "Subtle setup: ESP (box, name tag, health, head dot, no chams), small 50px silent aim with visibility check and no FOV circle, recoil control, no flash and kill effects (no auto shoot, spinbot, pitch down or third person)",
+	Icon = "shield",
+	Callback = function()
+		applyLegitPreset()
+	end,
+})
+local configSection = configsTab:Section({
+	Title = "Config file",
+	Desc = "Your settings (including colours, particles, night mode and kill effects) are saved automatically.",
+})
+configInfo = configSection:Paragraph({ Title = "Config", Desc = "Auto-save: loading..." })
+configSection:Button({
 	Title = "Save config now",
 	Desc = "Write the current settings to disk",
 	Icon = "save",
@@ -1695,7 +2332,7 @@ settingsSection:Button({
 		end
 	end,
 })
-settingsSection:Button({
+configSection:Button({
 	Title = "Reload saved config",
 	Desc = "Discard unsaved changes and load the config file",
 	Icon = "folder-open",
@@ -1705,7 +2342,7 @@ settingsSection:Button({
 		end
 	end,
 })
-settingsSection:Button({
+configSection:Button({
 	Title = "Reset to defaults",
 	Desc = "Reset every setting to its default value",
 	Icon = "rotate-ccw",
@@ -1713,6 +2350,23 @@ settingsSection:Button({
 		if resetConfigDefaults then
 			resetConfigDefaults()
 		end
+	end,
+})
+configSection:Paragraph({
+	Title = "Disclaimer",
+	Desc = "Use at your own risk. Not responsible for bans. Educational purposes only.",
+})
+
+
+local settingsTab = addTab({ Title = "Settings", Icon = "settings" })
+local settingsSection = settingsTab:Section({ Title = "Settings", Desc = "Notifications and script controls." })
+addToggle(settingsSection, "farmNotify", "Notifications", "Show Lunarium notifications")
+settingsSection:Button({
+	Title = "Panic stop",
+	Desc = "Turns off aimbot, auto shoot and ESP",
+	Icon = "square",
+	Callback = function()
+		panicStop()
 	end,
 })
 settingsSection:Button({
@@ -1750,6 +2404,9 @@ local function readElementValue(info)
 		end
 		return tonumber(value)
 	end
+	if info.kind == "colorpicker" then
+		return info.el.Default
+	end
 	return value
 end
 
@@ -1776,10 +2433,19 @@ local function syncConfigFromElements()
 	cfg.espTextSize = math.clamp(tonumber(cfg.espTextSize) or 15, 10, 26)
 	cfg.thirdPersonDist = math.clamp(tonumber(cfg.thirdPersonDist) or 8, 4, 20)
 	cfg.spinSpeed = math.clamp(tonumber(cfg.spinSpeed) or 720, 180, 1800)
+	cfg.espChamFill = math.clamp(tonumber(cfg.espChamFill) or 0.6, 0, 1)
+	cfg.espChamOutline = math.clamp(tonumber(cfg.espChamOutline) or 0, 0, 1)
+	cfg.espParticleCount = math.clamp(math.floor(tonumber(cfg.espParticleCount) or 14), 4, 24)
+	if cfg.espParticleCount ~= math.floor(cfg.espParticleCount) then
+		cfg.espParticleCount = math.floor(cfg.espParticleCount)
+	end
 	if cfg.aimBone ~= "Head" and cfg.aimBone ~= "Torso" and cfg.aimBone ~= "Closest" then
 		cfg.aimBone = "Head"
 	end
-	for _, flag in ipairs({ "aimFov", "aimMaxDist", "autoShootFov", "autoShootMaxDist", "espMaxDist", "espTextSize", "thirdPersonDist", "spinSpeed" }) do
+	if cfg.killEffectStyle ~= "All" and cfg.killEffectStyle ~= "Burst" and cfg.killEffectStyle ~= "Shockwave" and cfg.killEffectStyle ~= "Lightning" then
+		cfg.killEffectStyle = "All"
+	end
+	for _, flag in ipairs({ "aimFov", "aimMaxDist", "autoShootFov", "autoShootMaxDist", "espMaxDist", "espTextSize", "espChamFill", "espChamOutline", "espParticleCount", "thirdPersonDist", "spinSpeed" }) do
 		local info = elements[flag]
 		if info and readElementValue(info) ~= cfg[flag] then
 			setSliderProgrammatic(flag, cfg[flag])
@@ -1787,6 +2453,9 @@ local function syncConfigFromElements()
 	end
 	if elements.aimBone and readElementValue(elements.aimBone) ~= cfg.aimBone then
 		setDropdownProgrammatic("aimBone", cfg.aimBone)
+	end
+	if elements.killEffectStyle and readElementValue(elements.killEffectStyle) ~= cfg.killEffectStyle then
+		setDropdownProgrammatic("killEffectStyle", cfg.killEffectStyle)
 	end
 end
 
@@ -1875,6 +2544,8 @@ resetConfigDefaults = function()
 			setSliderProgrammatic(flag, default)
 		elseif info.kind == "dropdown" then
 			setDropdownProgrammatic(flag, default)
+		elseif info.kind == "colorpicker" then
+			setColorProgrammatic(flag, default)
 		elseif info.kind == "toggle" then
 			setToggleProgrammatic(flag, default)
 		end
@@ -1986,9 +2657,14 @@ task.spawn(function()
 				if cfg.aimEnabled and not runtime.hookInstalled then
 					installAimHook()
 				end
+				if not runtime.killHooked then
+					installKillHook()
+				end
 			end
 			autoShootTick(now)
 			noFlashTick()
+			nightModeTick()
+			renderKillFx()
 		end)
 		if not ok then
 			log("loop error:", err)
@@ -2018,6 +2694,7 @@ end)
 task.spawn(function()
 	while running do
 		local ok, err = pcall(function()
+			trackEnemies()
 			local weapon = GameLib.weapon
 			local ammo = weapon and tonumber(weapon.ammo) or 0
 			local maxAmmo = 0
@@ -2059,7 +2736,7 @@ task.spawn(function()
 				end
 			end
 			if overviewStatsPara then
-				overviewStatsPara:SetDesc(string.format("Phase: %s  |  Weapon: %s %d/%d  |  Shots: %d  |  Redirected: %d  |  Auto shoot bursts: %d  |  ESP targets: %d", rawPhase(), tostring(weapon and weapon.current or "?"), ammo, maxAmmo, runtime.shots, runtime.redirected, runtime.autoShootPulses, runtime.espCount))
+				overviewStatsPara:SetDesc(string.format("Phase: %s  |  Weapon: %s %d/%d  |  Shots: %d  |  Redirected: %d  |  Auto shoot bursts: %d  |  Kills: %d  |  ESP targets: %d", rawPhase(), tostring(weapon and weapon.current or "?"), ammo, maxAmmo, runtime.shots, runtime.redirected, runtime.autoShootPulses, runtime.killTotal, runtime.espCount))
 			end
 			if espInfo then
 				espInfo:SetDesc(string.format("Tracked enemies: %d  |  Drawing overlay: %s", runtime.espCount, hasDrawing and "on" or "unavailable"))
@@ -2111,6 +2788,19 @@ api.Unload = function()
 	pcall(uninstallRecoilHook)
 	pcall(uninstallMovementHook)
 	pcall(uninstallMotionInputHook)
+	pcall(uninstallKillHook)
+	pcall(restoreNightMode)
+	pcall(clearKillFx)
+	if killPool then
+		for _, list in ipairs({ killPool.parts, killPool.rings, killPool.bolts }) do
+			for _, obj in ipairs(list) do
+				removeDrawing(obj)
+			end
+		end
+		removeDrawing(killPool.title)
+		removeDrawing(killPool.sub)
+		killPool = nil
+	end
 	pcall(function()
 		if type(RunService.UnbindFromRenderStep) == "function" then
 			RunService:UnbindFromRenderStep("LunariumThirdPerson")
@@ -2156,6 +2846,12 @@ end
 api.HvHPreset = function()
 	applyHvHPreset()
 end
+api.LegitPreset = function()
+	applyLegitPreset()
+end
+api.TestKillEffect = function(headshot)
+	spawnKillEffect(runtime.aimPoint, headshot == true, "TestEnemy")
+end
 api.PanicStop = function()
 	panicStop()
 end
@@ -2171,7 +2867,7 @@ api.Refresh = function()
 	renderFov()
 end
 api.Button = true
-api.Version = "1.1.0"
+api.Version = "1.2.0"
 genv[SCRIPT_KEY] = api
 
 log("Loaded. Press RightShift to toggle the menu; Unload is in Settings.")
