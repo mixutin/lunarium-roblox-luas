@@ -2,6 +2,26 @@
 
 All notable changes to Lunarium. The canonical file is [`CHANGELOG.md`](https://github.com/mixutin/lunarium-roblox-luas/blob/main/CHANGELOG.md) in the repository.
 
+## 2027-01-02
+
+### Counter Duels 1.2.0 - Legit preset, Configs tab, visual options, night mode and kill effects
+- **Legit Preset:** subtle setup - ESP (box, name tag + background, distance, health, head dot), small 50px silent aim with Head + visibility check and no FOV circle, recoil control, no flash and kill effects (no auto shoot, spinbot, pitch down or third person).
+- **Configs tab:** new top tab with HvH Preset, Legit Preset, config file info, Save config now, Reload saved config and Reset to defaults.
+- **Custom colours:** colour pickers for ESP overlay, name tag, chams, floating particles and kill effects (all saved with the config).
+- **Name tags + chams + particles:** name tag background toggle, chams now highlight the game's drawn body model (`Bodies.drawn`) with fill opacity and outline transparency sliders, and floating particles orbiting enemy boxes with adjustable colour and count.
+- **Night mode:** darkens the map with dim blue ambient lighting, night clock, lower brightness/exposure and a blue colour correction; restores original lighting when off or on unload.
+- **Kill effects:** observes the game's `Remotes.Kill` event and plays a KILL / HEADSHOT popup with the victim's name, particle burst, shockwave rings and lightning; style dropdown (All / Burst / Shockwave / Lightning) and colour picker.
+- **Spinbot movement fix:** movement input is counter-rotated using the exact yaw of each consumed movement command (spin/camera yaw queue), fixing walking the wrong way / freezing in place while spinning.
+- Page: [Counter Duels](/counterduels/).
+
+### Counter Duels 1.1.0 - new game hub script (HvH style)
+- **New game:** Counter Duels (`PlaceId 132370404543881`) added to `hub.lua` (hub version 1.10.0) with `games/counterduels.lua`.
+- **Player ESP:** boxes, box fill, names, distance, health bar, head marker, tracers and 3D highlight chams using the game's `Bodies` module so boxes sit on the real drawn enemy bodies.
+- **Silent aim:** wraps the game's `Weapon.stepFire(focus, lookVector)` to redirect shots to the best enemy inside an FOV circle (Head / Torso / Closest), with visibility check and FOV circle.
+- **Auto shoot (visible only):** fires only when a visible enemy is inside the auto shoot circle (line-of-sight raycast).
+- **HvH Preset:** one click turns on ESP, silent aim, auto shoot, recoil control, third person, spinbot, pitch down and no flash.
+- **Recoil control, third person, spinbot + pitch down anti-aim, no flash**, config save/load/reset/unload, docs page and README entry.
+
 ## 2027-01-01
 
 ### Fisch 1.9.0 - Auto Tryhard Rod, saved fishing spot + Onirifalx planned
