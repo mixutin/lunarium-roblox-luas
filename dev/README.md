@@ -7,7 +7,7 @@ dev/
   tools/        publish pipeline, game dumper, Volt script dumper, batch decompiler
   probes/       live research probes written for Fisch and Knife For Animals
   notes/        longer research notes (Fisch, Saber Simulator)
-  skills/       our OpenCode AI agent skills (decompilation, hub development, automation patterns, volt-cli, volt-roblox-script-dev)
+  skills/       our OpenCode AI agent skills (decompilation, hub development, automation patterns, volt-cli, volt-roblox-script-dev, frost-mcp)
   docs/         development & decompilation documentation (markdown copies)
   site/         GitBook-style docs site generator (content/*.md -> docs/)
 ```

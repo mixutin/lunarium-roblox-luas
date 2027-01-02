@@ -62,6 +62,23 @@ Files: `dev/skills/volt-roblox-script-dev/SKILL.md`, `references/drawing-and-esp
 
 Develop, test and debug Roblox Luau scripts with Volt: clean executor scripts, Drawing ESP patterns, diagnostics, dump analysis, run-and-log helpers and lessons from Fisch research.
 
+### `frost-mcp`
+
+*Connect to Project Frost's built-in MCP server and drive a Roblox client from an AI agent.*
+
+Files: `dev/skills/frost-mcp/SKILL.md`, `references/tools.md`, `scripts/frost-mcp-probe.ps1`
+
+What it teaches the agent:
+
+- **Connect Frost MCP**: `C:\Users\Rasmus\AppData\Local\Frost\Frost.exe --mcp` over stdio, the OpenCode global `mcp.servers.frost` config, Frost app Settings -> MCP server page (per-app Set up, Test server, per-tool toggles)
+- **Session start**: `list_clients`, `attach`, `get_game_info`, `get_game_notes`, `frost_status`
+- **Run code**: `execute_script` (return values as paths/JSON, prints, tracebacks), `script_job` background loops, `check_syntax`, `get_output`
+- **Explore the game**: `get_children` / `get_instance` / `find_instances`, `list_game_scripts`, `decompile_script`, `search_scripts`, `get_script_env`, `search_gc`, `inspect_function`, `get_connections`, `get_players`, `raycast`, `wait_for`, `snapshot`
+- **Remotes**: `list_remotes`, `remote_spy` (record, summary, incoming, block, replay), `fire_remote`
+- **UI and input**: `read_screen_text`, `click`, `type_text`, `press_key`, `screenshot`, client-side `create_instance` / `set_properties` / `destroy_instance`, `ui_library`
+- **Files, accounts, games**: Workspace/AutoExecute file tools, saved editor scripts, `list_accounts` / `launch_roblox` / `restart_client`, `find_games` / `list_servers` / `teleport`, `save_game`, `save_game_note`
+- Full 52-tool reference grouped by section with required/property names, plus a PowerShell stdio probe script that verifies the handshake and lists tools
+
 ## How to use them
 
 Copy the skill folders into your project's `.opencode/skills/` directory (or your global OpenCode skills folder). OpenCode automatically offers matching skills to the agent when a task fits:
