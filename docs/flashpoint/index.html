@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Flashpoint | Lunarium Docs</title>
+<meta name="description" content="Free Flashpoint script: full autofarm (defeats mission NPCs - crimes, Thugs, Snipers, Runners, Speed Dampeners, auto claims daily &amp; weekly quests, redeems the daily reward) and auto spends skill points + rebirth tokens balanced across upgrades.">
+<meta name="robots" content="index, follow">
+<meta name="author" content="lunarium">
+<link rel="canonical" href="https://mixutin.github.io/lunarium-roblox-luas/flashpoint/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Lunarium Docs">
+<meta property="og:title" content="Flashpoint | Lunarium Docs">
+<meta property="og:description" content="Free Flashpoint script: full autofarm (defeats mission NPCs - crimes, Thugs, Snipers, Runners, Speed Dampeners, auto claims daily &amp; weekly quests, redeems the daily reward) and auto spends skill points + rebirth tokens balanced across upgrades.">
+<meta property="og:url" content="https://mixutin.github.io/lunarium-roblox-luas/flashpoint/">
+<meta property="og:image" content="https://mixutin.github.io/lunarium-roblox-luas/assets/social-preview.png">
+<meta property="og:image:width" content="1280">
+<meta property="og:image:height" content="640">
+<meta property="og:image:alt" content="lunarium.space — Roblox Script Hub banner">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://mixutin.github.io/lunarium-roblox-luas/assets/social-preview.png">
+<link rel="icon" type="image/png" href="../assets/logo.png">
+<link rel="apple-touch-icon" href="../assets/logo-512.png">
+<link rel="stylesheet" href="../assets/style.css?v=aeb2bfdc00">
+<script>(function(){try{var t=localStorage.getItem('lunarium-theme');if(t)document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Lunarium Flashpoint Script","operatingSystem":"Roblox","applicationCategory":"GameApplication","url":"https://mixutin.github.io/lunarium-roblox-luas/flashpoint/","downloadUrl":"https://raw.githubusercontent.com/mixutin/lunarium-roblox-luas/main/games/flashpoint.lua","description":"Free Flashpoint script: full autofarm (defeats mission NPCs - crimes, Thugs, Snipers, Runners, Speed Dampeners, auto claims daily & weekly quests, redeems the daily reward) and auto spends skill points + rebirth tokens balanced across upgrades.","isAccessibleForFree":true,"license":"https://opensource.org/license/0bsd","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}</script>
+</head>
+<body>
+<header class="topbar">
+  <button class="icon-btn menu-btn" id="menuBtn" aria-label="Open navigation"><span></span><span></span><span></span></button>
+  <a class="brand" href="../"><img class="brand-logo" src="../assets/logo.png" alt="lunarium logo" width="30" height="30" style="width:30px;height:30px;object-fit:contain;display:block"><span class="brand-name">lunarium</span><span class="brand-badge">docs</span></a>
+  <div class="search-wrap"><input id="navSearch" type="search" placeholder="Search documentation..." autocomplete="off" aria-label="Search documentation"><kbd>/</kbd></div>
+  <div class="topbar-actions">
+    <a class="top-link" href="https://github.com/mixutin/lunarium-roblox-luas" target="_blank" rel="noopener">GitHub</a>
+    <button class="icon-btn" id="themeBtn" aria-label="Toggle dark mode" title="Toggle light / dark">◐</button>
+  </div>
+</header>
+<div class="layout">
+  <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+  <aside class="sidebar" id="sidebar">
+    <nav class="nav" aria-label="Documentation">
+      <div class="nav-section"><div class="nav-title">Getting started</div><a class="nav-link" href="../" data-nav>Introduction</a></div>
+<div class="nav-section"><div class="nav-title">Scripts</div><a class="nav-link" href="../knifeforanimals/" data-nav>Knife For Animals</a>
+<a class="nav-link" href="../fisch/roadmap/" data-nav>Fisch roadmap</a>
+<a class="nav-link" href="../fisch/" data-nav>Fisch</a>
+<a class="nav-link" href="../gakuran/" data-nav>Gakuran</a>
+<a class="nav-link" href="../rivals/" data-nav>Rivals</a>
+<a class="nav-link" href="../killstreak/" data-nav>Killstreak</a>
+<a class="nav-link" href="../sabersim/" data-nav>Saber Simulator</a>
+<a class="nav-link" href="../stealanegg/" data-nav>Steal An Egg</a>
+<a class="nav-link" href="../snipeforanime/" data-nav>Snipe For Anime</a>
+<a class="nav-link" href="../dragazombie/" data-nav>Drag a Zombie Home</a>
+<a class="nav-link" href="../counterduels/" data-nav>Counter Duels</a>
+<a class="nav-link" href="../ascendia/" data-nav>Ascendia Online</a>
+<a class="nav-link active" href="../flashpoint/" data-nav>Flashpoint</a></div>
+<div class="nav-section"><div class="nav-title">Development</div><a class="nav-link" href="../dev/" data-nav>How we make the scripts</a>
+<a class="nav-link" href="../dev/decompiling/" data-nav>Decompiling games</a>
+<a class="nav-link" href="../dev/decompiled/" data-nav>Decompiled game docs</a>
+<a class="nav-link" href="../dev/decompiled/knifeforanimals/" data-nav>Knife For Animals internals</a>
+<a class="nav-link" href="../dev/decompiled/fisch/" data-nav>Fisch internals</a>
+<a class="nav-link" href="../dev/decompiled/gakuran/" data-nav>Gakuran internals</a>
+<a class="nav-link" href="../dev/decompiled/stealanegg/" data-nav>Steal An Egg internals</a>
+<a class="nav-link" href="../dev/decompiled/snipeforanime/" data-nav>Snipe For Anime internals</a>
+<a class="nav-link" href="../dev/decompiled/ascendia/" data-nav>Ascendia Online internals</a>
+<a class="nav-link" href="../dev/tools/" data-nav>Tools &amp; probes</a>
+<a class="nav-link" href="../dev/skills/" data-nav>OpenCode skills</a></div>
+<div class="nav-section"><div class="nav-title">Blog</div><a class="nav-link" href="../blog/frost-beta/" data-nav>Testing the Frost beta</a>
+<a class="nav-link" href="../blog/drag-a-zombie-home-ban/" data-nav>Drag a Zombie Home ban update</a>
+<a class="nav-link" href="../blog/switching-to-frost/" data-nav>Switching to Frost</a>
+<a class="nav-link" href="../blog/counter-duels-fun/" data-nav>Counter Duels is really fun</a>
+<a class="nav-link" href="../blog/counter-duels/" data-nav>Counter Duels build log</a>
+<a class="nav-link" href="../blog/drag-a-zombie-home/" data-nav>Drag a Zombie Home build log</a>
+<a class="nav-link" href="../blog/automating-all-of-fisch/" data-nav>Automating all of Fisch</a>
+<a class="nav-link" href="../blog/fisch-new-years-2027/" data-nav>Fisch New Years 2027 guide</a>
+<a class="nav-link" href="../blog/" data-nav>How we made the hub</a></div>
+<div class="nav-section"><div class="nav-title">Community</div><a class="nav-link" href="../board/" data-nav>Requests &amp; suggestions</a></div>
+<div class="nav-section"><div class="nav-title">Project</div><a class="nav-link" href="../changelog/" data-nav>Changelog</a>
+<a class="nav-link" href="../contributing/" data-nav>Contributing</a>
+<a class="nav-link" href="../disclaimer/" data-nav>Disclaimer &amp; License</a></div>
+      <div class="no-results" id="noResults" hidden>No matching pages</div>
+    </nav>
+    <div class="sidebar-foot">Free software under <strong>0BSD</strong> · copy anything</div>
+  </aside>
+  <main class="main">
+    <div class="content-wrap">
+      
+      <article class="markdown">
+<h1 id="flashpoint-script">Flashpoint Script<a class="anchor" href="#flashpoint-script" aria-hidden="true">#</a></h1>
+<p><strong>Free Lunarium hub script for Flashpoint</strong> - full autofarm: defeats mission NPCs (crime scenes, Thugs, Snipers, Runners, Speed Dampeners...), auto claims daily and weekly quests, redeems the daily reward, and <strong>automatically spends skill points balanced</strong> across your upgrades (plus rebirth tokens).</p>
+<p><strong>PlaceId:</strong> <code>13796645198</code> | <strong>Version:</strong> 1.0.0 | <strong>Menu key:</strong> <code>RightShift</code></p>
+<h2 id="load">Load<a class="anchor" href="#load" aria-hidden="true">#</a></h2>
+<pre><code class="language-lua">loadstring(game:HttpGet(&quot;https://raw.githubusercontent.com/mixutin/lunarium-roblox-luas/main/hub.lua&quot;))()</code></pre>
+<p>The hub detects Flashpoint and loads the script automatically. You can also run <code>games/flashpoint.lua</code> directly.</p>
+<h2 id="what-it-does">What it does<a class="anchor" href="#what-it-does" aria-hidden="true">#</a></h2>
+<ul><li><strong>Auto Farm (crimes + missions):</strong> watches <code>workspace.NPCs</code> for live mission NPCs. For client-side crime NPCs (the &quot;Crime in Progress - Defeat the criminals&quot; scenes) it teleports next to them and takes them down, which triggers the game's own mission kill report so the mission pays out Cash, EXP and levels. For server-owned enemies (<code>ServerSided = true</code> - Thug, Sniper, Runner, Speed Dampen, ...) it teleports next to them and uses the game's own punch request (<code>Events[&quot;Glimmer;Cedar&quot;]</code> with <code>{ Action = &quot;Punch&quot;, Target = npc }</code>) until they go down. It keeps cycling as the game hands out new crimes automatically.</li><li><strong>Auto claim daily &amp; weekly quests:</strong> reads <code>PlayerData.QuestsSnapshot</code> (the JSON list of Daily and Weekly quests) and whenever a quest is finished but unclaimed it sends the game's own claim request (<code>Events.ClaimQuestRewards:FireServer(category, index)</code>), so quest rewards (Cash, EXP, candies, V1/V9/V-X) are collected without opening the Quests tab.</li><li><strong>Auto redeem daily reward:</strong> fires the game's daily reward redeem request (<code>Events.RedeemDailyReward</code>) and tells you when the login streak goes up.</li><li><strong>Auto spend skill points - balanced:</strong> every level gives skill points. With this on, the script checks your <code>PlayerData.Currency.Skillpoints</code> (converted to tokens with the game's own <code>SkillTokens</code> ratio - 3 skill points per token while &quot;Grouped Skill Points&quot; is on, 1 otherwise) and spends <strong>one token at a time on whichever enabled upgrade is currently the lowest</strong>, so all your stats stay balanced and nothing is wasted on a maxed upgrade (max 50). Purchases use the game's own <code>Events.BuyUpgrade:FireServer(&quot;Upgrade&quot;, name, tokens)</code>.</li><li><strong>Upgrades included (toggle each):</strong> Health (100 -&gt; 1000 HP), Damage (1x -&gt; 4x), Speed (200 -&gt; 1000 SPS), Boost Duration (500 -&gt; 2000), Boost Speed (200 -&gt; 1000 SPS) and Flashtime Speed (0.666s -&gt; 0.05s).</li><li><strong>Auto spend rebirth tokens - balanced:</strong> same balanced logic for <code>RebirthUpgrades</code> using <code>Events.BuyUpgrade:FireServer(&quot;RebirthUpgrade&quot;, name, tokens)</code> (Flashtime Speed uses the game's token cap). If the server refuses an upgrade it is skipped automatically instead of looping.</li><li><strong>Live readout:</strong> Cash, Level, Skill points (and tokens), Rebirths, tokens spent, NPCs defeated, punches thrown, quests claimed and the current level + effect of every upgrade.</li></ul>
+<h2 id="menu-tabs">Menu tabs<a class="anchor" href="#menu-tabs" aria-hidden="true">#</a></h2>
+<div class="table-wrap"><table><thead><tr><th>Tab</th><th>What is inside</th></tr></thead><tbody><tr><td><strong>Overview</strong></td><td>Start Auto Farm / Stop Auto Farm / Spend skill points now buttons, live status and session stats</td></tr><tr><td><strong>Auto Farm</strong></td><td>Auto Farm toggle, Auto defeat mission NPCs, Delay between hits, Auto claim daily &amp; weekly quests, Auto redeem daily reward, status and mission tips</td></tr><tr><td><strong>Upgrades</strong></td><td>Auto Spend Skill Points (balanced) section with per-upgrade toggles (Health, Damage, Speed, Boost Duration, Boost Speed, Flashtime Speed) and live upgrade readout; Auto Spend Rebirth Tokens section with its own readout</td></tr><tr><td><strong>Settings</strong></td><td>Notifications, config save/reload/reset, Unload script</td></tr></tbody></table></div>
+<h2 id="how-it-works">How it works<a class="anchor" href="#how-it-works" aria-hidden="true">#</a></h2>
+<ul><li><strong>Mission NPCs:</strong> crimes are client missions - the game's Mission Handler spawns the criminal models locally in <code>workspace.NPCs</code> (<code>NPCType</code>, <code>MissionTrackedNPC = true</code>) and their <code>Humanoid.Died</code> handler sends the kill to the server. Damaging them locally (<code>Humanoid:TakeDamage</code>) therefore counts for the mission and the server pays the reward. Server-owned enemies have <code>ServerSided = true</code>; local damage does not stick, so the script uses the punch ability the same way the game's own <code>Strike.Land</code> does: <code>Events[&quot;Glimmer;Cedar&quot;]:FireServer({ Action = &quot;Punch&quot;, Target = model })</code>, which the server validates (range, rate limit - the game's own punch gap is 0.25 s) and applies.</li><li><strong>Teleport:</strong> the character is moved next to the target with <code>Character:PivotTo</code> on a ground point found by a raycast (<code>~3.5 studs</code> standoff), so the punch is always in range.</li><li><strong>Skill point spending:</strong> <code>SkillTokens</code> (<code>ReplicatedStorage.Shared.Util.SkillTokens</code>) gives the token ratio from the player's <code>GroupedSkillPoints</code> setting. Tokens = <code>floor(Skillpoints / ratio)</code>. One <code>BuyUpgrade(&quot;Upgrade&quot;, name, 1)</code> request is sent every 0.22 s to the enabled upgrade with the lowest current level below 50 - a round-robin that keeps every stat within one token of the others.</li><li><strong>Quest claiming:</strong> the snapshot is decoded with <code>HttpService:JSONDecode</code>; a quest is claimed when <code>Progress &gt;= Goal</code> and <code>Claimed</code> is not true (Daily and Weekly lists, 1-based index in the list). Claims are spaced 0.9 s apart.</li><li><strong>Config:</strong> all settings are saved through WindUI's config manager (<code>WindUI/lunarium/config/flashpoint.json</code>). The Auto Farm toggle is never saved as active and never auto-starts.</li></ul>
+<h2 id="public-api">Public API<a class="anchor" href="#public-api" aria-hidden="true">#</a></h2>
+<p><code>getgenv().LunariumSpace</code> exposes <code>StartFarm()</code>, <code>StopFarm()</code>, <code>SpendNow()</code>, <code>ClaimQuestsNow()</code>, <code>GetMissionNpcs()</code>, <code>GetUpgradeLevels()</code>, <code>SaveConfig()</code>, <code>LoadConfig()</code>, <code>ResetConfig()</code>, <code>Unload()</code>, plus <code>Config</code>, <code>Window</code>, <code>Elements</code>, <code>State</code> (<code>runtime</code>, <code>lib</code>) and <code>Version</code>.</p>
+      </article>
+      <nav class="pager">
+    <a class="pager-prev" href="../ascendia/"><span>Previous</span><strong>Ascendia Online</strong></a>
+    <a class="pager-next" href="../dev/"><span>Next</span><strong>How we make the scripts</strong></a>
+  </nav>
+      <footer class="site-footer">
+        <span>lunarium · free &amp; open source under 0BSD · tested on <a href="https://projectfrost.live/" target="_blank" rel="noopener">Project Frost</a> (free) and <a href="https://volt.rs/" target="_blank" rel="noopener">Volt</a> (paid)</span>
+        <span>Use at your own risk — not responsible for bans. Educational purposes and learning only.</span>
+      </footer>
+    </div>
+    <aside class="toc"><div class="toc-title">On this page</div><a href="#load">Load</a><a href="#what-it-does">What it does</a><a href="#menu-tabs">Menu tabs</a><a href="#how-it-works">How it works</a><a href="#public-api">Public API</a></aside>
+  </main>
+</div>
+<script src="../assets/app.js?v=aeb2bfdc00"></script>
+
+</body>
+</html>

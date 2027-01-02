@@ -4,6 +4,17 @@ All notable changes to Lunarium. The canonical file is [`CHANGELOG.md`](https://
 
 ## 2027-01-02
 
+### Flashpoint 1.0.0 - full autofarm + balanced auto skill point spending
+- **New game:** Flashpoint (`PlaceId 13796645198`) added to `hub.lua` (hub version 1.12.0) with [`games/flashpoint.lua`](https://raw.githubusercontent.com/mixutin/lunarium-roblox-luas/main/games/flashpoint.lua).
+- **Auto Farm:** watches `workspace.NPCs` and defeats every mission NPC. Client-side crime NPCs (Crime Scenes) are taken down locally (their death triggers the game's own mission kill report -> Cash, EXP, level ups). Server-owned enemies (Thug, Sniper, Runner, Speed Dampen, ...) get the game's own punch request (`Events["Glimmer;Cedar"] { Action = "Punch", Target = npc }`) at a configurable pace while the script keeps you next to them.
+- **Auto claim daily & weekly quests:** reads `PlayerData.QuestsSnapshot` and fires `Events.ClaimQuestRewards(category, index)` for every completed unclaimed Daily / Weekly quest.
+- **Auto redeem daily reward:** fires `Events.RedeemDailyReward` and reports when the login streak goes up.
+- **Auto spend skill points (balanced):** converts Skillpoints to tokens with the game's `SkillTokens` ratio (Grouped Skill Points on = 3 per token, off = 1) and spends one token at a time on the lowest enabled upgrade via `Events.BuyUpgrade("Upgrade", name, 1)`, so Health / Damage / Speed / Boost Duration / Boost Speed / Flashtime Speed stay balanced (max 50, each can be toggled).
+- **Auto spend rebirth tokens (balanced):** same logic for `RebirthUpgrades` with `Events.BuyUpgrade("RebirthUpgrade", name, 1)` and automatic skipping of upgrades the server refuses.
+- **Docs:** new [Flashpoint script page](https://mixutin.github.io/lunarium-roblox-luas/flashpoint/), README row and changelog entry.
+
+## 2027-01-02
+
 ### Ascendia Online 1.1.0 - auto minibosses and auto dodge (teleport out of attacks and back in)
 - **Auto minibosses:** the hourly miniboss quests (Miniboss: Lazy, Mossback Elder / Kodo, Butcher, Moonfang, Tyrant, Vorgath...) are now offered to Auto Quests through `Quests.MinibossOffers(Quests.MinibossHour(now), boardId)` on every board on your floor (taken check uses `Taken[id] == -hour`). New **Auto minibosses** toggle (on by default). The Quest picker now lists all 18 enabled miniboss quests too (marked `[BOSS]`, searchable with "miniboss"), 172 quests in total.
 - **Boss-friendly farming:** mob health is tracked so the "mob stuck timeout" does not interrupt a tanky miniboss that is losing HP (Kodo / Moonfang / Butcher have ~2200 HP). Auto Quests keeps farming a miniboss until it dies, then opens the chest like any other quest.

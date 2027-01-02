@@ -45,6 +45,7 @@ Run it in any supported game. The hub reads your game's `PlaceId` and downloads 
 | **Drag a Zombie Home** | `110301899020581` | [`games/dragazombie.lua`](https://raw.githubusercontent.com/mixutin/lunarium-roblox-luas/main/games/dragazombie.lua) | Zombie ESP coloured by danger, safe Auto Fight (guard parry, weapon abilities, crit finishers, fly to safe zombies), drag KO'd zombies home, smart pen replacement (sell worst when pen is full), auto collect money on the base coin pad, auto buy pen slots / weapon skills / weapons, auto sell, heart auto-click revive, Full AFK Loop |
 | **Counter Duels** | `132370404543881` | [`games/counterduels.lua`](https://raw.githubusercontent.com/mixutin/lunarium-roblox-luas/main/games/counterduels.lua) | Player ESP (boxes, name tags, health, tracers, chams) with custom colours and floating particles, silent aim with FOV circle (Head / Torso / Closest), visibility check, visible-only auto shoot, recoil control, third person camera, spinbot + pitch down anti-aim, no flash, night mode, kill effects, HvH / Semi Legit / Legit presets, works in ranked bot duels too (work in progress) |
 | **Ascendia Online** | `99739404483021` | [`games/ascendia.lua`](https://raw.githubusercontent.com/mixutin/lunarium-roblox-luas/main/games/ascendia.lua) | Auto Quests with a searchable picker of every repeatable quest and miniboss quest in the game (172 quests), auto minibosses (Lazy, Kodo, Butcher, Moonfang...), auto dodge that teleports you out of telegraphed attacks and back in, uses the game's own Auto M1 + Auto skills to defeat quest mobs, auto open chests, one-click teleports to NPCs (Lazy Dave, Merchant, Blacksmith, Sea Merchant), quest boards and beacons |
+| **Flashpoint** | `13796645198` | [`games/flashpoint.lua`](https://raw.githubusercontent.com/mixutin/lunarium-roblox-luas/main/games/flashpoint.lua) | Full autofarm: defeats mission NPCs (crime scenes, Thugs, Snipers, Runners, Speed Dampeners) with teleport + punch, auto claims daily & weekly quests, redeems the daily reward, auto spends skill points + rebirth tokens balanced across upgrades |
 
 ## Script documentation
 
@@ -58,6 +59,7 @@ Full docs with feature lists, how-it-works notes and technical notes are on the 
 - [Killstreak script](https://mixutin.github.io/lunarium-roblox-luas/killstreak/) — ESP, aim assist, silent aim
 - [Saber Simulator script](https://mixutin.github.io/lunarium-roblox-luas/sabersim/)
 - [Snipe For Anime script](https://mixutin.github.io/lunarium-roblox-luas/snipeforanime/) - auto snipe, auto train with x2 tap boost, auto equip best, upgrades, lucky wheel, full AFK loop
+- [Flashpoint script](https://mixutin.github.io/lunarium-roblox-luas/flashpoint/) - full autofarm (mission NPCs, daily/weekly quest claims, daily reward) and balanced auto skill point + rebirth token spending
 - [Ascendia Online script](https://mixutin.github.io/lunarium-roblox-luas/ascendia/) - Auto Quests with a searchable quest picker (every repeatable quest), auto open chests, teleports to NPCs like Lazy Dave, quest boards and beacons
 - [Counter Duels script](https://mixutin.github.io/lunarium-roblox-luas/counterduels/) - player ESP with custom colours, chams, name tags and floating particles, silent aim, visible-only auto shoot, recoil control, third person, spinbot + pitch down anti-aim, night mode, kill effects and HvH / Legit presets
 - [Drag a Zombie Home script](https://mixutin.github.io/lunarium-roblox-luas/dragazombie/) - zombie ESP, safe auto fight with guard parry and abilities, drag home, smart pen replacement, auto collect money, automatic upgrades, heart auto-click, full AFK loop
@@ -99,6 +101,7 @@ games/killstreak.lua             Killstreak script
 games/sabersim.lua               Saber Simulator script
 games/snipeforanime.lua          Snipe For Anime script
 games/ascendia.lua               Ascendia Online script
+games/flashpoint.lua             Flashpoint script
 windui/main.lua                  WindUI mirror (UI library)
 windui/icons.lua                 WindUI icons mirror
 docs/                            GitBook-style documentation site (GitHub Pages)
