@@ -273,7 +273,12 @@ local DEFAULTS = {
 	questAutoPick = true,
 	questGameAuto = true,
 	questOnlyPicked = false,
+	autoMiniboss = true,
 	questMobWait = 6,
+
+	
+	autoDodge = true,
+	dodgeTeleport = true,
 
 	
 	autoOpenChests = true,
@@ -297,7 +302,7 @@ local configLoading = false
 local configObj = nil
 local configInfo = nil
 local overviewStatusPara, overviewStatsPara
-local questStatusPara, pickerInfo, chestStatusPara
+local questStatusPara, pickerInfo, chestStatusPara, dodgeStatusPara
 local questPickerSection = nil
 local questSearchInput = nil
 
@@ -305,7 +310,7 @@ local scheduleSave, saveConfigNow, reloadConfigFromDisk, resetConfigDefaults, sa
 local startAutoQuests, stopAutoQuests, startChests, stopChests
 local setToggleProgrammatic, setSliderProgrammatic
 local rebuildPicker, updatePickerInfo
-local autoQuestTick, chestTick, syncGameAuto
+local autoQuestTick, chestTick, syncGameAuto, autoDodgeTick
 
 local runtime = {
 	questStatus = "Idle",
@@ -345,6 +350,17 @@ local runtime = {
 	progressLast = {},
 	forceChestUntil = 0,
 	lastLibTry = 0,
+	minibossCache = {},
+	minibossById = {},
+	minibossHour = nil,
+	engagedMobHp = 0,
+	dodges = 0,
+	lastDodgeAt = 0,
+	dodgeStatus = "Idle",
+	dodgeRings = 0,
+	dodging = false,
+	escapeActive = false,
+	escapeGraceAt = nil,
 }
 
 
@@ -377,7 +393,8 @@ local function buildCatalog()
 	local list = {}
 	for id, def in pairs(q.Definitions) do
 		local obj = def.Objective
-		if obj and obj.Kind == "Defeat" and not def.Miniboss and def.Enabled ~= false and obj.Mob then
+		if obj and obj.Kind == "Defeat" and def.Enabled ~= false and obj.Mob then
+			local isMiniboss = def.Miniboss == true
 			local mobName = getMobDisplay(obj.Mob)
 			local floor = tonumber(def.Floor) or 1
 			local tier = tostring(def.Tier or "F")
@@ -393,12 +410,14 @@ local function buildCatalog()
 				floor = floor,
 				level = lvl,
 				order = tonumber(def.Order) or 0,
+				miniboss = isMiniboss,
 				search = string.lower(table.concat({
 					tostring(id),
 					tostring(def.Name or ""),
 					tostring(obj.Mob or ""),
 					tostring(mobName),
 					tier,
+					isMiniboss and "miniboss boss hourly" or "normal quest",
 					"floor " .. tostring(floor),
 					"lvl " .. tostring(lvl),
 				}, " ")),
@@ -465,11 +484,20 @@ local function refreshOffers(now, serverNow)
 		return
 	end
 	local win = q.Window(serverNow)
-	if runtime.offerCache and runtime.offerWindow == win and now - runtime.offerCacheAt < 1.0 then
+	local hour = nil
+	if type(q.MinibossHour) == "function" then
+		local okHour, h = pcall(q.MinibossHour, serverNow)
+		if okHour and type(h) == "number" then
+			hour = h
+		end
+	end
+	if runtime.offerCache and runtime.offerWindow == win and runtime.minibossHour == hour and now - runtime.offerCacheAt < 1.0 then
 		return
 	end
 	local offers = {}
 	local byId = {}
+	local miniOffers = {}
+	local miniById = {}
 	local models = {}
 	local okModels, res = pcall(q.BoardModels)
 	if okModels and type(res) == "table" then
@@ -500,10 +528,36 @@ local function refreshOffers(now, serverNow)
 					end
 				end
 			end
+			if hour and type(q.MinibossOffers) == "function" and type(b.Minibosses) == "table" and #b.Minibosses > 0 then
+				local okMini, miniList = pcall(q.MinibossOffers, hour, boardId)
+				if okBox and okMini and type(miniList) == "table" then
+					for _, id in ipairs(miniList) do
+						local def = q.Definitions[id]
+						if def and def.Enabled ~= false then
+							local entry = {
+								id = id,
+								def = def,
+								boardId = boardId,
+								boardName = tostring(b.Name or boardId),
+								boardPos = bb.Position,
+								miniboss = true,
+								hour = hour,
+							}
+							miniOffers[#miniOffers + 1] = entry
+							if not miniById[id] then
+								miniById[id] = entry
+							end
+						end
+					end
+				end
+			end
 		end
 	end
 	runtime.offerCache = offers
 	runtime.offeredById = byId
+	runtime.minibossCache = miniOffers
+	runtime.minibossById = miniById
+	runtime.minibossHour = hour
 	runtime.offerWindow = win
 	runtime.offerCacheAt = now
 end
@@ -640,6 +694,8 @@ stopAutoQuests = function(silent)
 	syncGameAuto()
 	runtime.engagedMob = nil
 	runtime.questStatus = "Idle"
+	runtime.escapeActive = false
+	runtime.escapeGraceAt = nil
 	if was and not silent then
 		notify("Auto Quests", "Stopped", "scroll-text", 3)
 	end
@@ -683,6 +739,9 @@ end
 
 chestTick = function(now)
 	runtime.chestActive = false
+	if runtime.escapeActive then
+		return false
+	end
 	if not (running and (cfg.autoOpenChests or now < (runtime.forceChestUntil or 0))) then
 		if cfg.autoOpenChests == false and runtime.chestStatus ~= "Idle" and now >= (runtime.forceChestUntil or 0) then
 			runtime.chestStatus = "Idle"
@@ -786,6 +845,13 @@ autoQuestTick = function(now)
 		runtime.questStatus = "Waiting for your character..."
 		return
 	end
+	if runtime.escapeActive then
+		
+		
+		runtime.engagedMob = nil
+		runtime.questStatus = "Dodging the attack - going back to attack when it lands"
+		return
+	end
 	local serverNow = Workspace:GetServerTimeNow()
 	refreshOffers(now, serverNow)
 
@@ -803,20 +869,57 @@ autoQuestTick = function(now)
 		local selected = getSelectedCount()
 		local hasPicks = selected > 0
 		local best, bestScore
-		for _, offer in ipairs(runtime.offerCache or {}) do
+		local function consider(offer)
 			local def = offer.def
 			local obj = def and def.Objective
-			if obj and obj.Kind == "Defeat" and def.Enabled ~= false and not def.Miniboss and activeMap[offer.id] == nil and (not hasPicks or runtime.picks[offer.id]) then
-				if taken[offer.id] ~= runtime.offerWindow then
-					local lvl = tonumber(def.LevelRequirement) or 1
-					if hasPicks or (cfg.questAutoPick and lvl <= playerLevel) then
-						local tierRank = TIER_ORDER[tostring(def.Tier or "F")] or 9
-						local score = lvl * 1000 + tierRank * 100 + (tonumber(obj.Count) or 1)
-						if not bestScore or score < bestScore then
-							best, bestScore = offer, score
-						end
-					end
+			if not (obj and obj.Kind == "Defeat" and def.Enabled ~= false and obj.Mob) then
+				return
+			end
+			if activeMap[offer.id] ~= nil then
+				return
+			end
+			if hasPicks and not runtime.picks[offer.id] then
+				return
+			end
+			if offer.miniboss then
+				if not cfg.autoMiniboss then
+					return
 				end
+				if taken[offer.id] == -(offer.hour or 0) then
+					return
+				end
+			else
+				if def.Miniboss then
+					return
+				end
+				if taken[offer.id] == runtime.offerWindow then
+					return
+				end
+			end
+			local lvl = tonumber(def.LevelRequirement) or 1
+			if not hasPicks then
+				if not cfg.questAutoPick then
+					return
+				end
+				if not offer.miniboss and lvl > playerLevel then
+					return
+				end
+			end
+			local tierRank = TIER_ORDER[tostring(def.Tier or "F")] or 9
+			local score = lvl * 1000 + tierRank * 100 + (tonumber(obj.Count) or 1)
+			if offer.miniboss then
+				score += 400
+			end
+			if not bestScore or score < bestScore then
+				best, bestScore = offer, score
+			end
+		end
+		for _, offer in ipairs(runtime.offerCache or {}) do
+			consider(offer)
+		end
+		if cfg.autoMiniboss then
+			for _, offer in ipairs(runtime.minibossCache or {}) do
+				consider(offer)
 			end
 		end
 		if best then
@@ -910,11 +1013,18 @@ autoQuestTick = function(now)
 	local dy = root.Position.Y - hrp.Position.Y
 	local dz = root.Position.Z - hrp.Position.Z
 	local dist = math.sqrt(dx * dx + dy * dy + dz * dz)
+	local mobHum = mob:FindFirstChildOfClass("Humanoid")
+	local mobHp = (mobHum and tonumber(mobHum.Health)) or 0
 	local isNewTarget = runtime.engagedMob ~= mob
 	if isNewTarget then
 		runtime.engagedMob = mob
 		runtime.engagedAt = now
 		runtime.engagedProgress = target.progress
+		runtime.engagedMobHp = mobHp
+	elseif mobHp < (runtime.engagedMobHp or mobHp) - 0.5 then
+		
+		runtime.engagedAt = now
+		runtime.engagedMobHp = mobHp
 	end
 	local stuck = now - (runtime.engagedAt or 0) > (tonumber(cfg.questMobWait) or 6) and target.progress <= (runtime.engagedProgress or 0)
 	if isNewTarget or dist > 9 or stuck then
@@ -923,11 +1033,232 @@ autoQuestTick = function(now)
 			if stuck then
 				runtime.engagedAt = now
 				runtime.engagedProgress = target.progress
+				runtime.engagedMobHp = mobHp
 			end
 			teleportBeside(root.Position, stuck and 3.5 or 4.5)
 		end
 	end
 	runtime.questStatus = string.format("Farming %s - Defeat %s (%d/%d)", tostring(target.def.Name), tostring(target.def.Objective.Mob), target.progress, target.count)
+end
+
+
+
+
+
+local function findDodgeButton()
+	local pg = LocalPlayer:FindFirstChild("PlayerGui")
+	local tc = pg and pg:FindFirstChild("TouchControls")
+	local root = tc and tc:FindFirstChild("Root")
+	return root and root:FindFirstChild("Dodge")
+end
+
+
+
+local function triggerDodge()
+	local btn = findDodgeButton()
+	if not (btn and type(getconnections) == "function") then
+		return false
+	end
+	local okBegin, beginConns = pcall(getconnections, btn.InputBegan)
+	if not (okBegin and beginConns and #beginConns > 0) then
+		return false
+	end
+	local okEnd, endConns = pcall(getconnections, btn.InputEnded)
+	local fake = { UserInputType = Enum.UserInputType.MouseButton1, UserInputState = Enum.UserInputState.Begin }
+	local fired = false
+	for _, conn in ipairs(beginConns) do
+		local fn = conn.Function or conn.func
+		if type(fn) == "function" then
+			local ok = pcall(fn, fake)
+			if ok then
+				fired = true
+			end
+		end
+	end
+	if fired and okEnd and endConns then
+		task.delay(0.05, function()
+			for _, conn in ipairs(endConns) do
+				local fn = conn.Function or conn.func
+				if type(fn) == "function" then
+					pcall(fn, fake)
+				end
+			end
+		end)
+	end
+	return fired
+end
+
+local function isInsideAttackRing(part, pos)
+	local localPos = part.CFrame:PointToObjectSpace(pos)
+	return math.abs(localPos.X) <= part.Size.X * 0.5 + 1.5
+		and math.abs(localPos.Z) <= part.Size.Z * 0.5 + 1.5
+		and math.abs(localPos.Y) <= 14
+end
+
+local function groundHeightAt(pos, char)
+	rayParams.FilterDescendantsInstances = { char }
+	local ok, hit = pcall(function()
+		return Workspace:Raycast(pos + Vector3.new(0, 10, 0), Vector3.new(0, -45, 0), rayParams)
+	end)
+	if ok and hit then
+		return hit.Position.Y
+	end
+	return nil
+end
+
+local function anyRingCovers(folder, point)
+	for _, part in ipairs(folder:GetChildren()) do
+		if part:IsA("BasePart") and part.Name == "AttackRing" and isInsideAttackRing(part, point) then
+			return true
+		end
+	end
+	return false
+end
+
+
+
+local function findSafePoint(char, hrp, ringPart, folder)
+	local pos = hrp.Position
+	local center = ringPart.Position
+	local from = Vector3.new(center.X, pos.Y, center.Z)
+	local dir = pos - from
+	dir = Vector3.new(dir.X, 0, dir.Z)
+	if dir.Magnitude < 0.1 then
+		dir = Vector3.new(1, 0, 0)
+	end
+	dir = dir.Unit
+	local baseAngle = math.atan2(dir.Z, dir.X)
+	local radius = math.max(ringPart.Size.X, ringPart.Size.Z) * 0.5
+	local baseDist = math.max(radius + 12, 20)
+	for extra = 0, 2 do
+		local dist = baseDist + extra * 12
+		for i = 0, 7 do
+			local ang = baseAngle + i * (math.pi / 4)
+			local candidate = from + Vector3.new(math.cos(ang) * dist, 0, math.sin(ang) * dist)
+			local gy = groundHeightAt(candidate, char)
+			if gy then
+				local point = Vector3.new(candidate.X, gy + 3, candidate.Z)
+				if not anyRingCovers(folder, point) then
+					return point
+				end
+			end
+		end
+	end
+	return nil
+end
+
+autoDodgeTick = function(now)
+	if not (running and cfg.autoDodge) then
+		if runtime.dodgeStatus ~= "Idle" then
+			runtime.dodgeStatus = "Idle"
+			runtime.dodging = false
+			runtime.escapeActive = false
+			runtime.escapeGraceAt = nil
+		end
+		return
+	end
+	local char, hum, hrp = getCharacter()
+	if not (char and hum and hrp) then
+		runtime.dodgeStatus = "Waiting for your character..."
+		return
+	end
+	if hum.Health <= 0 then
+		runtime.dodging = false
+		runtime.dodgeStatus = "You are dead"
+		return
+	end
+	local folder = Workspace:FindFirstChild("AttackRings")
+	if not folder then
+		runtime.escapeActive = false
+		runtime.escapeGraceAt = nil
+		runtime.dodgeStatus = "Watching for attacks"
+		return
+	end
+	local pos = hrp.Position
+	local coverPart = nil
+	local ringCount = 0
+	for _, part in ipairs(folder:GetChildren()) do
+		if part:IsA("BasePart") and part.Name == "AttackRing" then
+			ringCount += 1
+			if not coverPart and isInsideAttackRing(part, pos) then
+				coverPart = part
+			end
+		end
+	end
+	runtime.dodgeRings = ringCount
+	if coverPart then
+		runtime.dodging = true
+		if cfg.dodgeTeleport ~= false then
+			if now - (runtime.lastDodgeAt or 0) < 0.3 then
+				return
+			end
+			runtime.lastDodgeAt = now
+			local dest = findSafePoint(char, hrp, coverPart, folder)
+			if dest then
+				local ok = pcall(function()
+					char:PivotTo(CFrame.new(dest))
+				end)
+				if ok then
+					runtime.dodges += 1
+					runtime.escapeActive = true
+					runtime.escapeGraceAt = nil
+					runtime.dodgeStatus = "Attack ring under you - teleported out of it!"
+					return
+				end
+			end
+			
+			runtime.escapeActive = true
+			runtime.escapeGraceAt = nil
+			local away = pos - Vector3.new(coverPart.Position.X, pos.Y, coverPart.Position.Z)
+			if away.Magnitude > 0.1 then
+				pcall(function()
+					char:PivotTo(CFrame.lookAt(pos, pos + away.Unit))
+				end)
+			end
+			if triggerDodge() then
+				runtime.dodges += 1
+				runtime.dodgeStatus = "Attack ring under you - dodged with the game dodge!"
+			end
+			return
+		end
+		
+		runtime.dodgeStatus = "Attack ring under you - dodging!"
+		if now - (runtime.lastDodgeAt or 0) < 0.45 then
+			return
+		end
+		runtime.lastDodgeAt = now
+		local away = pos - Vector3.new(coverPart.Position.X, pos.Y, coverPart.Position.Z)
+		if away.Magnitude > 0.1 then
+			pcall(function()
+				char:PivotTo(CFrame.lookAt(pos, pos + away.Unit))
+			end)
+		end
+		if triggerDodge() then
+			runtime.dodges += 1
+		end
+		return
+	end
+	
+	runtime.dodging = false
+	if runtime.escapeActive then
+		if ringCount > 0 then
+			runtime.escapeGraceAt = nil
+			runtime.dodgeStatus = string.format("Staying out of the attack (%d attack ring%s still up)...", ringCount, ringCount == 1 and "" or "s")
+		else
+			runtime.escapeGraceAt = runtime.escapeGraceAt or now
+			runtime.dodgeStatus = "Attack over - going back in to attack"
+			if now - runtime.escapeGraceAt >= 0.25 then
+				runtime.escapeActive = false
+				runtime.escapeGraceAt = nil
+			end
+		end
+		return
+	end
+	if ringCount > 0 then
+		runtime.dodgeStatus = string.format("Watching attacks (%d attack ring%s on the field, none on you)", ringCount, ringCount == 1 and "" or "s")
+	else
+		runtime.dodgeStatus = "Watching for attacks (no attack rings right now)"
+	end
 end
 
 
@@ -967,7 +1298,7 @@ updatePickerInfo = function()
 		sel = "Selected: none (auto-pick easy quests is " .. (cfg.questAutoPick and "on" or "off") .. ")"
 	end
 	local catalogSize = #ensureCatalog()
-	pickerInfo:SetDesc(string.format("Showing %d of %d matching - %d repeatable quests in the game  |  %s", math.min(runtime.pickerShown, runtime.pickerMatched), runtime.pickerMatched, catalogSize, sel))
+	pickerInfo:SetDesc(string.format("Showing %d of %d matching - %d quests in the game (repeatable + minibosses)  |  %s", math.min(runtime.pickerShown, runtime.pickerMatched), runtime.pickerMatched, catalogSize, sel))
 end
 
 local function setPick(id, value)
@@ -1003,12 +1334,11 @@ end
 
 local function buildCurrentFloorSet()
 	local set = {}
-	local q = GameLib.quests
-	local win = q and q.Window and q.Window(Workspace:GetServerTimeNow()) or nil
-	if win then
-		for id in pairs(runtime.offeredById or {}) do
-			set[id] = true
-		end
+	for id in pairs(runtime.offeredById or {}) do
+		set[id] = true
+	end
+	for id in pairs(runtime.minibossById or {}) do
+		set[id] = true
 	end
 	return set
 end
@@ -1026,13 +1356,20 @@ rebuildPicker = function()
 	for i = 1, show do
 		local e = matches[i]
 		local desc = string.format("Defeat %d %s  |  Lv %d  |  Floor %d  |  %s tier", e.count, e.mobName, e.level, e.floor, e.tier)
+		if e.miniboss then
+			desc = desc .. "  |  MINIBOSS (hourly)"
+		end
 		if offered[e.id] then
 			desc = desc .. "  |  ON A BOARD NOW"
 		end
 		local id = e.id
+		local title = string.format("[%s] %s", e.tier, e.name)
+		if e.miniboss then
+			title = "[BOSS] " .. e.name
+		end
 		local okToggle, el = pcall(function()
 			return questPickerSection:Toggle({
-				Title = string.format("[%s] %s", e.tier, e.name),
+				Title = title,
 				Desc = desc,
 				Value = runtime.picks[id] == true,
 				Callback = function(value)
@@ -1390,10 +1727,11 @@ addToggle(questSection, "autoQuests", "Auto Quests", "Take picked quests from bo
 		stopAutoQuests()
 	end
 end, true)
-addToggle(questSection, "questAutoPick", "Auto-pick easy quests when none picked", "If no quests are selected in the picker, take any Defeat quest you can accept (your level, no minibosses)")
+addToggle(questSection, "questAutoPick", "Auto-pick easy quests when none picked", "If no quests are selected in the picker, take any Defeat quest you can accept (your level, minibosses too when Auto minibosses is on)")
 addToggle(questSection, "questGameAuto", "Use game Auto M1 + Auto skills", "Turns on the game's official Auto M1 and Auto skills settings while Auto Quests runs (your old values are restored when it stops)")
 addToggle(questSection, "questOnlyPicked", "Only farm picked quests", "Ignore active quests that are not selected in the picker (you can still take them yourself)")
-addSlider(questSection, "questMobWait", "Mob stuck timeout (seconds)", "Re-position next to the mob if it hasn't died after this many seconds", 2, 20, 1)
+addToggle(questSection, "autoMiniboss", "Auto minibosses", "Also take and farm the hourly miniboss quests (Lazy, Kodo, Butcher, Moonfang, Tyrant, Vorgath...) when they are offered on a board on your floor")
+addSlider(questSection, "questMobWait", "Mob stuck timeout (seconds)", "Re-position next to the mob if it isn't taking damage or hasn't died after this many seconds", 2, 20, 1)
 questStatusPara = questSection:Paragraph({ Title = "Status", Desc = "Idle" })
 
 local chestSection = questsTab:Section({
@@ -1410,16 +1748,25 @@ addToggle(chestSection, "autoOpenChests", "Auto open my chests", "Teleport to yo
 end)
 chestStatusPara = chestSection:Paragraph({ Title = "Status", Desc = "Idle" })
 
+local dodgeSection = questsTab:Section({
+	Title = "Auto dodge",
+	Opened = true,
+	Desc = "The game shows red attack rings where mob and miniboss attacks are about to land. With Auto dodge on, whenever a ring is under you the script teleports you just outside it, waits for the attack to land and then takes you back to the mob to keep attacking (or uses the game's dodge if teleporting is off).",
+})
+addToggle(dodgeSection, "autoDodge", "Auto dodge attacks", "Get out of the way of telegraphed attacks (red attack rings) automatically")
+addToggle(dodgeSection, "dodgeTeleport", "Teleport out of attacks", "Teleports you just outside the attack ring, waits for the attack to land, then Auto Quests takes you back to the mob. Off: only uses the game's dodge button")
+dodgeStatusPara = dodgeSection:Paragraph({ Title = "Status", Desc = "Idle" })
+
 
 questPickerSection = questsTab:Section({
 	Title = "Quest picker",
 	Opened = true,
-	Desc = "Every repeatable Defeat quest in the game. Search by quest name, mob, tier or floor, then toggle the quests you want Auto Quests to take.",
+	Desc = "Every repeatable Defeat quest and miniboss quest in the game. Search by quest name, mob, tier, floor or \"miniboss\", then toggle the quests you want Auto Quests to take.",
 })
 questSearchInput = questPickerSection:Input({
 	Title = "Search quests",
-	Desc = "Type part of a quest name, mob name, tier (F, C, B, A, S) or floor number",
-	Placeholder = "e.g. Slime, Boar, Wolf, Treant, floor 2",
+	Desc = "Type part of a quest name, mob name, tier (F, C, B, A, S), floor number or miniboss",
+	Placeholder = "e.g. Slime, Boar, Lazy, miniboss, floor 2",
 	Value = "",
 	Callback = function(text)
 		runtime.searchText = tostring(text or "")
@@ -1902,6 +2249,19 @@ task.spawn(function()
 	end
 end)
 
+
+task.spawn(function()
+	while running do
+		local ok, err = pcall(function()
+			autoDodgeTick(os.clock())
+		end)
+		if not ok then
+			log("dodge error:", err)
+		end
+		task.wait(0.04)
+	end
+end)
+
 task.spawn(function()
 	while running do
 		local ok, err = pcall(function()
@@ -1921,7 +2281,7 @@ task.spawn(function()
 				overviewStatusPara:SetDesc(statusText)
 			end
 			if overviewStatsPara then
-				overviewStatsPara:SetDesc(string.format("Quests completed this session: %d  |  Kills counted: %d  |  Chests opened: %d  |  Picked quests: %d  |  Level: %d", runtime.questsCompleted, runtime.kills, runtime.chestsOpened, getSelectedCount(), getPlayerLevel()))
+				overviewStatsPara:SetDesc(string.format("Quests completed this session: %d  |  Kills counted: %d  |  Chests opened: %d  |  Dodges: %d  |  Picked quests: %d  |  Level: %d", runtime.questsCompleted, runtime.kills, runtime.chestsOpened, runtime.dodges, getSelectedCount(), getPlayerLevel()))
 			end
 			if questStatusPara then
 				local active = getActiveMap()
@@ -1935,6 +2295,9 @@ task.spawn(function()
 			end
 			if chestStatusPara then
 				chestStatusPara:SetDesc(string.format("%s  |  Chests opened this session: %d", tostring(runtime.chestStatus), runtime.chestsOpened))
+			end
+			if dodgeStatusPara then
+				dodgeStatusPara:SetDesc(string.format("%s  |  Dodges this session: %d", tostring(runtime.dodgeStatus), runtime.dodges))
 			end
 		end)
 		if not ok then
@@ -1995,6 +2358,24 @@ end
 api.OpenChestsNow = function()
 	runtime.forceChestUntil = os.clock() + 20
 	ensureRequests()
+end
+api.StartAutoDodge = function()
+	cfg.autoDodge = true
+	setToggleProgrammatic("autoDodge", true)
+end
+api.StopAutoDodge = function()
+	cfg.autoDodge = false
+	setToggleProgrammatic("autoDodge", false)
+end
+api.GetOffers = function()
+	local normal, mini = {}, {}
+	for _, o in ipairs(runtime.offerCache or {}) do
+		normal[#normal + 1] = o.id
+	end
+	for _, o in ipairs(runtime.minibossCache or {}) do
+		mini[#mini + 1] = o.id
+	end
+	return normal, mini
 end
 api.SelectQuest = function(id, value)
 	if value == false then
@@ -2082,7 +2463,7 @@ api.State = {
 	runtime = runtime,
 	lib = GameLib,
 }
-api.Version = "1.0.0"
+api.Version = "1.1.0"
 genv[SCRIPT_KEY] = api
 
 log("Loaded. Press RightShift to toggle the menu; Unload is in Settings.")

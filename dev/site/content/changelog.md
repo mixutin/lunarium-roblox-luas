@@ -4,6 +4,14 @@ All notable changes to Lunarium. The canonical file is [`CHANGELOG.md`](https://
 
 ## 2027-01-02
 
+### Ascendia Online 1.1.0 - auto minibosses and auto dodge (teleport out of attacks and back in)
+- **Auto minibosses:** the hourly miniboss quests (Miniboss: Lazy, Mossback Elder / Kodo, Butcher, Moonfang, Tyrant, Vorgath...) are now offered to Auto Quests through `Quests.MinibossOffers(Quests.MinibossHour(now), boardId)` on every board on your floor (taken check uses `Taken[id] == -hour`). New **Auto minibosses** toggle (on by default). The Quest picker now lists all 18 enabled miniboss quests too (marked `[BOSS]`, searchable with "miniboss"), 172 quests in total.
+- **Boss-friendly farming:** mob health is tracked so the "mob stuck timeout" does not interrupt a tanky miniboss that is losing HP (Kodo / Moonfang / Butcher have ~2200 HP). Auto Quests keeps farming a miniboss until it dies, then opens the chest like any other quest.
+- **Auto dodge:** reads the game's red attack rings (`workspace.AttackRings` parts named `AttackRing`). When a ring is under you it teleports you to a safe ground point outside every ring, keeps all quest/chest teleports paused until the attack has landed (all rings gone + 0.25 s), then Auto Quests teleports you back to the mob to keep attacking. Falls back to the game's own dodge button if no safe spot is found. New **Auto dodge attacks** and **Teleport out of attacks** toggles in the Quests tab (Auto dodge section) plus `api.StartAutoDodge()` / `api.StopAutoDodge()`.
+- **Docs:** script page and [decompilation notes](https://mixutin.github.io/lunarium-roblox-luas/dev/decompiled/ascendia/) updated with the Dodge request / i-frames and AttackRing telegraph internals.
+
+## 2027-01-02
+
 ### Ascendia Online 1.0.0 - new game hub script (Auto Quests, quest picker, chests, teleports) + decompilation notes
 - **New game:** Ascendia Online (`PlaceId 99739404483021`) added to `hub.lua` (hub version 1.11.0) with [`games/ascendia.lua`](https://raw.githubusercontent.com/mixutin/lunarium-roblox-luas/main/games/ascendia.lua).
 - **Auto Quests:** takes the quests you picked from the quest boards on your floor (`Quests` NetRay request, `Action = "Take"`), teleports next to the mobs for each active quest in `Workspace.Alive.Mobs`, lets the game's own combat defeat them, and repeats. It skips quests already taken in the current 15-minute board window and checks every board on your floor for your picked quests.
