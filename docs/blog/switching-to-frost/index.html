@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>I switched from Volt to Frost - so the scripts work better on free executors | Lunarium Docs</title>
+<meta name="description" content="Why Lunarium development moved from Volt to Project Frost: better compatibility with free executors, live client testing, and writing scripts against the lowest common denominator.">
+<meta name="robots" content="index, follow">
+<meta name="author" content="lunarium">
+<link rel="canonical" href="https://mixutin.github.io/lunarium-roblox-luas/blog/switching-to-frost/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Lunarium Docs">
+<meta property="og:title" content="I switched from Volt to Frost - so the scripts work better on free executors | Lunarium Docs">
+<meta property="og:description" content="Why Lunarium development moved from Volt to Project Frost: better compatibility with free executors, live client testing, and writing scripts against the lowest common denominator.">
+<meta property="og:url" content="https://mixutin.github.io/lunarium-roblox-luas/blog/switching-to-frost/">
+<meta property="og:image" content="https://mixutin.github.io/lunarium-roblox-luas/assets/social-preview.png">
+<meta property="og:image:width" content="1280">
+<meta property="og:image:height" content="640">
+<meta property="og:image:alt" content="lunarium.space — Roblox Script Hub banner">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://mixutin.github.io/lunarium-roblox-luas/assets/social-preview.png">
+<link rel="icon" type="image/png" href="../../assets/logo.png">
+<link rel="apple-touch-icon" href="../../assets/logo-512.png">
+<link rel="stylesheet" href="../../assets/style.css?v=aeb2bfdc00">
+<script>(function(){try{var t=localStorage.getItem('lunarium-theme');if(t)document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"I switched from Volt to Frost - so the scripts work better on free executors","description":"Why Lunarium development moved from Volt to Project Frost: better compatibility with free executors, live client testing, and writing scripts against the lowest common denominator.","url":"https://mixutin.github.io/lunarium-roblox-luas/blog/switching-to-frost/","isPartOf":{"@type":"WebSite","name":"Lunarium Docs","url":"https://mixutin.github.io/lunarium-roblox-luas/"},"license":"https://opensource.org/license/0bsd"}</script>
+</head>
+<body>
+<header class="topbar">
+  <button class="icon-btn menu-btn" id="menuBtn" aria-label="Open navigation"><span></span><span></span><span></span></button>
+  <a class="brand" href="../../"><img class="brand-logo" src="../../assets/logo.png" alt="lunarium logo" width="30" height="30" style="width:30px;height:30px;object-fit:contain;display:block"><span class="brand-name">lunarium</span><span class="brand-badge">docs</span></a>
+  <div class="search-wrap"><input id="navSearch" type="search" placeholder="Search documentation..." autocomplete="off" aria-label="Search documentation"><kbd>/</kbd></div>
+  <div class="topbar-actions">
+    <a class="top-link" href="https://github.com/mixutin/lunarium-roblox-luas" target="_blank" rel="noopener">GitHub</a>
+    <button class="icon-btn" id="themeBtn" aria-label="Toggle dark mode" title="Toggle light / dark">◐</button>
+  </div>
+</header>
+<div class="layout">
+  <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+  <aside class="sidebar" id="sidebar">
+    <nav class="nav" aria-label="Documentation">
+      <div class="nav-section"><div class="nav-title">Getting started</div><a class="nav-link" href="../../" data-nav>Introduction</a></div>
+<div class="nav-section"><div class="nav-title">Scripts</div><a class="nav-link" href="../../knifeforanimals/" data-nav>Knife For Animals</a>
+<a class="nav-link" href="../../fisch/roadmap/" data-nav>Fisch roadmap</a>
+<a class="nav-link" href="../../fisch/" data-nav>Fisch</a>
+<a class="nav-link" href="../../gakuran/" data-nav>Gakuran</a>
+<a class="nav-link" href="../../rivals/" data-nav>Rivals</a>
+<a class="nav-link" href="../../killstreak/" data-nav>Killstreak</a>
+<a class="nav-link" href="../../sabersim/" data-nav>Saber Simulator</a>
+<a class="nav-link" href="../../stealanegg/" data-nav>Steal An Egg</a>
+<a class="nav-link" href="../../snipeforanime/" data-nav>Snipe For Anime</a>
+<a class="nav-link" href="../../dragazombie/" data-nav>Drag a Zombie Home</a>
+<a class="nav-link" href="../../counterduels/" data-nav>Counter Duels</a></div>
+<div class="nav-section"><div class="nav-title">Development</div><a class="nav-link" href="../../dev/" data-nav>How we make the scripts</a>
+<a class="nav-link" href="../../dev/decompiling/" data-nav>Decompiling games</a>
+<a class="nav-link" href="../../dev/decompiled/" data-nav>Decompiled game docs</a>
+<a class="nav-link" href="../../dev/decompiled/knifeforanimals/" data-nav>Knife For Animals internals</a>
+<a class="nav-link" href="../../dev/decompiled/fisch/" data-nav>Fisch internals</a>
+<a class="nav-link" href="../../dev/decompiled/gakuran/" data-nav>Gakuran internals</a>
+<a class="nav-link" href="../../dev/decompiled/stealanegg/" data-nav>Steal An Egg internals</a>
+<a class="nav-link" href="../../dev/decompiled/snipeforanime/" data-nav>Snipe For Anime internals</a>
+<a class="nav-link" href="../../dev/tools/" data-nav>Tools &amp; probes</a>
+<a class="nav-link" href="../../dev/skills/" data-nav>OpenCode skills</a></div>
+<div class="nav-section"><div class="nav-title">Blog</div><a class="nav-link active" href="../../blog/switching-to-frost/" data-nav>Switching to Frost</a>
+<a class="nav-link" href="../../blog/counter-duels-fun/" data-nav>Counter Duels is really fun</a>
+<a class="nav-link" href="../../blog/counter-duels/" data-nav>Counter Duels build log</a>
+<a class="nav-link" href="../../blog/drag-a-zombie-home/" data-nav>Drag a Zombie Home build log</a>
+<a class="nav-link" href="../../blog/automating-all-of-fisch/" data-nav>Automating all of Fisch</a>
+<a class="nav-link" href="../../blog/fisch-new-years-2027/" data-nav>Fisch New Years 2027 guide</a>
+<a class="nav-link" href="../../blog/" data-nav>How we made the hub</a></div>
+<div class="nav-section"><div class="nav-title">Community</div><a class="nav-link" href="../../board/" data-nav>Requests &amp; suggestions</a></div>
+<div class="nav-section"><div class="nav-title">Project</div><a class="nav-link" href="../../changelog/" data-nav>Changelog</a>
+<a class="nav-link" href="../../contributing/" data-nav>Contributing</a>
+<a class="nav-link" href="../../disclaimer/" data-nav>Disclaimer &amp; License</a></div>
+      <div class="no-results" id="noResults" hidden>No matching pages</div>
+    </nav>
+    <div class="sidebar-foot">Free software under <strong>0BSD</strong> · copy anything</div>
+  </aside>
+  <main class="main">
+    <div class="content-wrap">
+      
+      <article class="markdown">
+<h1 id="i-switched-from-volt-to-frost---so-the-scripts-work-better-on-free-executors">I switched from Volt to Frost - so the scripts work better on free executors<a class="anchor" href="#i-switched-from-volt-to-frost---so-the-scripts-work-better-on-free-executors" aria-hidden="true">#</a></h1>
+<p><em>Posted 2027-01-02 - why Lunarium development moved from Volt to Project Frost, and what that means for compatibility</em></p>
+<p>A quick dev update: <strong>all new Lunarium Roblox work is now tested and developed on Project Frost instead of Volt.</strong> Not because Volt is bad - it is a great executor - but because the people actually using free scripts mostly are not on Volt. They are on mobile/PC free executors, and Frost is what my test client runs now, so testing on it keeps the hub honest for those users.</p>
+<blockquote><p><strong>Disclaimer:</strong> Lunarium is for <strong>educational purposes and learning only</strong>. Use it at your own risk - we are not responsible for bans.</p></blockquote>
+<h2 id="why-switch-to-frost">Why switch to Frost?<a class="anchor" href="#why-switch-to-frost" aria-hidden="true">#</a></h2>
+<ul><li><strong>Compatibility with free executors.</strong> Frost is a solid stand-in for what a free executor gives you: a plain <code>Drawing</code> library, <code>getgenv</code>, <code>getscriptbytecode</code> / <code>decompile</code>, <code>debug.getupvalue</code>, <code>hookfunction</code>-free table wrapping, <code>loadstring</code> and <code>request</code> / <code>HttpGet</code>. If a script works on Frost, it almost always works on free executors. Volt's extra APIs can hide bugs that a free executor would hit (or just crash on).</li><li><strong>Live testing on a real client.</strong> Frost attaches to the running Roblox client (through an MCP server, so my OpenCode agent can run Luau, read the console and take screenshots directly), which makes it easy to test ESP, silent aim, spinbots and config saving in real matches without restarting anything.</li><li><strong>No executor-specific shortcuts.</strong> Lunarium scripts are written against the lowest common denominator on purpose:</li><li><code>Drawing.new</code> only when <code>Drawing</code> exists (with safe fallbacks),</li><li><code>getgenv()</code> with <code>_G</code> fallback,</li><li>no <code>hookmetamethod</code> tricks or executor-only libraries,</li><li>plain <code>loadstring</code> / <code>game:HttpGet</code> so the raw <code>raw.githubusercontent.com</code> files load everywhere.</li><li><strong>Zero impact on your experience.</strong> The hub scripts themselves do not care which executor you use - <code>hub.lua</code> loads straight from GitHub raw with <code>loadstring(game:HttpGet(...))()</code>. Frost is just what the dev side is tested on now.</li></ul>
+<h2 id="what-does-this-mean-for-the-scripts">What does this mean for the scripts?<a class="anchor" href="#what-does-this-mean-for-the-scripts" aria-hidden="true">#</a></h2>
+<p>Nothing changes on the download side: same hub URL, same <code>games/*.lua</code> files, same WindUI menu. Over time you can expect a few practical improvements:</p>
+<ul><li>fewer &quot;works on one executor, errors on another&quot; bugs,</li><li>safer feature detection (Drawing fallbacks, optional APIs guarded with <code>pcall</code>),</li><li>more live testing on a client that behaves like a free executor.</li></ul>
+<p>The Counter Duels script and the rest of the hub are already tested this way - ESP, silent aim, ranked bot duels, night mode, kill effects and the presets all run fine on Frost, which is a good sign for free executors as well.</p>
+<h2 id="work-in-progress">Work in progress<a class="anchor" href="#work-in-progress" aria-hidden="true">#</a></h2>
+<p>As always, the hub is a work in progress and gets updated as we test. If a script breaks on your executor, drop a note on the <a href="../../board/">requests board</a> with your executor name and the console error - that is exactly the feedback that makes compatibility better.</p>
+<ul><li>Hub: <code>hub.lua</code> - <code>loadstring(game:HttpGet(&quot;https://raw.githubusercontent.com/mixutin/lunarium-roblox-luas/main/hub.lua&quot;))()</code></li><li>Changelog: <a href="../../changelog/">/changelog/</a></li><li>Requests: <a href="../../board/">/board/</a></li></ul>
+      </article>
+      <nav class="pager">
+    <a class="pager-prev" href="../../dev/skills/"><span>Previous</span><strong>OpenCode skills</strong></a>
+    <a class="pager-next" href="../../blog/counter-duels-fun/"><span>Next</span><strong>Counter Duels with the hub script is honestly really fun</strong></a>
+  </nav>
+      <footer class="site-footer">
+        <span>lunarium · free &amp; open source under 0BSD · tested on <a href="https://projectfrost.live/" target="_blank" rel="noopener">Project Frost</a> (free) and <a href="https://volt.rs/" target="_blank" rel="noopener">Volt</a> (paid)</span>
+        <span>Use at your own risk — not responsible for bans. Educational purposes and learning only.</span>
+      </footer>
+    </div>
+    <aside class="toc"><div class="toc-title">On this page</div><a href="#why-switch-to-frost">Why switch to Frost?</a><a href="#what-does-this-mean-for-the-scripts">What does this mean for the scripts?</a><a href="#work-in-progress">Work in progress</a></aside>
+  </main>
+</div>
+<script src="../../assets/app.js?v=aeb2bfdc00"></script>
+
+</body>
+</html>
