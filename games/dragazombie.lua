@@ -2735,7 +2735,7 @@ end)
 
 task.spawn(function()
 	while running do
-		local ok, err = xpcall(function()
+		local ok, err = pcall(function()
 			if LocalPlayer:GetAttribute("AtBase") == true and not savedBasePos then
 				local _, _, hrp = getChar()
 				if hrp then
