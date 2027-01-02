@@ -4,6 +4,10 @@ All notable changes to Lunarium. The canonical file is [`CHANGELOG.md`](https://
 
 ## 2027-01-02
 
+### Counter Duels 1.3.1 - ranked bot duel support
+- **Ranked fix:** ranked matches fill empty slots with `TrainingBot` models under `Workspace.Arenas.<MatchId>` instead of real players, so ESP, silent aim, auto shoot and kill effects found no targets. The enemy list now also scans the current arena for hostile `TrainingBot` models (`BotTeam` differs from your team), with their `BotNames` / `BotFaces` name.
+- Kill effects also track bots by `LookUserId` and name.
+
 ### Counter Duels 1.3.0 - Semi Legit preset (silent aim + ESP) and work-in-progress blog post
 - **Semi Legit Preset:** middle ground between Legit and HvH: ESP (box, name tag + background, distance, health, head dot, no chams/particles) and silent aim (FOV 120, 400 studs, Head, visibility check, no FOV circle) with recoil control, no flash and kill effects. No auto shoot, spinbot, pitch down or third person.
 - Button added to the Configs tab and Overview quick actions; API `api.SemiLegitPreset()`.

@@ -390,6 +390,7 @@ local function getEnemyList()
 							if transform then
 								list[#list + 1] = {
 									player = player,
+									userId = player.UserId,
 									char = char,
 									hum = hum,
 									head = head,
@@ -400,6 +401,82 @@ local function getEnemyList()
 									headPos = headPos,
 									bodyPos = bodyPos,
 									name = name,
+									health = hum.Health,
+									maxHealth = math.max(hum.MaxHealth or 100, 1),
+								}
+							end
+						end
+					end
+				end
+			end
+		end
+	end
+	
+	local myTeam = tostring(LocalPlayer:GetAttribute("Team") or "")
+	local matchId = LocalPlayer:GetAttribute("MatchId")
+	local arenas = Workspace:FindFirstChild("Arenas")
+	local arena = arenas and type(matchId) == "string" and matchId ~= "" and arenas:FindFirstChild(matchId)
+	if arena then
+		local botNames = {}
+		local botFaces = {}
+		local cs = ReplicatedStorage:FindFirstChild("Counterstrafe")
+		local matches = cs and cs:FindFirstChild("Matches")
+		local matchInst = matches and matches:FindFirstChild(matchId)
+		local namesAttr = (matchInst and matchInst:GetAttribute("BotNames")) or arena:GetAttribute("BotNames")
+		local facesAttr = (matchInst and matchInst:GetAttribute("BotFaces")) or arena:GetAttribute("BotFaces")
+		if type(namesAttr) == "string" then
+			for part in string.gmatch(namesAttr, "[^,]+") do
+				botNames[#botNames + 1] = part
+			end
+		end
+		if type(facesAttr) == "string" then
+			for part in string.gmatch(facesAttr, "[^,]+") do
+				botFaces[#botFaces + 1] = tonumber(part) or 0
+			end
+		end
+		for _, bot in ipairs(arena:GetChildren()) do
+			if bot.Name == "TrainingBot" and bot:IsA("Model") then
+				local botTeam = bot:GetAttribute("BotTeam")
+				
+				if botTeam == nil or tostring(botTeam) ~= myTeam then
+					local hum, head, body, root = characterParts(bot)
+					if hum and head and body and root and hum.Health > 0 then
+						local transform = visualTransform(bot, root)
+						if transform then
+							local rootPos = transform * root.Position
+							local headPos = transform * head.Position
+							local bodyPos = transform * body.Position
+							if bot:GetAttribute("Parked") and rootPos.Y < -10 then
+								
+								transform = nil
+							end
+							if transform then
+								local lookId = tonumber(bot:GetAttribute("LookUserId"))
+								local displayName = nil
+								if lookId then
+									for i, faceId in ipairs(botFaces) do
+										if faceId == lookId and botNames[i] and botNames[i] ~= "" then
+											displayName = botNames[i]
+											break
+										end
+									end
+								end
+								if type(displayName) ~= "string" or displayName == "" then
+									displayName = "Bot"
+								end
+								list[#list + 1] = {
+									bot = true,
+									userId = lookId,
+									char = bot,
+									hum = hum,
+									head = head,
+									body = body,
+									root = root,
+									transform = transform,
+									rootPos = rootPos,
+									headPos = headPos,
+									bodyPos = bodyPos,
+									name = displayName,
 									health = hum.Health,
 									maxHealth = math.max(hum.MaxHealth or 100, 1),
 								}
@@ -1597,7 +1674,10 @@ local function installKillHook()
 		end
 		if killerId == LocalPlayer.UserId and victimId ~= LocalPlayer.UserId then
 			local worldPos = nil
-			local tracked = runtime.lastEnemyPos[victimId]
+			local tracked = victimId and runtime.lastEnemyPos[victimId] or nil
+			if not tracked and victimName then
+				tracked = runtime.lastEnemyPos[victimName]
+			end
 			if tracked and os.clock() - tracked.at < 3 then
 				worldPos = tracked.pos
 			elseif runtime.aimPoint and os.clock() - (runtime.aimAt or 0) < 1.5 then
@@ -1627,8 +1707,12 @@ end
 local function trackEnemies()
 	local now = os.clock()
 	for _, info in ipairs(getEnemyList()) do
-		if info.player then
-			runtime.lastEnemyPos[info.player.UserId] = { pos = info.headPos, at = now }
+		local entry = { pos = info.headPos, at = now, name = info.name }
+		if info.userId then
+			runtime.lastEnemyPos[info.userId] = entry
+		end
+		if info.name then
+			runtime.lastEnemyPos[info.name] = entry
 		end
 	end
 end
@@ -2929,7 +3013,7 @@ api.Refresh = function()
 	renderFov()
 end
 api.Button = true
-api.Version = "1.3.0"
+api.Version = "1.3.1"
 genv[SCRIPT_KEY] = api
 
 log("Loaded. Press RightShift to toggle the menu; Unload is in Settings.")

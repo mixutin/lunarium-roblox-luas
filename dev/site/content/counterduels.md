@@ -4,7 +4,7 @@
 
 > **Work in progress:** this script is actively being built and tuned. Features work in live matches but behaviour, defaults and payloads can change between versions - see the [build log blog post](/blog/counter-duels/).
 
-**PlaceId:** `132370404543881` | **Version:** 1.3.0 | **Menu key:** `RightShift`
+**PlaceId:** `132370404543881` | **Version:** 1.3.1 | **Menu key:** `RightShift`
 
 ## Load
 
@@ -16,7 +16,7 @@ The hub detects Counter Duels and loads the script automatically. You can also r
 
 ## What it does
 
-- **Player ESP:** 2D boxes around every enemy in your match (uses the game's own enemy list and its drawn player bodies), optional box fill, name tag with dark backdrop, distance, vertical health bar, head marker, tracer lines and 3D highlight chams.
+- **Player ESP:** 2D boxes around every enemy in your match - real players from the game's own enemy list and, in ranked bot duels, the `TrainingBot` models inside `Workspace.Arenas.<MatchId>` that are on the hostile `BotTeam` (named from the match's `BotNames` / `BotFaces`), optional box fill, name tag with dark backdrop, distance, vertical health bar, head marker, tracer lines and 3D highlight chams.
 - **Colours:** colour pickers for the ESP overlay (box, box fill, tracer, head dot, distance), the name tag text, the chams, the floating particles and the kill effects.
 - **Chams:** 3D highlight over the enemy's visible body with its own colour, fill opacity and outline transparency.
 - **Floating particles:** sparkles floating in orbit around each enemy box, with adjustable colour and count (4-24).
@@ -48,6 +48,7 @@ The hub detects Counter Duels and loads the script automatically. You can also r
 ## How it works
 
 - **Silent aim:** the game's client weapon module (`PlayerScripts.CounterstrafeClient.Weapon`) calls `Weapon.stepFire(focus, lookVector)` every frame and sends `Remotes.Fire` with `origin` and `aim`. The script wraps `stepFire` on that module table: when silent aim is on it finds the best enemy near the centre of the screen and replaces the `lookVector` argument with the direction to the chosen hit point. The game's own recoil, spread, ammo, timing and network code still run normally, so the shot is a real shot from the game - it just points at the enemy instead of where you were looking.
+- **Ranked bot duels:** ranked matches fill empty slots with `TrainingBot` models parented under `Workspace.Arenas.<MatchId>` (not under `Workspace.Camera`). The game's own client treats any `TrainingBot` inside the current arena as an enemy when `BotTeam` differs from your team (`hostileBot`). ESP, chams and silent aim include those bots too, named from the match instance's `BotNames` / `BotFaces` list, and kill effects match bot kills via the victim's `LookUserId` / name.
 - **Enemy positions:** Counter Duels parks remote characters underground and draws their real bodies through its `Bodies` module (`Bodies.where(character)` returns the drawn body's root CFrame). ESP, chams and the aimbot use that visual CFrame (the same way the game's own `AimAssist` does), so boxes, highlights and shots line up with the enemy you actually see. Enemies hidden by the game's body culling have no drawn body and are ignored.
 - **Chams:** `Bodies.drawn(character)` returns the model the game actually renders (`Workspace.Camera.<player>`); a `Highlight` instance is parented to that drawn model and coloured live from the cham colour picker, with adjustable fill and outline transparency.
 - **Floating particles:** 2D `Drawing` circles orbit each enemy box (elliptical path with vertical bob, twinkle and white blend), driven each frame when Floating particles is on.

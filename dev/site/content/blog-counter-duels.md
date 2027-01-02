@@ -36,6 +36,7 @@ This game does a few things that break naive ESP and aimbots:
 - **ESP "stopped working" after a round.** Enemies only count when the game actually draws their body (`Bodies.where` is non-nil) - between rounds and in the lobby there is nothing to draw.
 - **Spinbot + pitch down froze movement.** Movement input is sampled slightly after the frame that pushed the yaw, so counter-rotating W/A/S/D with the current yaw was off by up to 90 degrees while spinning. Keeping a queue pairing each spin yaw with the camera yaw it replaced fixed the counter-rotation.
 - **Chams highlighted the underground parked body.** Parenting the `Highlight` to `Bodies.drawn(character)` made chams appear on the body you actually see.
+- **Ranked matches had no enemies to draw.** Ranked fills empty slots with `TrainingBot` models parented under `Workspace.Arenas.<MatchId>` (not `Workspace.Camera.<player>`), and the game's own client simply treats any `TrainingBot` in the arena whose `BotTeam` differs from yours as hostile. The enemy list now picks those bots up too (with their `BotNames` / `BotFaces` name), so ESP, silent aim and kill effects work in ranked bot duels.
 
 ## Still work in progress
 
